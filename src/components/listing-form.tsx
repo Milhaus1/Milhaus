@@ -1255,7 +1255,7 @@ export function ListingForm({
             {(["everyone", "military_and_expats", "military_only"] as const).map((value) => (
               <label
                 key={value}
-                className="flex cursor-pointer items-center justify-center px-3 py-2 text-center text-sm text-charcoal transition-colors has-[:checked]:bg-ink has-[:checked]:text-paper has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-olive"
+                className="flex cursor-pointer items-center justify-center px-3 py-2 text-center text-sm text-charcoal transition-colors has-checked:bg-ink has-checked:text-paper has-focus-visible:ring-2 has-focus-visible:ring-olive"
               >
                 <input
                   type="radio"
@@ -1487,7 +1487,7 @@ function HighlightableCheckbox({
         />
         <span
           aria-hidden="true"
-          className="text-lg leading-none text-charcoal/25 transition-colors hover:text-brass/60 peer-checked:text-brass peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-olive"
+          className="text-lg leading-none text-charcoal/25 transition-colors hover:text-brass/60 peer-checked:text-brass peer-focus-visible:outline-2 peer-focus-visible:outline-olive"
         >
           ★
         </span>
