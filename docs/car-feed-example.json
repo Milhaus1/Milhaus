@@ -1,0 +1,64 @@
+{
+  "dealer": {
+    "name": "Example Motors",
+    "website": "https://www.example-motors.com"
+  },
+  "updated_at": "2026-12-02T09:00:00Z",
+  "cars": [
+    {
+      "id": "EM-10482",
+      "year": 2026,
+      "make": "BMW",
+      "model": "X3 xDrive30i",
+      "condition": "new",
+      "mileage": 15,
+      "mileage_unit": "mi",
+      "price": 48990,
+      "original_price": 53450,
+      "out_the_door_price": 49740,
+      "packages": ["M Sport Package", "Premium Package", "Driving Assistance Pro"],
+      "body_type": "suv",
+      "transmission": "automatic",
+      "spec": "us",
+      "title": "2026 BMW X3 xDrive30i M Sport",
+      "description": "Brand-new US-spec X3, ready for delivery to Ramstein.",
+      "photos": [
+        "https://www.example-motors.com/photos/EM-10482-1.jpg",
+        "https://www.example-motors.com/photos/EM-10482-2.jpg"
+      ],
+      "city": "Kaiserslautern",
+      "bases": ["Kaiserslautern", "Ramstein", "Landstuhl", "Vogelweh", "Sembach"],
+      "url": "https://www.example-motors.com/inventory/EM-10482",
+      "energy": {
+        "fuel_type": "petrol",
+        "consumption_combined_l_100km": 8.1,
+        "consumption_combined_kwh_100km": null,
+        "co2_combined_g_km": 184,
+        "co2_class": "G"
+      }
+    },
+    {
+      "id": "EM-09917",
+      "year": 2023,
+      "make": "Toyota",
+      "model": "Highlander XLE",
+      "condition": "used",
+      "mileage": 28400,
+      "mileage_unit": "mi",
+      "price": 36500,
+      "original_price": null,
+      "out_the_door_price": 37150,
+      "packages": [],
+      "body_type": "suv",
+      "transmission": "automatic",
+      "spec": "us",
+      "title": "2023 Toyota Highlander XLE, one owner",
+      "description": "One owner, full service history.",
+      "photos": ["https://www.example-motors.com/photos/EM-09917-1.jpg"],
+      "city": "Stuttgart",
+      "bases": ["Stuttgart"],
+      "url": "https://www.example-motors.com/inventory/EM-09917",
+      "energy": null
+    }
+  ]
+}
