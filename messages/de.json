@@ -312,7 +312,17 @@
     "newCarHint": "Händler, die ein Neufahrzeug anbieten: Bitte Kraftstoff-/Energieverbrauch und CO₂-Emissionen in der Beschreibung angeben (Pkw-EnVKV). Für Gebrauchtwagen nicht erforderlich.",
     "pricePerNight": "€ / Nacht",
     "maxGuests": "Schlafplätze (Gäste)",
-    "minNights": "Mindestaufenthalt (Nächte, optional)"
+    "minNights": "Mindestaufenthalt (Nächte, optional)",
+    "carCondition": "Neu oder gebraucht",
+    "carConditionNew": "Neu",
+    "carConditionUsed": "Gebraucht",
+    "packages": "Ausstattungspakete (optional)",
+    "packagesPlaceholder": "M Sportpaket\nPremium-Paket",
+    "packagesHint": "Ein Paket pro Zeile.",
+    "originalPrice": "Ursprünglicher Preis ($, optional)",
+    "originalPriceHint": "Der Listenpreis vor Ihrem Rabatt (UVP). Die Anzeige zeigt die Ersparnis.",
+    "outTheDoorPrice": "Endpreis ($, optional)",
+    "outTheDoorPriceHint": "Alles, was der Käufer zahlt, einschließlich Gebühren und Zulassung."
   },
   "ListingDetail": {
     "backToListings": "← Zurück zu den Angeboten",
@@ -486,7 +496,9 @@
     "manual": "Schaltgetriebe",
     "lowMileage": "Niedrige Laufleistung",
     "noPhotoYet": "Noch kein Foto",
-    "featuredBadge": "Empfohlen"
+    "featuredBadge": "Empfohlen",
+    "new": "Neu",
+    "save": "{amount} sparen"
   },
   "CarDetail": {
     "backToCars": "← Zurück zu den Autos",
@@ -494,7 +506,13 @@
     "availableStatus": "Verfügbar",
     "viewCount": "{count, plural, =0 {Noch keine Aufrufe} =1 {1 Aufruf} other {# Aufrufe}}",
     "availableAt": "Auch inseriert bei:",
-    "mileage": "{km} km"
+    "mileage": "{km} km",
+    "conditionNew": "Neu",
+    "conditionUsed": "Gebraucht",
+    "originalPrice": "Ursprünglicher Preis {amount}",
+    "youSave": "Sie sparen {amount}",
+    "outTheDoor": "Endpreis inkl. Gebühren: {amount}",
+    "packages": "Ausstattungspakete"
   },
   "PostCarPage": {
     "heading": "Auto verkaufen",

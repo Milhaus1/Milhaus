@@ -55,6 +55,12 @@ export default async function CarDetailPage({ params }: { params: Params }) {
   const t = await getTranslations("CarDetail");
 
   const isSold = listing.status === "rented";
+  // Dealer pricing (Charlie, 2026-12-01 — Bavarian Motor Cars' ask): the
+  // saving is worked out here, never stored, so it always matches.
+  const saving =
+    listing.originalPrice != null && listing.originalPrice > listing.priceEurMonth
+      ? listing.originalPrice - listing.priceEurMonth
+      : null;
 
   const supabase = await createClient();
   const {
@@ -95,6 +101,12 @@ export default async function CarDetailPage({ params }: { params: Params }) {
     mileageFromOdometer: listing.mileageKm
       ? { "@type": "QuantitativeValue", value: listing.mileageKm, unitCode: "KMT" }
       : undefined,
+    itemCondition:
+      listing.condition === "new"
+        ? "https://schema.org/NewCondition"
+        : listing.condition === "used"
+          ? "https://schema.org/UsedCondition"
+          : undefined,
     offers: {
       "@type": "Offer",
       price: listing.priceEurMonth,
@@ -152,6 +164,17 @@ export default async function CarDetailPage({ params }: { params: Params }) {
             <div className="font-body text-2xl font-semibold text-ink">
               {currencyFormatter.format(listing.priceEurMonth)}
             </div>
+            {saving != null && (
+              <p className="font-body text-sm text-ink-soft">
+                <s>{t("originalPrice", { amount: currencyFormatter.format(listing.originalPrice!) })}</s>{" "}
+                <span className="font-semibold text-brass">{t("youSave", { amount: currencyFormatter.format(saving) })}</span>
+              </p>
+            )}
+            {listing.outTheDoorPrice != null && (
+              <p className="font-body text-sm text-charcoal">
+                {t("outTheDoor", { amount: currencyFormatter.format(listing.outTheDoorPrice) })}
+              </p>
+            )}
             <span
               className={`mt-1 inline-block rounded-[3px] px-2 py-0.5 font-body text-[0.7rem] font-semibold uppercase tracking-wider ${
                 isSold ? "bg-rust/10 text-rust line-through" : "bg-olive/15 text-olive-deep"
@@ -165,9 +188,24 @@ export default async function CarDetailPage({ params }: { params: Params }) {
           </div>
         </div>
 
-        {listing.mileageKm != null && (
+        {(listing.mileageKm != null || listing.condition) && (
           <div className="mt-6 flex gap-6 border-y border-canvas-deep py-4 font-body text-sm text-charcoal/80">
-            <span>{t("mileage", { km: mileageFormatter.format(listing.mileageKm) })}</span>
+            {listing.condition === "new" && <span>{t("conditionNew")}</span>}
+            {listing.condition === "used" && <span>{t("conditionUsed")}</span>}
+            {listing.mileageKm != null && <span>{t("mileage", { km: mileageFormatter.format(listing.mileageKm) })}</span>}
+          </div>
+        )}
+
+        {listing.packages.length > 0 && (
+          <div className="mt-6">
+            <h2 className="font-body text-base font-semibold text-ink">{t("packages")}</h2>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {listing.packages.map((name) => (
+                <li key={name} className="rounded-[3px] bg-canvas-deep px-2.5 py-1 font-body text-sm text-ink">
+                  {name}
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 

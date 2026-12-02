@@ -312,7 +312,17 @@
     "newCarHint": "Dealers selling a new car: German law (Pkw-EnVKV) requires its fuel/energy consumption and CO₂ emissions in the ad — add them to the description. Not needed for used cars.",
     "pricePerNight": "€ / night",
     "maxGuests": "Sleeps (guests)",
-    "minNights": "Minimum stay (nights, optional)"
+    "minNights": "Minimum stay (nights, optional)",
+    "carCondition": "New or used",
+    "carConditionNew": "New",
+    "carConditionUsed": "Used",
+    "packages": "Packages (optional)",
+    "packagesPlaceholder": "M Sport Package\nPremium Package",
+    "packagesHint": "One package per line.",
+    "originalPrice": "Original price ($, optional)",
+    "originalPriceHint": "The list price before your discount (MSRP). The ad shows the saving.",
+    "outTheDoorPrice": "Out-the-door price ($, optional)",
+    "outTheDoorPriceHint": "Everything the buyer pays, including fees and registration."
   },
   "ListingDetail": {
     "backToListings": "← Back to listings",
@@ -486,7 +496,9 @@
     "manual": "Manual",
     "lowMileage": "Low Mileage",
     "noPhotoYet": "No photo yet",
-    "featuredBadge": "Featured"
+    "featuredBadge": "Featured",
+    "new": "New",
+    "save": "Save {amount}"
   },
   "CarDetail": {
     "backToCars": "← Back to cars",
@@ -494,7 +506,13 @@
     "availableStatus": "Available",
     "viewCount": "{count, plural, =0 {No views yet} =1 {1 view} other {# views}}",
     "availableAt": "Also advertised at:",
-    "mileage": "{km} km"
+    "mileage": "{km} km",
+    "conditionNew": "New",
+    "conditionUsed": "Used",
+    "originalPrice": "Original price {amount}",
+    "youSave": "You save {amount}",
+    "outTheDoor": "Out-the-door price: {amount}",
+    "packages": "Packages"
   },
   "PostCarPage": {
     "heading": "Sell your car",

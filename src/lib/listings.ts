@@ -77,6 +77,13 @@ export function mapRow(row: Record<string, unknown>): Listing {
     usSpec: details.us_spec === null || details.us_spec === undefined ? null : Boolean(details.us_spec),
     bodyType: (details.body_type as string | null) ?? null,
     lowMileage: Boolean(details.low_mileage),
+    packages: Array.isArray(details.packages) ? (details.packages as string[]) : [],
+    originalPrice:
+      details.original_price === null || details.original_price === undefined ? null : Number(details.original_price),
+    outTheDoorPrice:
+      details.out_the_door_price === null || details.out_the_door_price === undefined
+        ? null
+        : Number(details.out_the_door_price),
     productCategory: (details.product_category as string | null) ?? null,
     condition: (details.condition as string | null) ?? null,
     serviceCategory: (details.service_category as string | null) ?? null,

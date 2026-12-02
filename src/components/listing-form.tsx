@@ -81,6 +81,15 @@ function detailsPayload(kind: Kind, formData: FormData) {
         us_spec: formData.get("usSpec") ? formData.get("usSpec") === "yes" : null,
         body_type: formData.get("bodyType") || null,
         low_mileage: formData.get("lowMileage") === "on",
+        // Dealer fields (Charlie, 2026-12-01) — all optional. Packages
+        // are typed one per line.
+        condition: formData.get("carCondition") || null,
+        packages: String(formData.get("packages") ?? "")
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean),
+        original_price: formData.get("originalPrice") ? Number(formData.get("originalPrice")) : null,
+        out_the_door_price: formData.get("outTheDoorPrice") ? Number(formData.get("outTheDoorPrice")) : null,
       } as Record<string, unknown>,
     };
   }
@@ -706,6 +715,17 @@ export function ListingForm({
               <option value="no">{t("usSpecNo")}</option>
             </select>
           </div>
+          {/* New or used (Charlie, 2026-12-01). */}
+          <div>
+            <label htmlFor="carCondition" className={labelClass}>
+              {t("carCondition")}
+            </label>
+            <select id="carCondition" name="carCondition" className={inputClass} defaultValue={prefill?.type === "car" ? (prefill.condition ?? "") : ""}>
+              <option value="">{t("notSpecified")}</option>
+              <option value="new">{t("carConditionNew")}</option>
+              <option value="used">{t("carConditionUsed")}</option>
+            </select>
+          </div>
           </div>
         </>
       )}
@@ -715,6 +735,25 @@ export function ListingForm({
           <input type="checkbox" name="lowMileage" defaultChecked={prefill?.lowMileage} className="h-4 w-4 rounded border-canvas-deep text-olive focus:ring-olive" />
           <span>{t("lowMileageLabel")}</span>
         </label>
+      )}
+
+      {/* Packages, one per line (Charlie, 2026-12-01 — dealers list the
+          factory packages, e.g. "M Sport Package"). */}
+      {isCar && (
+        <div>
+          <label htmlFor="packages" className={labelClass}>
+            {t("packages")}
+          </label>
+          <textarea
+            id="packages"
+            name="packages"
+            rows={3}
+            defaultValue={prefill?.packages?.join("\n") ?? ""}
+            placeholder={t("packagesPlaceholder")}
+            className={inputClass}
+          />
+          <p className="mt-1 text-xs text-ink-soft">{t("packagesHint")}</p>
+        </div>
       )}
 
       {isProduct && (
@@ -926,6 +965,41 @@ export function ListingForm({
                 className={`${inputClass} mt-2`}
               />
             </>
+          )}
+          {/* Dealer pricing (Charlie, 2026-12-01 — Bavarian Motor Cars'
+              ask). Optional; the ad shows "Save $X" when the original
+              price is higher than the asking price. */}
+          {isCar && (
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="originalPrice" className={labelClass}>
+                  {t("originalPrice")}
+                </label>
+                <input
+                  id="originalPrice"
+                  name="originalPrice"
+                  type="number"
+                  min="0"
+                  defaultValue={prefill?.originalPrice ?? undefined}
+                  className={inputClass}
+                />
+                <p className="mt-1 text-xs text-ink-soft">{t("originalPriceHint")}</p>
+              </div>
+              <div>
+                <label htmlFor="outTheDoorPrice" className={labelClass}>
+                  {t("outTheDoorPrice")}
+                </label>
+                <input
+                  id="outTheDoorPrice"
+                  name="outTheDoorPrice"
+                  type="number"
+                  min="0"
+                  defaultValue={prefill?.outTheDoorPrice ?? undefined}
+                  className={inputClass}
+                />
+                <p className="mt-1 text-xs text-ink-soft">{t("outTheDoorPriceHint")}</p>
+              </div>
+            </div>
           )}
         </div>
       ) : (

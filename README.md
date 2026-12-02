@@ -150,7 +150,10 @@ scripts/                       Sample-data and setup scripts
   `product`), with homes split into `offer_type` rent | sale | temporary, a status
   lifecycle (`draft` → `active` → `rented` / `expired` / `archived`) and a
   30-day `expires_at`. Type-specific fields live in `rental_details`,
-  `car_details`, `service_details` and `product_details`.
+  `car_details`, `service_details` and `product_details`. Cars also carry
+  optional dealer fields (2026-12-01): new/used `condition`, `packages`,
+  `original_price` and `out_the_door_price`; the "Save $X" on an ad is
+  worked out from the original and asking prices, never stored.
 - **`profiles`** — one per user: role, public contact details, photo, bio.
 - **`businesses`**, **`business_consent_log`** — the directory and its
   consent audit trail.

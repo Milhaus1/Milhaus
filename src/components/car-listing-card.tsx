@@ -42,6 +42,13 @@ export function CarListingCard({
 }) {
   const t = useTranslations("CarCard");
   const isSold = listing.status === "rented"; // same status column as rentals; "rented" means "off the market" either way
+  // A dealer's discount (Charlie, 2026-12-01): shown only when the
+  // original price is really higher than the asking price.
+  const saving =
+    listing.originalPrice != null && listing.originalPrice > listing.priceEurMonth
+      ? listing.originalPrice - listing.priceEurMonth
+      : null;
+  const isNew = listing.condition === "new";
 
   return (
     // h-full on both: fills its grid row, so cards with more spec badges
@@ -75,6 +82,11 @@ export function CarListingCard({
         <div className="mb-1 flex items-start justify-between">
           <span className="font-body text-[1.08rem] font-semibold text-ink">
             {currencyFormatter.format(listing.priceEurMonth)}
+            {saving != null && (
+              <s className="ml-1.5 text-[0.78rem] font-normal text-ink-soft">
+                {currencyFormatter.format(listing.originalPrice!)}
+              </s>
+            )}
           </span>
           <span
             className={`rounded-[3px] px-2 py-0.5 font-body text-[0.66rem] font-semibold uppercase tracking-wider ${
@@ -96,8 +108,18 @@ export function CarListingCard({
           <span>{listing.city}{listing.distanceToBase ? ` · ${listing.distanceToBase}` : ""}</span>
         </div>
 
-        {(listing.usSpec != null || listing.transmission || listing.lowMileage) && (
+        {(listing.usSpec != null || listing.transmission || listing.lowMileage || isNew || saving != null) && (
           <div className="flex flex-wrap gap-1.5">
+            {saving != null && (
+              <span className="rounded-[3px] bg-brass px-2 py-0.5 font-body text-[0.64rem] font-semibold uppercase tracking-wider text-paper">
+                {t("save", { amount: currencyFormatter.format(saving) })}
+              </span>
+            )}
+            {isNew && (
+              <span className="rounded-[3px] bg-olive px-2 py-0.5 font-body text-[0.64rem] font-semibold uppercase tracking-wider text-paper">
+                {t("new")}
+              </span>
+            )}
             {listing.lowMileage && (
               <span className="rounded-[3px] bg-brass px-2 py-0.5 font-body text-[0.64rem] font-semibold uppercase tracking-wider text-paper">
                 {t("lowMileage")}

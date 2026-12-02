@@ -146,11 +146,21 @@ export interface Listing {
   /** Car only — a "Low Mileage" badge, set by the lister themselves
    * (not computed from mileageKm). Defaults false. */
   lowMileage: boolean;
+  /** Car only — the dealer fields Charlie passed on 2026-12-01 (Bavarian
+   * Motor Cars' ask; see 20261202120000_add_car_dealer_pricing.sql).
+   * Each package as its own entry; empty for most private sellers. */
+  packages: string[];
+  /** Car only — price before the dealer's discount (MSRP). The savings
+   * shown are this minus priceEurMonth, never stored. */
+  originalPrice: number | null;
+  /** Car only — the total the buyer pays, fees included. */
+  outTheDoorPrice: number | null;
   /** Product only — key from PRODUCT_CATEGORY_LABELS in
    * src/lib/product-categories.ts. */
   productCategory: string | null;
-  /** Product only — key from CONDITION_LABELS in
-   * src/lib/product-categories.ts. */
+  /** Product: key from CONDITION_LABELS in src/lib/product-categories.ts.
+   * Car (2026-12-01): "new" or "used", or null when not given. Both come
+   * from a `condition` column on their own details table. */
   condition: string | null;
   /** Service only — key from SERVICE_CATEGORY_LABELS in
    * src/lib/service-categories.ts. */
