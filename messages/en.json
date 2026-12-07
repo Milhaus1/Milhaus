@@ -1068,6 +1068,10 @@
     "photoCount": "Photos: {links} from links in the file, {own} from your computer",
     "addPhotos": "Add photos",
     "clearPhotos": "Remove added photos",
-    "ownPhotosFailed": "{count, plural, =1 {1 photo from your computer didn't upload.} other {# photos from your computer didn't upload.}} Add it from Edit in My listings."
+    "ownPhotosFailed": "{count, plural, =1 {1 photo from your computer didn't upload.} other {# photos from your computer didn't upload.}} Add it from Edit in My listings.",
+    "openHelp": "Can't open the file? On a Mac, right-click it and choose Open With → TextEdit. Or see it below.",
+    "showExample": "See the example",
+    "copyExample": "Copy",
+    "copied": "Copied ✓"
   }
 }

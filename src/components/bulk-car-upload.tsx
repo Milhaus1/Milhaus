@@ -28,6 +28,10 @@ import { Link } from "@/i18n/navigation";
 import { MAX_FEED_PHOTOS, checkFeedFile, type FeedFile, type FeedProblem, type FeedRow } from "@/lib/car-feed";
 import { createListingPhotoUploads } from "@/lib/listing-edit";
 import { createClient } from "@/lib/supabase/client";
+// The same example the download link serves, shown on the page too.
+import example from "../../public/car-feed-example.json";
+
+const EXAMPLE_TEXT = JSON.stringify(example, null, 2);
 
 const euro = new Intl.NumberFormat("en-US", { style: "currency", currency: "EUR" });
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
@@ -69,6 +73,17 @@ export function BulkCarUpload({ priceEur }: { priceEur: number | null }) {
   const [phase, setPhase] = useState<Phase>("choose");
   const [progress, setProgress] = useState(0);
   const [results, setResults] = useState<Record<number, RowResult>>({});
+  const [copied, setCopied] = useState(false);
+
+  async function copyExample() {
+    try {
+      await navigator.clipboard.writeText(EXAMPLE_TEXT);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  }
 
   // A file dropped just outside a drop area would otherwise make the
   // browser open it and leave this page, losing the list.
@@ -215,6 +230,25 @@ export function BulkCarUpload({ priceEur }: { priceEur: number | null }) {
         <a href="/car-feed-example.json" download className="mt-3 inline-block text-sm font-semibold text-brass underline underline-offset-2">
           {t("downloadExample")}
         </a>
+        {/* Terry, 2026-12-07: a downloaded .json wouldn't open on his Mac
+            (macOS has no app set for .json), so the example is also
+            readable and copyable right here. */}
+        <p className="mt-1 text-xs text-ink-soft">{t("openHelp")}</p>
+        <details className="mt-3 text-sm">
+          <summary className="cursor-pointer font-semibold text-ink">{t("showExample")}</summary>
+          <div className="relative mt-2">
+            <button
+              type="button"
+              onClick={() => void copyExample()}
+              className="absolute right-2 top-2 rounded bg-ink px-3 py-1 text-xs font-semibold text-paper"
+            >
+              {copied ? t("copied") : t("copyExample")}
+            </button>
+            <pre className="max-h-80 overflow-auto rounded-md border border-canvas-deep bg-canvas p-3 pr-20 font-mono text-[0.72rem] leading-relaxed text-charcoal">
+              {EXAMPLE_TEXT}
+            </pre>
+          </div>
+        </details>
         <details className="mt-4 text-sm">
           <summary className="cursor-pointer font-semibold text-ink">{t("fieldsHeading")}</summary>
           <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-[max-content_1fr]">

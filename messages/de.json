@@ -1068,6 +1068,10 @@
     "photoCount": "Fotos: {links} aus Links in der Datei, {own} von Ihrem Computer",
     "addPhotos": "Fotos hinzufügen",
     "clearPhotos": "Hinzugefügte Fotos entfernen",
-    "ownPhotosFailed": "{count, plural, =1 {1 Foto von Ihrem Computer wurde nicht hochgeladen.} other {# Fotos von Ihrem Computer wurden nicht hochgeladen.}} Bitte über Bearbeiten in Meine Anzeigen hinzufügen."
+    "ownPhotosFailed": "{count, plural, =1 {1 Foto von Ihrem Computer wurde nicht hochgeladen.} other {# Fotos von Ihrem Computer wurden nicht hochgeladen.}} Bitte über Bearbeiten in Meine Anzeigen hinzufügen.",
+    "openHelp": "Datei lässt sich nicht öffnen? Am Mac mit Rechtsklick → Öffnen mit → TextEdit. Oder unten ansehen.",
+    "showExample": "Beispiel ansehen",
+    "copyExample": "Kopieren",
+    "copied": "Kopiert ✓"
   }
 }
