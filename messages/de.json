@@ -517,7 +517,7 @@
   "PostCarPage": {
     "heading": "Auto verkaufen",
     "body": "Ein paar Details und einige Fotos — es geht sofort auf der Autos-Seite live (oder sobald die Zahlung eingegangen ist, falls für diese Kategorie derzeit eine Gebühr anfällt).",
-    "bulkLink": "Viele Autos zu verkaufen? Alle auf einmal hochladen →"
+    "bulkLink": "Viele Autos per JSON hochladen"
   },
   "OffersPage": {
     "metaTitle": "Sonderangebote",
@@ -1019,7 +1019,7 @@
       "bases": "Stützpunkte für die Anzeige, wie auf Milhaus benannt, z. B. [\"Ramstein\", \"Kaiserslautern\"].",
       "energy": "Neuwagen: fuel_type, consumption_combined_l_100km (oder _kwh_100km), co2_combined_g_km und co2_class (A–G)."
     },
-    "step2Heading": "2. Hochladen und prüfen",
+    "step2Heading": "2. Autos hinzufügen",
     "priceEach": "Jedes neue Auto ist eine eigene Anzeige zu {price} und kommt in Ihren Warenkorb. Bereits hochgeladene Autos werden kostenlos aktualisiert.",
     "priceFree": "Autos inserieren ist gerade kostenlos. Bereits hochgeladene Autos werden aktualisiert, nicht doppelt veröffentlicht.",
     "chooseFile": "JSON-Datei auswählen",
@@ -1052,6 +1052,22 @@
       "unknownBase": "Unbekannter Stützpunkt: {base}",
       "newCarEnergy": "Neuwagen: Energieangaben (Kraftstoff, Verbrauch, CO₂ und CO₂-Klasse) sind gesetzlich vorgeschrieben.",
       "duplicateId": "Bestandsnummer {id} steht zweimal in der Datei."
-    }
+    },
+    "dropJson": "JSON-Datei hierher ziehen",
+    "or": "oder",
+    "pasteHeading": "Oder den JSON-Text einfügen",
+    "pastedLabel": "Eingefügtes JSON",
+    "checkPasted": "Eingefügtes JSON prüfen",
+    "step3Heading": "3. Liste prüfen und Fotos hinzufügen",
+    "dropPhotos": "Alle Autofotos hierher ziehen",
+    "dropPhotosHint": "Benennen Sie jedes Foto nach der Bestandsnummer seines Autos (z. B. EM-10482-1.jpg, EM-10482-2.jpg), dann wird es diesem Auto zugeordnet. Oder fügen Sie unten jedem Auto Fotos hinzu. JPEG, PNG oder WebP, bis 10 MB pro Foto.",
+    "choosePhotos": "Fotos auswählen",
+    "photosMatched": "{count, plural, =0 {Kein Foto passte zu einem Auto.} =1 {1 Foto seinem Auto zugeordnet.} other {# Fotos ihren Autos zugeordnet.}}",
+    "photosUnmatched": "{count, plural, =1 {1 Fotoname beginnt mit keiner Bestandsnummer aus der Liste.} other {# Fotonamen beginnen mit keiner Bestandsnummer aus der Liste.}}",
+    "photosRefused": "{count, plural, =1 {1 Datei ist kein JPEG, PNG oder WebP unter 10 MB.} other {# Dateien sind kein JPEG, PNG oder WebP unter 10 MB.}}",
+    "photoCount": "Fotos: {links} aus Links in der Datei, {own} von Ihrem Computer",
+    "addPhotos": "Fotos hinzufügen",
+    "clearPhotos": "Hinzugefügte Fotos entfernen",
+    "ownPhotosFailed": "{count, plural, =1 {1 Foto von Ihrem Computer wurde nicht hochgeladen.} other {# Fotos von Ihrem Computer wurden nicht hochgeladen.}} Bitte über Bearbeiten in Meine Anzeigen hinzufügen."
   }
 }

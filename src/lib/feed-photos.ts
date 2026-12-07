@@ -97,7 +97,10 @@ export async function copyFeedPhotos(admin: SupabaseClient, listingId: string, l
         const index = start + offset;
         const photo = await download(link);
         if (!photo) return;
-        const path = `${listingId}/photo-${stamp}-${index + 1}.${photo.ext}`;
+        // "feed-…", not "photo-…": tells a photo copied from the file's
+        // links apart from one the dealer added from their computer, so
+        // a re-upload replaces only the copies (see bulk/actions.ts).
+        const path = `${listingId}/feed-${stamp}-${index + 1}.${photo.ext}`;
         const { error } = await admin.storage.from(BUCKET).upload(path, photo.bytes, { contentType: photo.type });
         if (error) return;
         stored[index] = admin.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
@@ -105,6 +108,12 @@ export async function copyFeedPhotos(admin: SupabaseClient, listingId: string, l
     );
   }
   return stored.filter((url): url is string => url !== null);
+}
+
+/** Was this stored photo copied from a file's link (vs. added from the
+ * dealer's computer)? */
+export function isFeedCopy(photoUrl: string): boolean {
+  return /\/feed-\d+-\d+\.[a-z]+$/.test(photoUrl);
 }
 
 /** Delete a listing's old stored photos after they've been replaced.

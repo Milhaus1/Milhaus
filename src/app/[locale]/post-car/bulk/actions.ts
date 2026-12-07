@@ -1,16 +1,24 @@
 // src/app/[locale]/post-car/bulk/actions.ts
-// Saves one car from a dealer's uploaded file (bulk upload, Terry
-// 2026-12-07). The page calls this once per car, so it can show progress
-// ("Saving 4 of 12…") and no single request has to copy hundreds of
-// photos.
+// Saves one car from a dealer's JSON upload (bulk upload, Terry
+// 2026-12-07). The page calls saveBulkCar once per car, so it can show
+// progress ("Saving 4 of 12…") and no single request has to copy hundreds
+// of photos. When the dealer also added photos from their computer for
+// that car, the page uploads them next (signed upload slots, as on the
+// single-car form) and calls attachBulkPhotos.
 //
 // - A stock number this account hasn't uploaded before → a new ad. With
 //   a posting price it's saved as a draft and put in the cart (one line
 //   per car — "each ad is a separate charge"); /cart's Stripe checkout
-//   then publishes them all, as for a single car. Free → live at once.
+//   then publishes them all, as for a single car. Free → live once its
+//   photos are in.
 // - A stock number already uploaded → that ad is updated, at no charge
 //   (a dealer fixing a price shouldn't pay again). Its status and 30 days
 //   are left alone; an expired one is renewed from My Listings as usual.
+//
+// Photos: those copied from the file's links are stored as "feed-…" and
+// replaced when the file's links change; those added from the computer
+// ("photo-…") are replaced only when new ones are added for that car.
+// Link copies come first, then the computer's, 20 at most.
 //
 // Price: the normal car posting price, or free while Admin → Promotion
 // covers cars. Unlike the single-car form, ticking "I'm an individual"
@@ -23,23 +31,42 @@
 
 "use server";
 
-import { checkFeedCar } from "@/lib/car-feed";
-import { copyFeedPhotos, removeStoredPhotos } from "@/lib/feed-photos";
+import { MAX_FEED_PHOTOS, checkFeedCar } from "@/lib/car-feed";
+import { copyFeedPhotos, isFeedCopy, removeStoredPhotos } from "@/lib/feed-photos";
 import { locateLater } from "@/lib/geocode";
 import { getPostingPrice } from "@/lib/listing-prices";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type BulkCarResult =
-  | { outcome: "created" | "updated"; needsPayment: boolean; photosCopied: number; photosGiven: number }
+  | {
+      outcome: "created" | "updated";
+      listingId: string;
+      needsPayment: boolean;
+      photosCopied: number;
+      photosGiven: number;
+    }
   | { outcome: "failed"; reason: "signedOut" | "notConfirmed" | "invalid" | "saveFailed" };
 
-export async function saveBulkCar(rawCar: unknown, rightsConfirmed: boolean): Promise<BulkCarResult> {
+async function signedInUserId(): Promise<string | null> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return { outcome: "failed", reason: "signedOut" };
+  return user?.id ?? null;
+}
+
+/** `photosToFollow`: the page will upload photos from the dealer's
+ * computer for this car next — a free new car then waits (pending_review,
+ * unseen) and goes live in attachBulkPhotos, so it never shows without
+ * them. */
+export async function saveBulkCar(
+  rawCar: unknown,
+  rightsConfirmed: boolean,
+  photosToFollow = false,
+): Promise<BulkCarResult> {
+  const userId = await signedInUserId();
+  if (!userId) return { outcome: "failed", reason: "signedOut" };
   if (!rightsConfirmed) return { outcome: "failed", reason: "notConfirmed" };
 
   const { car } = checkFeedCar(rawCar, 1);
@@ -71,7 +98,7 @@ export async function saveBulkCar(rawCar: unknown, rightsConfirmed: boolean): Pr
   const { data: existing } = await admin
     .from("listings")
     .select("id, status, photos, feed_photo_urls")
-    .eq("owner_id", user.id)
+    .eq("owner_id", userId)
     .eq("feed_id", car.feedId)
     .eq("type", "car")
     .maybeSingle();
@@ -81,16 +108,23 @@ export async function saveBulkCar(rawCar: unknown, rightsConfirmed: boolean): Pr
     const { error: detailsError } = await admin.from("car_details").update(detailFields).eq("listing_id", existing.id);
     if (error || detailsError) return { outcome: "failed", reason: "saveFailed" };
 
-    // Photos only when the file's list changed — copying 20 photos for
-    // every car on every re-upload would be slow for nothing.
-    let photosCopied = (existing.photos as string[]).length;
+    // Re-copy link photos only when the file's list changed — copying 20
+    // photos for every car on every re-upload would be slow for nothing.
+    // Photos added from the computer are kept.
+    const current = (existing.photos as string[]) ?? [];
+    let photosCopied = current.filter(isFeedCopy).length;
     const previous = (existing.feed_photo_urls as string[]) ?? [];
     if (previous.join("\n") !== car.photos.join("\n")) {
-      const stored = await copyFeedPhotos(admin, existing.id, car.photos);
-      await admin.from("listings").update({ photos: stored, feed_photo_urls: car.photos }).eq("id", existing.id);
-      await removeStoredPhotos(admin, existing.id, existing.photos as string[]);
-      photosCopied = stored.length;
+      const copies = await copyFeedPhotos(admin, existing.id, car.photos);
+      const own = current.filter((url) => !isFeedCopy(url));
+      await admin
+        .from("listings")
+        .update({ photos: [...copies, ...own].slice(0, MAX_FEED_PHOTOS), feed_photo_urls: car.photos })
+        .eq("id", existing.id);
+      await removeStoredPhotos(admin, existing.id, current.filter(isFeedCopy));
+      photosCopied = copies.length;
     }
+
     // Still a draft — uploaded before but never paid for. Put it back in
     // the cart if its line was removed (or publish it, if posting is
     // free now), so it can't sit unseen forever.
@@ -102,11 +136,11 @@ export async function saveBulkCar(rawCar: unknown, rightsConfirmed: boolean): Pr
       } else {
         needsPayment = true;
         const { data: inCart } = await admin.from("cart_items").select("id").eq("listing_id", existing.id).maybeSingle();
-        if (!inCart) await admin.from("cart_items").insert({ user_id: user.id, listing_id: existing.id, price_eur: price });
+        if (!inCart) await admin.from("cart_items").insert({ user_id: userId, listing_id: existing.id, price_eur: price });
       }
     }
     locateLater("listings", existing.id);
-    return { outcome: "updated", needsPayment, photosCopied, photosGiven: car.photos.length };
+    return { outcome: "updated", listingId: existing.id, needsPayment, photosCopied, photosGiven: car.photos.length };
   }
 
   const price = await getPostingPrice("car");
@@ -116,7 +150,7 @@ export async function saveBulkCar(rawCar: unknown, rightsConfirmed: boolean): Pr
       ...listingFields,
       type: "car",
       source: "self_listed",
-      owner_id: user.id,
+      owner_id: userId,
       feed_id: car.feedId,
       // Draft until the photos are in, so a half-saved car never shows.
       status: "draft",
@@ -132,19 +166,58 @@ export async function saveBulkCar(rawCar: unknown, rightsConfirmed: boolean): Pr
     return { outcome: "failed", reason: "saveFailed" };
   }
 
-  const stored = await copyFeedPhotos(admin, listingId, car.photos);
-  await admin
-    .from("listings")
-    .update({ photos: stored, feed_photo_urls: car.photos, ...(price === null ? { status: "active" } : {}) })
-    .eq("id", listingId);
+  const copies = await copyFeedPhotos(admin, listingId, car.photos);
+  const status = price !== null ? "draft" : photosToFollow ? "pending_review" : "active";
+  await admin.from("listings").update({ photos: copies, feed_photo_urls: car.photos, status }).eq("id", listingId);
 
   if (price !== null) {
     const { error: cartError } = await admin
       .from("cart_items")
-      .insert({ user_id: user.id, listing_id: listingId, price_eur: price });
+      .insert({ user_id: userId, listing_id: listingId, price_eur: price });
     if (cartError) return { outcome: "failed", reason: "saveFailed" };
   }
 
   locateLater("listings", listingId);
-  return { outcome: "created", needsPayment: price !== null, photosCopied: stored.length, photosGiven: car.photos.length };
+  return {
+    outcome: "created",
+    listingId,
+    needsPayment: price !== null,
+    photosCopied: copies.length,
+    photosGiven: car.photos.length,
+  };
+}
+
+/** After the page has uploaded the dealer's own photos for one car (into
+ * that listing's folder, via createListingPhotoUploads): they replace the
+ * car's previous computer photos and follow the link copies. A free new
+ * car held back for its photos goes live here. Only the car's own poster
+ * may call it, and only addresses inside its own folder are accepted. */
+export async function attachBulkPhotos(listingId: string, uploadedUrls: string[]): Promise<boolean> {
+  const userId = await signedInUserId();
+  if (!userId) return false;
+
+  const admin = createAdminClient();
+  const { data: listing } = await admin
+    .from("listings")
+    .select("id, owner_id, status, photos")
+    .eq("id", listingId)
+    .maybeSingle();
+  if (!listing || listing.owner_id !== userId) return false;
+
+  const folder = admin.storage.from("listing-photos").getPublicUrl(`${listingId}/`).data.publicUrl;
+  const uploaded = uploadedUrls.filter((url) => url.startsWith(folder) && !isFeedCopy(url));
+  const current = (listing.photos as string[]) ?? [];
+  const copies = current.filter(isFeedCopy);
+  const replaced = current.filter((url) => !isFeedCopy(url) && !uploaded.includes(url));
+
+  const { error } = await admin
+    .from("listings")
+    .update({
+      photos: [...copies, ...uploaded].slice(0, MAX_FEED_PHOTOS),
+      ...(listing.status === "pending_review" ? { status: "active" } : {}),
+    })
+    .eq("id", listingId);
+  if (error) return false;
+  await removeStoredPhotos(admin, listingId, replaced);
+  return true;
 }

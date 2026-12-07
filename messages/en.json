@@ -517,7 +517,7 @@
   "PostCarPage": {
     "heading": "Sell your car",
     "body": "A few details and some photos — it goes live right away on the Cars page (or as soon as payment clears, if this category currently charges a posting fee).",
-    "bulkLink": "Selling many cars? Upload them all at once →"
+    "bulkLink": "Upload many cars with JSON"
   },
   "OffersPage": {
     "metaTitle": "Special Offers",
@@ -1019,10 +1019,10 @@
       "bases": "Bases to advertise at, named as on Milhaus, e.g. [\"Ramstein\", \"Kaiserslautern\"].",
       "energy": "New cars: fuel_type, consumption_combined_l_100km (or _kwh_100km), co2_combined_g_km and co2_class (A–G)."
     },
-    "step2Heading": "2. Upload and check",
+    "step2Heading": "2. Add your cars",
     "priceEach": "Each new car is a separate ad at {price}, added to your cart. Cars you've uploaded before are updated free.",
     "priceFree": "Posting cars is free right now. Cars you've uploaded before are updated, not posted twice.",
-    "chooseFile": "Choose your JSON file",
+    "chooseFile": "Choose JSON file",
     "summary": "{file}: {total, plural, =1 {1 car} other {# cars}}, {ready} ready to post.",
     "stockNumber": "Stock no. {id}",
     "statusReady": "Ready",
@@ -1052,6 +1052,22 @@
       "unknownBase": "Unknown base: {base}",
       "newCarEnergy": "New car: needs its energy figures (fuel type, consumption, CO₂ and CO₂ class) by German law.",
       "duplicateId": "Stock number {id} is in the file twice."
-    }
+    },
+    "dropJson": "Drag your JSON file here",
+    "or": "or",
+    "pasteHeading": "Or paste the JSON text",
+    "pastedLabel": "Pasted JSON",
+    "checkPasted": "Check pasted JSON",
+    "step3Heading": "3. Check the list and add photos",
+    "dropPhotos": "Drag all your car photos here",
+    "dropPhotosHint": "Name each photo after its car's stock number (e.g. EM-10482-1.jpg, EM-10482-2.jpg) and it goes to that car. Or add photos to each car below. JPEG, PNG or WebP, up to 10 MB each.",
+    "choosePhotos": "Choose photos",
+    "photosMatched": "{count, plural, =0 {No photos matched a car.} =1 {1 photo added to its car.} other {# photos added to their cars.}}",
+    "photosUnmatched": "{count, plural, =1 {1 photo's name doesn't start with a stock number from the list.} other {# photos' names don't start with a stock number from the list.}}",
+    "photosRefused": "{count, plural, =1 {1 file isn't a JPEG, PNG or WebP under 10 MB.} other {# files aren't JPEG, PNG or WebP under 10 MB.}}",
+    "photoCount": "Photos: {links} from links in the file, {own} from your computer",
+    "addPhotos": "Add photos",
+    "clearPhotos": "Remove added photos",
+    "ownPhotosFailed": "{count, plural, =1 {1 photo from your computer didn't upload.} other {# photos from your computer didn't upload.}} Add it from Edit in My listings."
   }
 }

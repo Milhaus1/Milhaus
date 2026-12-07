@@ -10,12 +10,19 @@ upload page offers as a download.
 
 ## How the upload works (built 2026-12-07)
 
-- **Post a car** has a link, "Selling many cars? Upload them all at once",
-  to **/post-car/bulk** (code: `src/components/bulk-car-upload.tsx`,
+- **Post a car** has a button, "Upload many cars with JSON", to
+  **/post-car/bulk** (code: `src/components/bulk-car-upload.tsx`,
   checks in `src/lib/car-feed.ts`, saving in
   `src/app/[locale]/post-car/bulk/actions.ts`).
-- The dealer picks their file. Every car is checked in the browser and
-  listed as ready or with what to fix; only ready cars are posted.
+- The dealer chooses their file, drags it onto the page, or pastes the
+  JSON text. Every car is checked in the browser and listed as ready or
+  with what to fix; only ready cars are posted.
+- Photos can come from links in the file **and/or** from the dealer's
+  computer: drop them all at once (a photo named after a car's stock
+  number, e.g. `EM-10482-1.jpg`, goes to that car) or add them car by
+  car. Link photos come first on the ad. Re-uploading without new
+  computer photos keeps the ones added before; adding new ones replaces
+  them.
 - Each **new** car is its own ad with its own posting fee: it waits in the
   cart as a draft and goes live when the cart is paid. Free while posting
   cars is free or Admin → Promotion covers cars. Ticking "I'm an

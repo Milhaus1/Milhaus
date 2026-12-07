@@ -40,12 +40,16 @@ export default async function PostCarPage() {
         <h1 className="mb-2 font-display text-3xl font-semibold text-ink">{t("heading")}</h1>
         <p className="mb-4 text-ink-soft">{t("body")}</p>
         {/* Bulk upload from a JSON file (Terry, 2026-12-07), for dealers
-            with many cars — its own page, not a pop-up. */}
-        <p className="mb-8">
-          <Link href="/post-car/bulk" className="text-sm font-semibold text-brass underline underline-offset-2">
-            {t("bulkLink")}
-          </Link>
-        </p>
+            with many cars — its own page, not a pop-up. A button, not a
+            text link, and it says JSON (Terry: the first link was easy to
+            miss and didn't say what it was for). */}
+        <Link
+          href="/post-car/bulk"
+          className="mb-8 inline-flex items-center gap-2 rounded-md border-2 border-ink bg-paper px-4 py-2.5 text-sm font-semibold text-ink hover:bg-ink hover:text-paper"
+        >
+          <span aria-hidden="true">⇪</span>
+          {t("bulkLink")}
+        </Link>
         {priceEur !== null && <PostingPriceNotice priceEur={priceEur} />}
         <ListingForm variant="self-list" kind="car" priceEur={priceEur} />
       </div>
