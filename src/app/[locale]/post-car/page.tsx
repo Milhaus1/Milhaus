@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ListingForm } from "@/components/listing-form";
 import { PostingPriceNotice } from "@/components/posting-price-notice";
-import { getPathname, redirect } from "@/i18n/navigation";
+import { Link, getPathname, redirect } from "@/i18n/navigation";
 import { getPostingPriceForProfile } from "@/lib/listing-prices";
 import { getProfile } from "@/lib/profiles";
 import { createClient } from "@/lib/supabase/server";
@@ -38,7 +38,14 @@ export default async function PostCarPage() {
     <main className="flex-1 py-14">
       <div className="mx-auto max-w-160 px-8">
         <h1 className="mb-2 font-display text-3xl font-semibold text-ink">{t("heading")}</h1>
-        <p className="mb-8 text-ink-soft">{t("body")}</p>
+        <p className="mb-4 text-ink-soft">{t("body")}</p>
+        {/* Bulk upload from a JSON file (Terry, 2026-12-07), for dealers
+            with many cars — its own page, not a pop-up. */}
+        <p className="mb-8">
+          <Link href="/post-car/bulk" className="text-sm font-semibold text-brass underline underline-offset-2">
+            {t("bulkLink")}
+          </Link>
+        </p>
         {priceEur !== null && <PostingPriceNotice priceEur={priceEur} />}
         <ListingForm variant="self-list" kind="car" priceEur={priceEur} />
       </div>

@@ -516,7 +516,8 @@
   },
   "PostCarPage": {
     "heading": "Auto verkaufen",
-    "body": "Ein paar Details und einige Fotos — es geht sofort auf der Autos-Seite live (oder sobald die Zahlung eingegangen ist, falls für diese Kategorie derzeit eine Gebühr anfällt)."
+    "body": "Ein paar Details und einige Fotos — es geht sofort auf der Autos-Seite live (oder sobald die Zahlung eingegangen ist, falls für diese Kategorie derzeit eine Gebühr anfällt).",
+    "bulkLink": "Viele Autos zu verkaufen? Alle auf einmal hochladen →"
   },
   "OffersPage": {
     "metaTitle": "Sonderangebote",
@@ -986,5 +987,71 @@
   "RadiusChoice": {
     "label": "Entfernung zum Stützpunkt",
     "option": "{km} km"
+  },
+  "BulkCarUpload": {
+    "backToForm": "← Stattdessen ein einzelnes Auto inserieren",
+    "heading": "Viele Autos auf einmal inserieren",
+    "intro": "Sie haben viele Autos zu verkaufen? Laden Sie eine Datei mit allen Autos hoch. Wir prüfen jedes Auto, bevor etwas veröffentlicht wird, und jedes Auto wird eine eigene Anzeige. Laden Sie dieselbe Datei später erneut hoch, um Preise oder Fotos zu aktualisieren.",
+    "step1Heading": "1. Datei vorbereiten",
+    "step1Body": "Eine JSON-Datei mit Ihren Autos im unten beschriebenen Format. Die meisten Händlersysteme können sie exportieren, oder Sie starten mit unserem Beispiel.",
+    "downloadExample": "Beispieldatei herunterladen",
+    "fieldsHeading": "Felder in der Datei",
+    "requiredNote": "* Pflichtfeld. Neuwagen brauchen außerdem die Energieangaben (Pkw-EnVKV).",
+    "fields": {
+      "id": "Ihre Bestandsnummer. Nie ändern: dieselbe Nummer aktualisiert dieselbe Anzeige.",
+      "year": "Modelljahr, z. B. 2026.",
+      "make": "z. B. BMW.",
+      "model": "z. B. X3 xDrive30i.",
+      "condition": "\"new\" (neu) oder \"used\" (gebraucht).",
+      "price": "Verkaufspreis in ganzen US-Dollar, z. B. 48990.",
+      "city": "Ort, an dem das Auto steht, z. B. Kaiserslautern.",
+      "mileage": "Ganze Zahl.",
+      "mileage_unit": "\"mi\" oder \"km\" (Meilen werden in km umgerechnet).",
+      "original_price": "Listenpreis vor Ihrem Rabatt (UVP). Die Anzeige zeigt die Ersparnis.",
+      "out_the_door_price": "Alles, was der Käufer zahlt, inklusive Gebühren.",
+      "packages": "Liste der Pakete, z. B. [\"M Sportpaket\"].",
+      "body_type": "sedan, suv, truck, van, wagon, hatchback, coupe, convertible oder sports_car.",
+      "transmission": "\"automatic\" oder \"manual\".",
+      "spec": "\"us\" oder \"eu\".",
+      "title": "Überschrift der Anzeige. Standard: Baujahr, Marke und Modell.",
+      "description": "Einfacher Text.",
+      "photos": "Liste von https://-Bildlinks (JPEG, PNG oder WebP), Hauptfoto zuerst. Bis zu 20 werden übernommen.",
+      "bases": "Stützpunkte für die Anzeige, wie auf Milhaus benannt, z. B. [\"Ramstein\", \"Kaiserslautern\"].",
+      "energy": "Neuwagen: fuel_type, consumption_combined_l_100km (oder _kwh_100km), co2_combined_g_km und co2_class (A–G)."
+    },
+    "step2Heading": "2. Hochladen und prüfen",
+    "priceEach": "Jedes neue Auto ist eine eigene Anzeige zu {price} und kommt in Ihren Warenkorb. Bereits hochgeladene Autos werden kostenlos aktualisiert.",
+    "priceFree": "Autos inserieren ist gerade kostenlos. Bereits hochgeladene Autos werden aktualisiert, nicht doppelt veröffentlicht.",
+    "chooseFile": "JSON-Datei auswählen",
+    "summary": "{file}: {total, plural, =1 {1 Auto} other {# Autos}}, {ready} bereit zum Inserieren.",
+    "stockNumber": "Bestandsnr. {id}",
+    "statusReady": "Bereit",
+    "statusFix": "Korrigieren",
+    "photosSkipped": "{copied} von {given} Fotos konnten übernommen werden – bitte die anderen Links prüfen.",
+    "postButton": "{count, plural, =1 {1 Auto} other {# Autos}} inserieren",
+    "saving": "Speichere {current} von {total} …",
+    "savingNote": "Bitte diese Seite geöffnet lassen, bis alles gespeichert ist.",
+    "doneSummary": "{created} neu, {updated} aktualisiert, {failed} fehlgeschlagen.",
+    "donePay": "{count, plural, =1 {1 Auto wartet} other {# Autos warten}} in Ihrem Warenkorb. Sie gehen online, sobald Sie bezahlen.",
+    "goToCart": "Zum Warenkorb und bezahlen",
+    "goToMyListings": "In Meine Anzeigen ansehen",
+    "result": {
+      "created": "Inseriert",
+      "updated": "Aktualisiert",
+      "signedOut": "Abgemeldet",
+      "notConfirmed": "Nicht bestätigt",
+      "invalid": "Korrigieren",
+      "saveFailed": "Fehlgeschlagen"
+    },
+    "problems": {
+      "notJson": "Diese Datei ist kein gültiges JSON. Bitte als JSON exportieren, nicht als CSV oder Excel.",
+      "noCars": "In dieser Datei wurden keine Autos gefunden.",
+      "tooManyCars": "Höchstens {max} Autos pro Datei. Bitte in kleinere Dateien aufteilen.",
+      "missingField": "Fehlt: {field}",
+      "badValue": "Ungültig: {field}",
+      "unknownBase": "Unbekannter Stützpunkt: {base}",
+      "newCarEnergy": "Neuwagen: Energieangaben (Kraftstoff, Verbrauch, CO₂ und CO₂-Klasse) sind gesetzlich vorgeschrieben.",
+      "duplicateId": "Bestandsnummer {id} steht zweimal in der Datei."
+    }
   }
 }

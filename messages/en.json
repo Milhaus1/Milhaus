@@ -516,7 +516,8 @@
   },
   "PostCarPage": {
     "heading": "Sell your car",
-    "body": "A few details and some photos — it goes live right away on the Cars page (or as soon as payment clears, if this category currently charges a posting fee)."
+    "body": "A few details and some photos — it goes live right away on the Cars page (or as soon as payment clears, if this category currently charges a posting fee).",
+    "bulkLink": "Selling many cars? Upload them all at once →"
   },
   "OffersPage": {
     "metaTitle": "Special Offers",
@@ -986,5 +987,71 @@
   "RadiusChoice": {
     "label": "Distance from the base",
     "option": "{km} km"
+  },
+  "BulkCarUpload": {
+    "backToForm": "← Post a single car instead",
+    "heading": "Post many cars at once",
+    "intro": "Have a whole lot to sell? Upload one file with all your cars. We check every car before anything is posted, and each car becomes its own ad. Upload the same file again later to update prices or photos.",
+    "step1Heading": "1. Prepare your file",
+    "step1Body": "A JSON file listing your cars, in the format below. Most dealer systems can export one, or start from our example.",
+    "downloadExample": "Download the example file",
+    "fieldsHeading": "Fields in the file",
+    "requiredNote": "* Required. New cars must also include the energy figures (German law, Pkw-EnVKV).",
+    "fields": {
+      "id": "Your stock number. Never change it: the same number updates the same ad.",
+      "year": "Model year, e.g. 2026.",
+      "make": "e.g. BMW.",
+      "model": "e.g. X3 xDrive30i.",
+      "condition": "\"new\" or \"used\".",
+      "price": "Asking price in whole US dollars, e.g. 48990.",
+      "city": "Town where the car is, e.g. Kaiserslautern.",
+      "mileage": "Whole number.",
+      "mileage_unit": "\"mi\" or \"km\" (miles are converted to km).",
+      "original_price": "List price before your discount (MSRP). The ad shows the saving.",
+      "out_the_door_price": "Everything the buyer pays, fees included.",
+      "packages": "List of packages, e.g. [\"M Sport Package\"].",
+      "body_type": "sedan, suv, truck, van, wagon, hatchback, coupe, convertible or sports_car.",
+      "transmission": "\"automatic\" or \"manual\".",
+      "spec": "\"us\" or \"eu\".",
+      "title": "Ad headline. Defaults to year, make and model.",
+      "description": "Plain text.",
+      "photos": "List of https:// image links (JPEG, PNG or WebP), main photo first. Up to 20 are copied.",
+      "bases": "Bases to advertise at, named as on Milhaus, e.g. [\"Ramstein\", \"Kaiserslautern\"].",
+      "energy": "New cars: fuel_type, consumption_combined_l_100km (or _kwh_100km), co2_combined_g_km and co2_class (A–G)."
+    },
+    "step2Heading": "2. Upload and check",
+    "priceEach": "Each new car is a separate ad at {price}, added to your cart. Cars you've uploaded before are updated free.",
+    "priceFree": "Posting cars is free right now. Cars you've uploaded before are updated, not posted twice.",
+    "chooseFile": "Choose your JSON file",
+    "summary": "{file}: {total, plural, =1 {1 car} other {# cars}}, {ready} ready to post.",
+    "stockNumber": "Stock no. {id}",
+    "statusReady": "Ready",
+    "statusFix": "Needs fixing",
+    "photosSkipped": "{copied} of {given} photos could be copied — check the other links.",
+    "postButton": "Post {count, plural, =1 {1 car} other {# cars}}",
+    "saving": "Saving {current} of {total}…",
+    "savingNote": "Keep this page open until it finishes.",
+    "doneSummary": "{created} new, {updated} updated, {failed} failed.",
+    "donePay": "{count, plural, =1 {1 car is} other {# cars are}} waiting in your cart. They go live as soon as you pay.",
+    "goToCart": "Go to cart and pay",
+    "goToMyListings": "See them in My listings",
+    "result": {
+      "created": "Posted",
+      "updated": "Updated",
+      "signedOut": "Signed out",
+      "notConfirmed": "Not confirmed",
+      "invalid": "Needs fixing",
+      "saveFailed": "Failed"
+    },
+    "problems": {
+      "notJson": "This file isn't valid JSON. Check it was exported as JSON, not CSV or Excel.",
+      "noCars": "No cars found in this file.",
+      "tooManyCars": "Up to {max} cars per file. Please split it into smaller files.",
+      "missingField": "Missing: {field}",
+      "badValue": "Not valid: {field}",
+      "unknownBase": "Unknown base: {base}",
+      "newCarEnergy": "New car: needs its energy figures (fuel type, consumption, CO₂ and CO₂ class) by German law.",
+      "duplicateId": "Stock number {id} is in the file twice."
+    }
   }
 }

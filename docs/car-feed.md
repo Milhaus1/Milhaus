@@ -1,33 +1,44 @@
 <!-- docs/car-feed.md -->
-# Milhaus car feed: JSON format (draft)
+# Milhaus car file: JSON format
 
-**Status: a placeholder format. The import itself is not built yet.**
 Bavarian Motor Cars asked Charlie (2026-12-01) whether they could list cars
-automatically from a JSON feed. Terry asked for a placeholder format the
-same day, and for it to be **open to any dealer** who wants to use it, not
-just that one. This file is that format; the worked example is
-[car-feed-example.json](./car-feed-example.json). Nothing on the site reads a
-feed yet. Build the import once a dealer sends a real sample, and change
-this file if their sample shows a better way.
+automatically from a JSON feed. Terry asked for a format **open to any
+dealer**, then (2026-12-07) for a way to upload many ads at once, "each ad
+a separate charge". The worked example is
+[public/car-feed-example.json](../public/car-feed-example.json), which the
+upload page offers as a download.
 
-## How it would work
+## How the upload works (built 2026-12-07)
 
-- The dealer publishes one JSON file at a web address of their choosing
-  and keeps it up to date. Milhaus fetches it (planned: a few times a day).
-- Each car's `id` is the dealer's own stock number. It must never change:
-  the same `id` updates the same ad.
-- A car that is **no longer in the feed** is taken down as sold.
-- Feed cars appear on the Cars page like any other car, under the dealer's
-  Milhaus account.
+- **Post a car** has a link, "Selling many cars? Upload them all at once",
+  to **/post-car/bulk** (code: `src/components/bulk-car-upload.tsx`,
+  checks in `src/lib/car-feed.ts`, saving in
+  `src/app/[locale]/post-car/bulk/actions.ts`).
+- The dealer picks their file. Every car is checked in the browser and
+  listed as ready or with what to fix; only ready cars are posted.
+- Each **new** car is its own ad with its own posting fee: it waits in the
+  cart as a draft and goes live when the cart is paid. Free while posting
+  cars is free or Admin → Promotion covers cars. Ticking "I'm an
+  individual" does **not** make a bulk upload free.
+- Each car's `id` is the dealer's own stock number and must never change:
+  uploading the same `id` again **updates** that ad, free of charge.
+- Every ad still lasts 30 days and is renewed from My Listings.
+- Photos are copied from the dealer's links into Milhaus' own storage
+  (https only, JPEG/PNG/WebP, 10 MB each, first 20 per car).
+- At most 100 cars per file.
+
+**Not built yet:** fetching the file automatically from a dealer's web
+address, and taking down cars that drop out of it. A car that's sold is
+marked sold from My Listings, as for any other ad.
 
 ## The file
 
 | Field | Required | Notes |
 |---|---|---|
-| `dealer.name` | yes | As shown on Milhaus. |
+| `dealer.name` | no | The dealer's name (only for the dealer's own reference today). |
 | `dealer.website` | no | |
-| `updated_at` | yes | When the file was last written (ISO 8601, e.g. `2026-12-02T09:00:00Z`). |
-| `cars` | yes | List of cars; an empty list takes all of the dealer's feed cars down. |
+| `updated_at` | no | When the file was last written (ISO 8601, e.g. `2026-12-02T09:00:00Z`). |
+| `cars` | yes | List of cars, up to 100. A bare list of cars works too. |
 
 ## Each car
 
@@ -52,7 +63,6 @@ this file if their sample shows a better way.
 | `photos` | no | List of `https://` image links (JPEG, PNG or WebP), first one is the main photo. Milhaus copies them, so later changes to the dealer's site don't break the ad. |
 | `city` | yes | Town where the car is, e.g. `"Kaiserslautern"`. Used for the 30/50 km base filter. |
 | `bases` | no | Which Milhaus bases to advertise at (names exactly as on the site: Stuttgart, Kaiserslautern, Ramstein, Landstuhl, Vogelweh, Sembach, Baumholder, Spangdahlem, Wiesbaden, Geilenkirchen, Grafenwöhr, Vilseck, Hohenfels, Ansbach, Garmisch). Leave it out to rely on distance from `city`. |
-| `url` | no | The car's page on the dealer's website. |
 | `energy` | **yes for new cars** | See below; `null` for used cars. |
 
 ### `energy`: required for new cars
@@ -71,9 +81,8 @@ refused, not listed.
 
 ## Still to decide (Charlie)
 
-- Posting fee: per feed car, or one monthly fee for the dealer?
-- Whether feed cars skip the 30-day expiry (suggested: live while in the
-  feed, down when they leave it).
-- How many photos per car to copy (suggested: up to 20).
+- A lower price per car for big uploads? Today each car pays the normal
+  car posting price from Admin → Pricing.
+- Fetching the file automatically (see "Not built yet" above).
 - Whether prices in euros should be accepted (cars on Milhaus are shown in
   US dollars today).

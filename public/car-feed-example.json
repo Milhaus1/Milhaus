@@ -16,7 +16,11 @@
       "price": 48990,
       "original_price": 53450,
       "out_the_door_price": 49740,
-      "packages": ["M Sport Package", "Premium Package", "Driving Assistance Pro"],
+      "packages": [
+        "M Sport Package",
+        "Premium Package",
+        "Driving Assistance Pro"
+      ],
       "body_type": "suv",
       "transmission": "automatic",
       "spec": "us",
@@ -27,8 +31,13 @@
         "https://www.example-motors.com/photos/EM-10482-2.jpg"
       ],
       "city": "Kaiserslautern",
-      "bases": ["Kaiserslautern", "Ramstein", "Landstuhl", "Vogelweh", "Sembach"],
-      "url": "https://www.example-motors.com/inventory/EM-10482",
+      "bases": [
+        "Kaiserslautern",
+        "Ramstein",
+        "Landstuhl",
+        "Vogelweh",
+        "Sembach"
+      ],
       "energy": {
         "fuel_type": "petrol",
         "consumption_combined_l_100km": 8.1,
@@ -54,10 +63,13 @@
       "spec": "us",
       "title": "2023 Toyota Highlander XLE, one owner",
       "description": "One owner, full service history.",
-      "photos": ["https://www.example-motors.com/photos/EM-09917-1.jpg"],
+      "photos": [
+        "https://www.example-motors.com/photos/EM-09917-1.jpg"
+      ],
       "city": "Stuttgart",
-      "bases": ["Stuttgart"],
-      "url": "https://www.example-motors.com/inventory/EM-09917",
+      "bases": [
+        "Stuttgart"
+      ],
       "energy": null
     }
   ]

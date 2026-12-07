@@ -81,6 +81,11 @@ may hire someone else to change it.
   picked that base. Homes are placed on the map from their address via
   OpenStreetMap (`src/lib/geocode.ts`) after each save, with a daily cron
   catch-up; base positions live in `src/lib/bases.ts`.
+- **Bulk car upload** (2026-12-07): `/post-car/bulk`, linked from Post a
+  car, takes a JSON file of cars (format: `docs/car-feed.md`). Each new
+  car is its own ad and its own charge (the "I'm an individual" free pass
+  doesn't apply); re-uploading a stock number updates that ad for free.
+  Photos are copied from the dealer's https links into our storage.
 - **Card highlights:** a lister stars up to **3** features / what's-nearby
   items, and only as many as fit one line on the narrowest card. The form
   enforces it; cards never show half a label.
