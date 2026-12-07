@@ -102,7 +102,7 @@ export function CarListingCard({
         </p>
 
         <div className="mb-2 flex flex-wrap gap-3 font-body text-[0.76rem] text-charcoal/80">
-          {listing.mileageKm != null && <span>{formatMileage(listing.mileageKm, listing.mileageUnit)}</span>}
+          {listing.mileageKm != null && <span>{formatMileage(listing.mileageKm)}</span>}
           <span>{listing.city}{listing.distanceToBase ? ` · ${listing.distanceToBase}` : ""}</span>
         </div>
 

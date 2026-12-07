@@ -246,7 +246,7 @@ export default async function AdminPage() {
                           {listing.offerType === "temporary" ? "/night · temporary" : ""}
                         </span>
                         {isCar ? (
-                          listing.mileageKm != null && <span>{formatMileage(listing.mileageKm, listing.mileageUnit)}</span>
+                          listing.mileageKm != null && <span>{formatMileage(listing.mileageKm)}</span>
                         ) : isProduct ? (
                           <>
                             {listing.productCategory && <span>{listing.productCategory}</span>}

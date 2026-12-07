@@ -1,9 +1,11 @@
 // src/lib/mileage.ts
 // A car's mileage is stored once, in km (car_details.mileage_km), plus
-// the unit it was listed in (mileage_unit, 2026-12-07 — Terry: dealers
-// such as UCG list every car in miles, even EU-spec cars, so their ads
-// must show their own miles figure, not a converted km one). These turn
-// the stored km back into what the lister typed.
+// the unit it was entered in (mileage_unit). Shown in MILES on every car
+// (Terry, 2026-12-07: "needs to be listed in miles and converted from
+// Kilometers" — the site's buyers are Americans, and dealers such as UCG
+// already list EU-spec cars in miles converted from km). A car entered in
+// km is converted; one entered in miles shows exactly what was typed.
+// The unit is still kept so the edit form shows the number as entered.
 //
 // Whole km back to whole miles always gives the original number (checked
 // for every value up to 300,000 when this was written), so nothing drifts.
@@ -24,11 +26,9 @@ export function inUnit(km: number, unit: MileageUnit): number {
   return unit === "mi" ? Math.round(km / KM_PER_MILE) : km;
 }
 
-/** "28,400 mi", or with `both` "28,400 mi (45,705 km)" — the other unit
- * in brackets, for the car's own page. */
-export function formatMileage(km: number, unit: MileageUnit, both = false): string {
-  const main = `${number.format(inUnit(km, unit))} ${unit}`;
-  if (!both) return main;
-  const other: MileageUnit = unit === "mi" ? "km" : "mi";
-  return `${main} (${number.format(inUnit(km, other))} ${other})`;
+/** Always miles: "28,400 mi", or with `withKm` "28,400 mi (45,705 km)"
+ * for the car's own page. */
+export function formatMileage(km: number, withKm = false): string {
+  const miles = `${number.format(inUnit(km, "mi"))} mi`;
+  return withKm ? `${miles} (${number.format(km)} km)` : miles;
 }

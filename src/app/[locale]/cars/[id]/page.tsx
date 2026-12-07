@@ -194,8 +194,8 @@ export default async function CarDetailPage({ params }: { params: Params }) {
           <div className="mt-6 flex gap-6 border-y border-canvas-deep py-4 font-body text-sm text-charcoal/80">
             {listing.condition === "new" && <span>{t("conditionNew")}</span>}
             {listing.condition === "used" && <span>{t("conditionUsed")}</span>}
-            {/* In the lister's unit, the other in brackets (2026-12-07). */}
-            {listing.mileageKm != null && <span>{formatMileage(listing.mileageKm, listing.mileageUnit, true)}</span>}
+            {/* Miles, km in brackets (Terry, 2026-12-07). */}
+            {listing.mileageKm != null && <span>{formatMileage(listing.mileageKm, true)}</span>}
           </div>
         )}
 

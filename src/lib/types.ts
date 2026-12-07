@@ -132,9 +132,9 @@ export interface Listing {
   year: number | null;
   /** Car only — null on a rental. */
   mileageKm: number | null;
-  /** Car only — the unit the mileage is shown in (2026-12-07): the
-   * lister's own, so a dealer's "28,400 mi" stays 28,400 mi. mileageKm
-   * is still the stored figure; see src/lib/mileage.ts. */
+  /** Car only — the unit the mileage was entered in (2026-12-07), so the
+   * edit form shows it as typed. Every car is shown in miles; mileageKm
+   * is the stored figure. See src/lib/mileage.ts. */
   mileageUnit: "km" | "mi";
   /** Car only — null on a rental, and nullable even on a car (optional
    * field; a lot of real listings won't specify it). */

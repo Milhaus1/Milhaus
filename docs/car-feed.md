@@ -58,8 +58,8 @@ marked sold from My Listings, as for any other ad.
 | `make` | yes | Text, e.g. `"BMW"`. |
 | `model` | yes | Text, e.g. `"X3 xDrive30i"`. |
 | `condition` | yes | `"new"` or `"used"`. |
-| `mileage` | yes | Whole number, as your own ads show it. |
-| `mileage_unit` | yes | `"mi"` or `"km"`: the unit your own ads use. The ad shows your number in that unit, with the other in brackets (stored as km behind the scenes, so it never drifts). |
+| `mileage` | yes | Whole number, in the unit given in `mileage_unit`. |
+| `mileage_unit` | yes | `"mi"` or `"km"`. Cars are listed in **miles** on Milhaus: km is converted to miles, miles are shown exactly as given (the car's page adds km in brackets). |
 | `price` | yes | Asking price, whole US dollars, no symbol: `48990`. |
 | `original_price` | no | List price before the discount (MSRP). Milhaus shows "Save $X" when it's higher than `price`. Don't send the saving itself. |
 | `out_the_door_price` | no | Everything the buyer pays, fees and registration included. |

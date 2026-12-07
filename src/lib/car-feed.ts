@@ -39,7 +39,8 @@ export type FeedCar = {
   model: string;
   condition: "new" | "used";
   mileageKm: number | null;
-  /** The unit the file gave — the ad shows the dealer's own figure. */
+  /** The unit the file gave. Ads always show miles (converted from km
+   * when needed); see src/lib/mileage.ts. */
   mileageUnit: MileageUnit;
   price: number;
   originalPrice: number | null;
@@ -152,8 +153,8 @@ export function checkFeedCar(input: unknown, position: number): FeedRow {
   if (!conditionText) missing("condition");
   else if (!condition) bad("condition");
 
-  // Kept in the dealer's own unit for display (2026-12-07 — UCG lists
-  // miles even for EU-spec cars); stored as km too, see src/lib/mileage.ts.
+  // Stored as km plus the unit given; every ad shows miles (Terry,
+  // 2026-12-07), so km is converted and miles stay exactly as given.
   let mileageKm: number | null = null;
   let mileageUnit: MileageUnit = "km";
   // Both required (Terry, 2026-12-07) — a car ad without its mileage
