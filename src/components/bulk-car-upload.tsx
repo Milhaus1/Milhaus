@@ -45,6 +45,13 @@ function belongsTo(fileName: string, stockNumber: string): boolean {
   return next === "" || "-_. ".includes(next);
 }
 
+/** A car's photos in file-name order, numbers counted as numbers, so
+ * "BMC-1-2.jpg" comes before "BMC-1-10.jpg" and the first is the main
+ * photo (Terry, 2026-12-07 — the browser's own order is alphabetical,
+ * which put -10 before -2). */
+const inNameOrder = (files: File[]) =>
+  [...files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+
 const isUsableImage = (file: File) => /^image\/(jpeg|png|webp)$/.test(file.type) && file.size <= MAX_PHOTO_BYTES;
 const extension = (file: File) => file.name.split(".").pop()?.toLowerCase() || "jpg";
 
@@ -96,7 +103,7 @@ export function BulkCarUpload({ priceEur }: { priceEur: number | null }) {
     const usable = files.filter(isUsableImage);
     setPhotos((previous) => ({
       ...previous,
-      [position]: [...(previous[position] ?? []), ...usable].slice(0, MAX_FEED_PHOTOS),
+      [position]: inNameOrder([...(previous[position] ?? []), ...usable]).slice(0, MAX_FEED_PHOTOS),
     }));
     if (usable.length < files.length) setPhotoNote(t("photosRefused", { count: files.length - usable.length }));
   }
@@ -124,7 +131,7 @@ export function BulkCarUpload({ priceEur }: { priceEur: number | null }) {
     setPhotos((previous) => {
       const next = { ...previous };
       for (const [position, list] of Object.entries(byCar)) {
-        next[Number(position)] = [...(next[Number(position)] ?? []), ...list].slice(0, MAX_FEED_PHOTOS);
+        next[Number(position)] = inNameOrder([...(next[Number(position)] ?? []), ...list]).slice(0, MAX_FEED_PHOTOS);
       }
       return next;
     });
@@ -478,8 +485,8 @@ const FIELDS: [string, boolean][] = [
   ["condition", true],
   ["price", true],
   ["city", true],
-  ["mileage", false],
-  ["mileage_unit", false],
+  ["mileage", true],
+  ["mileage_unit", true],
   ["original_price", false],
   ["out_the_door_price", false],
   ["packages", false],

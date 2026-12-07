@@ -10,6 +10,7 @@ import Image from "next/image";
 import { FavoriteButton } from "@/components/favorite-button";
 import { NoPhotoPlaceholder } from "@/components/no-photo-placeholder";
 import { Link } from "@/i18n/navigation";
+import { formatMileage } from "@/lib/mileage";
 import type { Listing } from "@/lib/types";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
@@ -18,7 +19,6 @@ const currencyFormatter = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
 });
 
-const mileageFormatter = new Intl.NumberFormat("en-US");
 
 export function CarListingCard({
   listing,
@@ -102,9 +102,7 @@ export function CarListingCard({
         </p>
 
         <div className="mb-2 flex flex-wrap gap-3 font-body text-[0.76rem] text-charcoal/80">
-          {listing.mileageKm != null && (
-            <span>{t("mileage", { km: mileageFormatter.format(listing.mileageKm) })}</span>
-          )}
+          {listing.mileageKm != null && <span>{formatMileage(listing.mileageKm, listing.mileageUnit)}</span>}
           <span>{listing.city}{listing.distanceToBase ? ` · ${listing.distanceToBase}` : ""}</span>
         </div>
 

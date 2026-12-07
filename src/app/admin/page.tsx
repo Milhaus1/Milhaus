@@ -5,6 +5,7 @@
 // more than that — "genuinely simple... Charlie is non-technical and will
 // use this daily" per CLAUDE.md.
 
+import { formatMileage } from "@/lib/mileage";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -245,7 +246,7 @@ export default async function AdminPage() {
                           {listing.offerType === "temporary" ? "/night · temporary" : ""}
                         </span>
                         {isCar ? (
-                          listing.mileageKm != null && <span>{listing.mileageKm.toLocaleString("en-US")} km</span>
+                          listing.mileageKm != null && <span>{formatMileage(listing.mileageKm, listing.mileageUnit)}</span>
                         ) : isProduct ? (
                           <>
                             {listing.productCategory && <span>{listing.productCategory}</span>}

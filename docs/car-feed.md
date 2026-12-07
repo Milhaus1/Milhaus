@@ -20,7 +20,9 @@ upload page offers as a download.
 - Photos can come from links in the file **and/or** from the dealer's
   computer: drop them all at once (a photo named after a car's stock
   number, e.g. `EM-10482-1.jpg`, goes to that car) or add them car by
-  car. Link photos come first on the ad. Re-uploading without new
+  car. Each car's own photos go in file-name order with numbers counted
+  properly (`-2` before `-10`), so name the main photo `-1`. Link photos
+  come first on the ad. Re-uploading without new
   computer photos keeps the ones added before; adding new ones replaces
   them.
 - Each **new** car is its own ad with its own posting fee: it waits in the
@@ -56,8 +58,8 @@ marked sold from My Listings, as for any other ad.
 | `make` | yes | Text, e.g. `"BMW"`. |
 | `model` | yes | Text, e.g. `"X3 xDrive30i"`. |
 | `condition` | yes | `"new"` or `"used"`. |
-| `mileage` | no | Whole number. |
-| `mileage_unit` | with `mileage` | `"mi"` or `"km"`. Milhaus shows kilometres and converts miles. |
+| `mileage` | yes | Whole number, as your own ads show it. |
+| `mileage_unit` | yes | `"mi"` or `"km"`: the unit your own ads use. The ad shows your number in that unit, with the other in brackets (stored as km behind the scenes, so it never drifts). |
 | `price` | yes | Asking price, whole US dollars, no symbol: `48990`. |
 | `original_price` | no | List price before the discount (MSRP). Milhaus shows "Save $X" when it's higher than `price`. Don't send the saving itself. |
 | `out_the_door_price` | no | Everything the buyer pays, fees and registration included. |

@@ -36,6 +36,7 @@ import { AMENITY_KEYS } from "@/lib/amenities";
 import { BASE_NAMES } from "@/lib/bases";
 import { CAR_BODY_TYPE_KEYS, CAR_BODY_TYPE_LABELS } from "@/lib/car-body-types";
 import { classifyFormError } from "@/lib/friendly-error";
+import { inUnit, toKm } from "@/lib/mileage";
 import { CHIP_CLASS, CHIP_GAP_PX, NARROWEST_CHIP_ROW_PX } from "@/components/card-chip-row";
 import { createListingPhotoUploads, deleteRemovedListingPhotos } from "@/lib/listing-edit";
 import { updateListingLocation } from "@/lib/listing-location";
@@ -76,7 +77,12 @@ function detailsPayload(kind: Kind, formData: FormData) {
         make: formData.get("make"),
         model: formData.get("model"),
         year: Number(formData.get("year")),
-        mileage_km: formData.get("mileageKm") ? Number(formData.get("mileageKm")) : null,
+        // Typed in km or miles (2026-12-07); stored in km plus the unit,
+        // shown back in that unit (src/lib/mileage.ts).
+        mileage_km: formData.get("mileageKm")
+          ? toKm(Number(formData.get("mileageKm")), formData.get("mileageUnit") === "mi" ? "mi" : "km")
+          : null,
+        mileage_unit: formData.get("mileageUnit") === "mi" ? "mi" : "km",
         transmission: formData.get("transmission") || null,
         us_spec: formData.get("usSpec") ? formData.get("usSpec") === "yes" : null,
         body_type: formData.get("bodyType") || null,
@@ -677,18 +683,39 @@ export function ListingForm({
               ))}
             </select>
           </div>
-          <div>
+          {/* Two columns wide: the number plus its km/mi box need the room. */}
+          <div className="col-span-2">
             <label htmlFor="mileageKm" className={labelClass}>
               {t("mileageKm")}
             </label>
-            <input
-              id="mileageKm"
-              name="mileageKm"
-              type="number"
-              min="0"
-              defaultValue={prefill?.mileageKm ?? undefined}
-              className={inputClass}
-            />
+            <div className="flex min-w-0">
+              <input
+                id="mileageKm"
+                name="mileageKm"
+                type="number"
+                min="0"
+                required
+                defaultValue={prefill?.mileageKm != null ? inUnit(prefill.mileageKm, prefill.mileageUnit) : undefined}
+                className={`${inputClass} min-w-0 flex-1 rounded-r-none`}
+              />
+              {/* Mileage and its unit are required (Terry, 2026-12-07);
+                  no unit is picked for the lister on a new car. */}
+              <select
+                name="mileageUnit"
+                aria-label={t("mileageUnit")}
+                required
+                defaultValue={prefill?.mileageKm != null ? prefill.mileageUnit : ""}
+                // Its own fixed width, not inputClass's w-full: on a phone a
+                // full-width select squeezed the number and overflowed.
+                className="w-[4.5rem] shrink-0 rounded-r-md border border-l-0 border-canvas-deep bg-paper px-1.5 py-2 text-[0.95rem] text-charcoal focus:border-olive focus:outline-none"
+              >
+                <option value="" disabled>
+                  {t("mileageUnitPick")}
+                </option>
+                <option value="km">km</option>
+                <option value="mi">mi</option>
+              </select>
+            </div>
           </div>
           <div>
             <label htmlFor="transmission" className={labelClass}>

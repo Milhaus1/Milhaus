@@ -16,6 +16,7 @@
 
 import { BASE_NAMES } from "@/lib/bases";
 import { CAR_BODY_TYPE_KEYS } from "@/lib/car-body-types";
+import { type MileageUnit, toKm } from "@/lib/mileage";
 
 /** Most cars one file may hold — keeps one upload (and one checkout) to a
  * size the page and Stripe handle comfortably. */
@@ -23,7 +24,6 @@ export const MAX_FEED_CARS = 100;
 /** Most photos copied per car; any beyond this are ignored. */
 export const MAX_FEED_PHOTOS = 20;
 
-const KM_PER_MILE = 1.609344;
 const FUEL_TYPES = ["petrol", "diesel", "hybrid", "plug_in_hybrid", "electric"] as const;
 const CO2_CLASSES = ["A", "B", "C", "D", "E", "F", "G"] as const;
 
@@ -39,6 +39,8 @@ export type FeedCar = {
   model: string;
   condition: "new" | "used";
   mileageKm: number | null;
+  /** The unit the file gave — the ad shows the dealer's own figure. */
+  mileageUnit: MileageUnit;
   price: number;
   originalPrice: number | null;
   outTheDoorPrice: number | null;
@@ -150,14 +152,21 @@ export function checkFeedCar(input: unknown, position: number): FeedRow {
   if (!conditionText) missing("condition");
   else if (!condition) bad("condition");
 
+  // Kept in the dealer's own unit for display (2026-12-07 — UCG lists
+  // miles even for EU-spec cars); stored as km too, see src/lib/mileage.ts.
   let mileageKm: number | null = null;
-  if (present(raw.mileage)) {
+  let mileageUnit: MileageUnit = "km";
+  // Both required (Terry, 2026-12-07) — a car ad without its mileage
+  // isn't much use to a buyer.
+  if (!present(raw.mileage)) missing("mileage");
+  else {
     const mileage = wholeNumber(raw.mileage);
     const unit = text(raw.mileage_unit)?.toLowerCase() ?? null;
     if (mileage === null) bad("mileage");
-    else if (unit === "mi") mileageKm = Math.round(mileage * KM_PER_MILE);
-    else if (unit === "km") mileageKm = mileage;
-    else if (!unit) missing("mileage_unit");
+    else if (unit === "mi" || unit === "km") {
+      mileageUnit = unit;
+      mileageKm = toKm(mileage, unit);
+    } else if (!unit) missing("mileage_unit");
     else bad("mileage_unit");
   }
 
@@ -240,6 +249,7 @@ export function checkFeedCar(input: unknown, position: number): FeedRow {
           model: model!,
           condition: condition!,
           mileageKm,
+          mileageUnit,
           price: price!,
           originalPrice,
           outTheDoorPrice,

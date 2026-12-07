@@ -229,7 +229,7 @@
     "model": "Model",
     "modelPlaceholder": "e.g. Jetta",
     "bodyType": "Body type",
-    "mileageKm": "Mileage (km)",
+    "mileageKm": "Mileage",
     "transmission": "Transmission",
     "transmissionAutomatic": "Automatic",
     "transmissionManual": "Manual",
@@ -322,7 +322,9 @@
     "originalPrice": "Original price ($, optional)",
     "originalPriceHint": "The list price before your discount (MSRP). The ad shows the saving.",
     "outTheDoorPrice": "Out-the-door price ($, optional)",
-    "outTheDoorPriceHint": "Everything the buyer pays, including fees and registration."
+    "outTheDoorPriceHint": "Everything the buyer pays, including fees and registration.",
+    "mileageUnit": "Mileage unit",
+    "mileageUnitPick": "unit"
   },
   "ListingDetail": {
     "backToListings": "← Back to listings",
@@ -489,7 +491,6 @@
   "CarCard": {
     "available": "Available",
     "sold": "Sold",
-    "mileage": "{km} km",
     "usSpec": "US Spec",
     "euSpec": "EU Spec",
     "automatic": "Automatic",
@@ -506,7 +507,6 @@
     "availableStatus": "Available",
     "viewCount": "{count, plural, =0 {No views yet} =1 {1 view} other {# views}}",
     "availableAt": "Also advertised at:",
-    "mileage": "{km} km",
     "conditionNew": "New",
     "conditionUsed": "Used",
     "originalPrice": "Original price {amount}",
@@ -1006,7 +1006,7 @@
       "price": "Asking price in whole US dollars, e.g. 48990.",
       "city": "Town where the car is, e.g. Kaiserslautern.",
       "mileage": "Whole number.",
-      "mileage_unit": "\"mi\" or \"km\" (miles are converted to km).",
+      "mileage_unit": "\"mi\" or \"km\": the unit your own ads use. The ad shows your number in that unit, with the other in brackets.",
       "original_price": "List price before your discount (MSRP). The ad shows the saving.",
       "out_the_door_price": "Everything the buyer pays, fees included.",
       "packages": "List of packages, e.g. [\"M Sport Package\"].",

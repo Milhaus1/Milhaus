@@ -86,6 +86,7 @@ export async function saveBulkCar(
     model: car.model,
     year: car.year,
     mileage_km: car.mileageKm,
+    mileage_unit: car.mileageUnit,
     transmission: car.transmission,
     us_spec: car.usSpec,
     body_type: car.bodyType,

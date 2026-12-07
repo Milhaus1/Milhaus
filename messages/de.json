@@ -229,7 +229,7 @@
     "model": "Modell",
     "modelPlaceholder": "z. B. Jetta",
     "bodyType": "Fahrzeugtyp",
-    "mileageKm": "Kilometerstand (km)",
+    "mileageKm": "Kilometerstand",
     "transmission": "Getriebe",
     "transmissionAutomatic": "Automatik",
     "transmissionManual": "Schaltgetriebe",
@@ -322,7 +322,9 @@
     "originalPrice": "Ursprünglicher Preis ($, optional)",
     "originalPriceHint": "Der Listenpreis vor Ihrem Rabatt (UVP). Die Anzeige zeigt die Ersparnis.",
     "outTheDoorPrice": "Endpreis ($, optional)",
-    "outTheDoorPriceHint": "Alles, was der Käufer zahlt, einschließlich Gebühren und Zulassung."
+    "outTheDoorPriceHint": "Alles, was der Käufer zahlt, einschließlich Gebühren und Zulassung.",
+    "mileageUnit": "Einheit",
+    "mileageUnitPick": "Einheit"
   },
   "ListingDetail": {
     "backToListings": "← Zurück zu den Angeboten",
@@ -489,7 +491,6 @@
   "CarCard": {
     "available": "Verfügbar",
     "sold": "Verkauft",
-    "mileage": "{km} km",
     "usSpec": "US-Ausführung",
     "euSpec": "EU-Ausführung",
     "automatic": "Automatik",
@@ -506,7 +507,6 @@
     "availableStatus": "Verfügbar",
     "viewCount": "{count, plural, =0 {Noch keine Aufrufe} =1 {1 Aufruf} other {# Aufrufe}}",
     "availableAt": "Auch inseriert bei:",
-    "mileage": "{km} km",
     "conditionNew": "Neu",
     "conditionUsed": "Gebraucht",
     "originalPrice": "Ursprünglicher Preis {amount}",
@@ -1006,7 +1006,7 @@
       "price": "Verkaufspreis in ganzen US-Dollar, z. B. 48990.",
       "city": "Ort, an dem das Auto steht, z. B. Kaiserslautern.",
       "mileage": "Ganze Zahl.",
-      "mileage_unit": "\"mi\" oder \"km\" (Meilen werden in km umgerechnet).",
+      "mileage_unit": "\"mi\" oder \"km\": die Einheit Ihrer eigenen Anzeigen. Die Anzeige zeigt Ihre Zahl in dieser Einheit, die andere in Klammern.",
       "original_price": "Listenpreis vor Ihrem Rabatt (UVP). Die Anzeige zeigt die Ersparnis.",
       "out_the_door_price": "Alles, was der Käufer zahlt, inklusive Gebühren.",
       "packages": "Liste der Pakete, z. B. [\"M Sportpaket\"].",

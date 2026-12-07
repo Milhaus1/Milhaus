@@ -11,6 +11,7 @@ import { ReportListingButton } from "@/components/report-listing-button";
 import { SellerCard } from "@/components/seller-card";
 import { Link } from "@/i18n/navigation";
 import { recordListingView } from "@/lib/listing-views";
+import { formatMileage, inUnit } from "@/lib/mileage";
 import { getListingById, getSellerListings, getSellerProfile } from "@/lib/listings";
 import { isAdminRole } from "@/lib/roles";
 import { SITE_URL } from "@/lib/site-url";
@@ -21,7 +22,6 @@ const currencyFormatter = new Intl.NumberFormat("en-US", {
   currency: "USD",
   maximumFractionDigits: 0,
 });
-const mileageFormatter = new Intl.NumberFormat("en-US");
 
 type Params = Promise<{ id: string; locale: string }>;
 
@@ -99,7 +99,9 @@ export default async function CarDetailPage({ params }: { params: Params }) {
     model: listing.model || undefined,
     vehicleModelDate: listing.year || undefined,
     mileageFromOdometer: listing.mileageKm
-      ? { "@type": "QuantitativeValue", value: listing.mileageKm, unitCode: "KMT" }
+      ? listing.mileageUnit === "mi"
+        ? { "@type": "QuantitativeValue", value: inUnit(listing.mileageKm, "mi"), unitCode: "SMI" }
+        : { "@type": "QuantitativeValue", value: listing.mileageKm, unitCode: "KMT" }
       : undefined,
     itemCondition:
       listing.condition === "new"
@@ -192,7 +194,8 @@ export default async function CarDetailPage({ params }: { params: Params }) {
           <div className="mt-6 flex gap-6 border-y border-canvas-deep py-4 font-body text-sm text-charcoal/80">
             {listing.condition === "new" && <span>{t("conditionNew")}</span>}
             {listing.condition === "used" && <span>{t("conditionUsed")}</span>}
-            {listing.mileageKm != null && <span>{t("mileage", { km: mileageFormatter.format(listing.mileageKm) })}</span>}
+            {/* In the lister's unit, the other in brackets (2026-12-07). */}
+            {listing.mileageKm != null && <span>{formatMileage(listing.mileageKm, listing.mileageUnit, true)}</span>}
           </div>
         )}
 
