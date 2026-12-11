@@ -51,8 +51,11 @@ may hire someone else to change it.
    Write them so a stranger can follow them; when code changes, update its
    comment; never strip them out in a clean-up.
 5. **Never commit secrets.** Keys live in `.env.local` (git-ignored) and in
-   Vercel's environment variables. `.env.example` documents them. The GitHub
-   repo is public.
+   Vercel's environment variables. `.env.example` documents them. Charlie's
+   GitHub copy (Milhaus1/Milhaus, the one the live site deploys from) is
+   public; Terry's copy (TerryL1971/Milhaus) was made private on 2026-12-11.
+   Treat every commit as public either way: anything pushed to Charlie's
+   copy can be read by anyone.
 
 ## How the site works (decisions to respect)
 
