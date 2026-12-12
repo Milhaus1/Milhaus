@@ -43,7 +43,8 @@
     "events": "Events",
     "contact": "Contact",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "buySell": "Buy & Sell"
   },
   "SiteFooter": {
     "forRentersHeading": "For renters",
@@ -56,6 +57,9 @@
     "carsHeading": "Cars",
     "browseCars": "Browse cars",
     "sellYourCar": "Sell your car",
+    "productsHeading": "Buy & Sell",
+    "browseProducts": "Browse items",
+    "sellSomething": "Sell something",
     "offersHeading": "Special Offers",
     "browseOffers": "View offers",
     "servicesHeading": "Services",
@@ -122,6 +126,8 @@
     "featuredHomesViewAll": "View all homes",
     "featuredCarsHeading": "Featured Cars",
     "featuredCarsViewAll": "View all cars",
+    "featuredItemsHeading": "Featured Buy & Sell",
+    "featuredItemsViewAll": "View all items",
     "headlineLine1": "Everything you need",
     "headlineLine2": "for life in Germany.",
     "heroLocationPlaceholder": "Location",
@@ -134,13 +140,17 @@
     "placeholderCarHeading": "Your car could be here",
     "placeholderCarBody": "Selling before your PCS? Reach buyers across the community.",
     "placeholderCarCta": "Sell your car",
+    "placeholderItemHeading": "Your item could be here",
+    "placeholderItemBody": "Furniture, electronics, anything you can't take with you.",
+    "placeholderItemCta": "Sell something",
     "placeholderBusinessHeading": "Your business could be here",
     "placeholderBusinessBody": "Reach Americans in Germany who are looking for what you offer.",
     "placeholderBusinessCta": "List your business",
     "placeholderOfferHeading": "Your offer could be here",
     "placeholderOfferBody": "Put your promotion in front of the American community in Germany.",
     "placeholderOfferCta": "Advertise with us",
-    "heroCategoryTemporary": "Temporary Living"
+    "heroCategoryTemporary": "Temporary Living",
+    "heroCategoryItems": "Buy & Sell"
   },
   "ListingsGrid": {
     "heading": "Open right now",
@@ -526,15 +536,27 @@
     "subhead": "Promotions and deals from businesses that work well with Americans in Germany.",
     "emptyNone": "Nothing here right now — check back soon."
   },
+  "ProductsPage": {
+    "metaTitle": "Buy & Sell",
+    "metaDescription": "Items for sale from Americans in Germany: furniture, electronics, household goods, kids' things and PCS move-out sales near your base.",
+    "heading": "Buy & Sell",
+    "subhead": "PCSing out and selling what you can't take with you? Furniture, electronics and more from the community near your base.",
+    "sellSomething": "Sell something",
+    "searchPlaceholder": "Search by title, city, or category…",
+    "filterBase": "Base",
+    "emptyNone": "Nothing listed right now. Check back soon, or be the first.",
+    "emptyNoMatch": "Nothing matches that search."
+  },
   "ProductCard": {
     "available": "Available",
     "sold": "Sold",
     "likeNew": "Like New",
     "pickUp": "Pick Up",
-    "noPhotoYet": "No photo yet"
+    "noPhotoYet": "No photo yet",
+    "featuredBadge": "Featured"
   },
   "ProductDetail": {
-    "backToProducts": "← Back to items for sale",
+    "backToProducts": "← Back to Buy & Sell",
     "sold": "Sold",
     "availableStatus": "Available",
     "viewCount": "{count, plural, =0 {No views yet} =1 {1 view} other {# views}}"
@@ -716,10 +738,12 @@
     "freeLabel": "Free",
     "saleHeading": "A Home for Sale",
     "saleBody": "Selling a house or apartment you own.",
-    "individualNote": "Homes and cars are free for you because your profile says you're a private individual. Businesses pay the normal price. <link>Change this in My listings</link>.",
+    "individualNote": "Homes, cars and items are free for you because your profile says you're a private individual. Businesses pay the normal price. <link>Change this in My listings</link>.",
     "freeDaysLeft": "{moreDays, plural, =0 {today only} =1 {for <num>1</num> more day} other {for <num>#</num> more days}}",
     "temporaryHeading": "Temporary Living",
-    "temporaryBody": "Furnished short stays, priced per night."
+    "temporaryBody": "Furnished short stays, priced per night.",
+    "productHeading": "An Item",
+    "productBody": "Furniture, electronics, anything else."
   },
   "ListingsPage": {
     "metaTitle": "Homes for rent",

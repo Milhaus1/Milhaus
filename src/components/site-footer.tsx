@@ -45,9 +45,17 @@ export async function SiteFooter() {
       ],
     },
     {
-      // Charlie's promo cards now, not real self-listed items — no
-      // "sell something" link here any more (/post-product still works,
-      // just isn't promoted from anywhere public, same as /post-service).
+      // Buy & Sell, back on 2026-12-12 (Terry, the boss's request) next
+      // to Special Offers, which stays.
+      heading: t("productsHeading"),
+      links: [
+        { label: t("browseProducts"), href: "/products" },
+        { label: withPrice(t("sellSomething"), prices.product), href: "/post-product" },
+      ],
+    },
+    {
+      // Charlie's promo cards from local businesses — not the items people
+      // sell themselves, which are Buy & Sell (/products) above.
       heading: t("offersHeading"),
       links: [
         { label: t("browseOffers"), href: "/offers" },

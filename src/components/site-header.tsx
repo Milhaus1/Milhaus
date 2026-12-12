@@ -27,16 +27,22 @@ export async function SiteHeader({
   translatedPage = true,
 }: { translatedPage?: boolean } = {}) {
   const t = await getTranslations("SiteHeader");
-  // German labels ("Dienstleistungen", "Veranstaltungen", "Anzeige
-  // aufgeben") are much longer than the English ones; with Contact added
-  // as a 6th link (2026-11-09) the German header ran 163px off the side
-  // of a 1280px laptop (it was already 68px over before). On German pages
-  // between xl and 2xl, everything scales down a step in place — logo,
-  // link text, gaps, button padding — rather than moving anywhere.
-  // English and screens 1536px+ are unchanged.
-  const compact = (await getLocale()) === "de";
-  const fit = (base: string, small: string) =>
-    compact ? `${base} ${small}` : base;
+  // Between xl and 2xl (1280–1535px) the header scales down a step in
+  // place — logo, link text, gaps, button padding — rather than moving
+  // anything; 1536px+ is unchanged. This started for German only, whose
+  // labels ("Dienstleistungen", "Anzeige aufgeben") are much longer: with
+  // Contact as a 6th link (2026-11-09) it ran 163px off a 1280px laptop.
+  // Buy & Sell's return as a 7th link (2026-12-12) pushed English 19px
+  // over too, so the small step now applies in both languages, and
+  // German pages get a smaller one still at every desktop width
+  // (`germanSmall`, used in place of `small`) — even at 1536px+ the full
+  // sizes ran 117px over. And German shows the full header only from
+  // 1536px (`wide`): at 1280px a signed-in German header was still 112px
+  // too wide, so 1280–1535px gets the menu button, as tablets do.
+  const isGerman = (await getLocale()) === "de";
+  const fit = (base: string, small: string, germanSmall = "") =>
+    `${base} ${isGerman && germanSmall ? germanSmall : small}`;
+  const wide = isGerman ? "2xl:flex" : "xl:flex";
   const supabase = await createClient();
   const {
     data: { user },
@@ -82,7 +88,7 @@ export async function SiteHeader({
             width={1994}
             height={236}
             priority
-            className={fit("h-7 w-auto md:h-10", "xl:h-8 2xl:h-10")}
+            className={fit("h-7 w-auto md:h-10", "xl:h-8 2xl:h-10", "xl:h-7")}
           />
         </HomeLink>
 
@@ -97,8 +103,9 @@ export async function SiteHeader({
             laptop between 768 and ~1200px; those get the hamburger now. */}
         <nav
           className={fit(
-            "hidden gap-6 whitespace-nowrap text-[0.92rem] font-medium xl:flex",
+            `hidden gap-6 whitespace-nowrap text-[0.92rem] font-medium ${wide}`,
             "xl:gap-4 xl:text-[0.86rem] 2xl:gap-6 2xl:text-[0.92rem]",
+            "xl:gap-2.5 xl:text-[0.78rem]",
           )}
         >
           <Link
@@ -112,6 +119,15 @@ export async function SiteHeader({
             className="opacity-85 transition-opacity hover:opacity-100"
           >
             {t("cars")}
+          </Link>
+          {/* Buy & Sell back after Cars (Terry, 2026-12-12, the boss's
+              request) — it was retired for Special Offers on 2026-10-26;
+              both stay now. */}
+          <Link
+            href="/products"
+            className="opacity-85 transition-opacity hover:opacity-100"
+          >
+            {t("buySell")}
           </Link>
           <Link
             href="/offers"
@@ -143,8 +159,9 @@ export async function SiteHeader({
 
         <div
           className={fit(
-            "hidden flex-shrink-0 items-center gap-3 xl:flex",
+            `hidden flex-shrink-0 items-center gap-3 ${wide}`,
             "xl:gap-2 2xl:gap-3",
+            "xl:gap-1.5",
           )}
         >
           {/* Same slot/style as the Admin link — DE/EN always shows here;
@@ -186,6 +203,7 @@ export async function SiteHeader({
                 className={fit(
                   "rounded-md border border-paper/35 px-5 py-2.5 text-base font-semibold transition-[transform,box-shadow] hover:-translate-y-px hover:border-paper/70",
                   "xl:px-3.5 xl:text-[0.95rem] 2xl:px-5 2xl:text-base",
+                  "xl:px-2.5 xl:text-sm",
                 )}
               >
                 {t("postAd")}
@@ -196,6 +214,7 @@ export async function SiteHeader({
                   className={fit(
                     "rounded-md border border-paper/35 px-5 py-2.5 text-sm font-semibold transition-[transform,box-shadow] hover:-translate-y-px hover:border-paper/70",
                     "xl:px-3.5 2xl:px-5",
+                    "xl:px-2.5",
                   )}
                 >
                   {t("signOut")}
@@ -219,6 +238,7 @@ export async function SiteHeader({
                 className={fit(
                   "rounded-md border border-paper/35 px-5 py-2.5 text-base font-semibold transition-[transform,box-shadow] hover:-translate-y-px hover:border-paper/70",
                   "xl:px-3.5 xl:text-[0.95rem] 2xl:px-5 2xl:text-base",
+                  "xl:px-2.5 xl:text-sm",
                 )}
               >
                 {t("postAd")}
@@ -228,6 +248,7 @@ export async function SiteHeader({
                 className={fit(
                   "rounded-md bg-brass px-5 py-2.5 text-base font-semibold text-paper transition-[transform,box-shadow] hover:-translate-y-px hover:bg-brass-deep",
                   "xl:px-3.5 xl:text-[0.95rem] 2xl:px-5 2xl:text-base",
+                  "xl:px-2.5 xl:text-sm",
                 )}
               >
                 {t("signIn")}
@@ -238,6 +259,7 @@ export async function SiteHeader({
 
         <MobileNavToggle
           translatedPage={translatedPage}
+          wideOnly={isGerman}
           isAdmin={isAdmin}
           isSignedIn={!!user}
           accountName={accountName}

@@ -58,12 +58,12 @@ export default async function PostAdPage() {
   const priceFor = (price: number, individualsFree: boolean) => (individualsFree && isIndividual ? 0 : price);
   const individualMakesFree =
     isIndividual &&
-    (["rental", "rental_sale", "rental_temporary", "car"] as const).some((type) => prices[type] > 0 && !promotionCovers(promo, type));
+    (["rental", "rental_sale", "rental_temporary", "car", "product"] as const).some((type) => prices[type] > 0 && !promotionCovers(promo, type));
 
-  // No "sell an item" option any more — /products became Charlie's
-  // Special Offers page (promo cards, not self-listed items), so
-  // /post-product isn't promoted from anywhere public any more either.
-  // The form itself still works for whoever already has the direct link.
+  // "An Item" (Buy & Sell) is back since 2026-12-12 (Terry, the boss's
+  // request), after Cars — it was taken off when Buy & Sell was retired
+  // for Special Offers on 2026-10-26. Individuals post items free, same
+  // as homes and cars (getPostingPriceForProfile on /post-product).
   const options = [
     {
       href: "/post",
@@ -92,6 +92,13 @@ export default async function PostAdPage() {
       body: t("carBody"),
       priceEur: priceFor(prices.car, true),
       promoFree: promotionCovers(promo, "car"),
+    },
+    {
+      href: "/post-product",
+      heading: t("productHeading"),
+      body: t("productBody"),
+      priceEur: priceFor(prices.product, true),
+      promoFree: promotionCovers(promo, "product"),
     },
     {
       href: "/post-business",

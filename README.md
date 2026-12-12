@@ -26,6 +26,8 @@ them together in one clean, trustworthy, searchable site:
   and families moving out, filterable by base, price, size, guests,
   features and eligibility.
 - **Cars** — including U.S.-spec vehicles sold before a move.
+- **Buy & Sell** — furniture, electronics and other items sold by the
+  community, often before a move.
 - **Services** — a directory of military-friendly local businesses.
 - **Special Offers** — promotions from local businesses.
 - **Events** — a curated community calendar.

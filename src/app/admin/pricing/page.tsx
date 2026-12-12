@@ -31,12 +31,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// "Items for sale" (product) is left off the list (Terry, 2026-11-11):
-// Buy & Sell was retired for Special Offers on 2026-10-26, so nobody
-// posts items any more and the price would only confuse Charlie. The
-// price row stays in the database, and the label stays here, in case
-// it ever comes back.
-const HIDDEN_TYPES: PriceableType[] = ["product"];
+// Nothing hidden now. "Items for sale" (product) was hidden from
+// 2026-11-11 while Buy & Sell was retired; it came back on 2026-12-12, so
+// Charlie sets its price here again. Services (the old self-listed kind)
+// is still on the list as it was.
+const HIDDEN_TYPES: PriceableType[] = [];
 
 const TYPE_LABELS: Record<PriceableType, string> = {
   rental: "Homes for rent",

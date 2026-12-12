@@ -43,7 +43,8 @@
     "events": "Veranstaltungen",
     "contact": "Kontakt",
     "openMenu": "Menü öffnen",
-    "closeMenu": "Menü schließen"
+    "closeMenu": "Menü schließen",
+    "buySell": "Kaufen & Verkaufen"
   },
   "SiteFooter": {
     "forRentersHeading": "Für Mieter",
@@ -56,6 +57,9 @@
     "carsHeading": "Autos",
     "browseCars": "Autos durchsuchen",
     "sellYourCar": "Auto verkaufen",
+    "productsHeading": "Kaufen & Verkaufen",
+    "browseProducts": "Artikel durchsuchen",
+    "sellSomething": "Etwas verkaufen",
     "offersHeading": "Sonderangebote",
     "browseOffers": "Angebote ansehen",
     "servicesHeading": "Dienstleistungen",
@@ -122,6 +126,8 @@
     "featuredHomesViewAll": "Alle Wohnungen ansehen",
     "featuredCarsHeading": "Empfohlene Autos",
     "featuredCarsViewAll": "Alle Autos ansehen",
+    "featuredItemsHeading": "Empfohlene Artikel",
+    "featuredItemsViewAll": "Alle Artikel ansehen",
     "headlineLine1": "Alles, was du brauchst,",
     "headlineLine2": "für das Leben in Deutschland.",
     "heroLocationPlaceholder": "Standort",
@@ -134,13 +140,17 @@
     "placeholderCarHeading": "Ihr Auto könnte hier stehen",
     "placeholderCarBody": "Verkaufen vor dem Umzug? Erreichen Sie Käufer in der Community.",
     "placeholderCarCta": "Auto verkaufen",
+    "placeholderItemHeading": "Ihr Artikel könnte hier stehen",
+    "placeholderItemBody": "Möbel, Elektronik, alles, was nicht mit umzieht.",
+    "placeholderItemCta": "Etwas verkaufen",
     "placeholderBusinessHeading": "Ihr Unternehmen könnte hier stehen",
     "placeholderBusinessBody": "Erreichen Sie Amerikaner in Deutschland, die genau Ihr Angebot suchen.",
     "placeholderBusinessCta": "Unternehmen eintragen",
     "placeholderOfferHeading": "Ihr Angebot könnte hier stehen",
     "placeholderOfferBody": "Präsentieren Sie Ihre Aktion der amerikanischen Community in Deutschland.",
     "placeholderOfferCta": "Werben Sie bei uns",
-    "heroCategoryTemporary": "Wohnen auf Zeit"
+    "heroCategoryTemporary": "Wohnen auf Zeit",
+    "heroCategoryItems": "Kaufen & Verkaufen"
   },
   "ListingsGrid": {
     "heading": "Gerade verfügbar",
@@ -526,15 +536,27 @@
     "subhead": "Aktionen und Angebote von Unternehmen, die gut mit Amerikanern in Deutschland zusammenarbeiten.",
     "emptyNone": "Gerade nichts hier — schauen Sie bald wieder vorbei."
   },
+  "ProductsPage": {
+    "metaTitle": "Kaufen & Verkaufen",
+    "metaDescription": "Artikel von Amerikanern in Deutschland: Möbel, Elektronik, Haushaltswaren, Kindersachen und Umzugsverkäufe in der Nähe Ihres Standorts.",
+    "heading": "Kaufen & Verkaufen",
+    "subhead": "Sie ziehen um und verkaufen, was nicht mitkommt? Möbel, Elektronik und mehr aus der Community in der Nähe Ihres Standorts.",
+    "sellSomething": "Etwas verkaufen",
+    "searchPlaceholder": "Suche nach Titel, Stadt oder Kategorie…",
+    "filterBase": "Garnison",
+    "emptyNone": "Gerade nichts inseriert. Schauen Sie bald wieder vorbei, oder seien Sie die/der Erste.",
+    "emptyNoMatch": "Nichts passt zu dieser Suche."
+  },
   "ProductCard": {
     "available": "Verfügbar",
     "sold": "Verkauft",
     "likeNew": "Wie neu",
     "pickUp": "Abholung",
-    "noPhotoYet": "Noch kein Foto"
+    "noPhotoYet": "Noch kein Foto",
+    "featuredBadge": "Empfohlen"
   },
   "ProductDetail": {
-    "backToProducts": "← Zurück zu den Artikeln",
+    "backToProducts": "← Zurück zu Kaufen & Verkaufen",
     "sold": "Verkauft",
     "availableStatus": "Verfügbar",
     "viewCount": "{count, plural, =0 {Noch keine Aufrufe} =1 {1 Aufruf} other {# Aufrufe}}"
@@ -716,10 +738,12 @@
     "freeLabel": "Kostenlos",
     "saleHeading": "Eine Immobilie zum Kauf",
     "saleBody": "Verkaufen Sie ein Haus oder eine Wohnung, die Ihnen gehört.",
-    "individualNote": "Wohnungen, Häuser und Autos sind für dich kostenlos, weil du in deinem Profil angegeben hast, dass du privat inserierst. Gewerbliche Anbieter zahlen den normalen Preis. <link>In „Meine Anzeigen“ ändern</link>.",
+    "individualNote": "Wohnungen, Häuser, Autos und Artikel sind für dich kostenlos, weil du in deinem Profil angegeben hast, dass du privat inserierst. Gewerbliche Anbieter zahlen den normalen Preis. <link>In „Meine Anzeigen“ ändern</link>.",
     "freeDaysLeft": "{moreDays, plural, =0 {nur noch heute} =1 {noch <num>1</num> Tag} other {noch <num>#</num> Tage}}",
     "temporaryHeading": "Wohnen auf Zeit",
-    "temporaryBody": "Möblierte Unterkünfte für kurze Zeit, mit Preis pro Nacht."
+    "temporaryBody": "Möblierte Unterkünfte für kurze Zeit, mit Preis pro Nacht.",
+    "productHeading": "Einen Artikel",
+    "productBody": "Möbel, Elektronik, alles andere."
   },
   "ListingsPage": {
     "metaTitle": "Wohnungen zur Miete",

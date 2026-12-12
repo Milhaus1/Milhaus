@@ -3,12 +3,9 @@
 // (same photo gallery, same public SellerCard), swapped to product
 // fields (category + condition instead of make/model/year/mileage).
 //
-// Orphaned since 2026-10-26, same as /services/[id]: /products itself
-// became Charlie's "Special Offers" page (real promo cards, not these
-// self-listed items), so nothing browses or links to these individual
-// listings any more. Still postable via /post-product, still a real
-// page if someone has the direct link — just unconditionally noindexed
-// and out of the sitemap, matching /services/[id]'s own treatment.
+// Hidden from search engines while Buy & Sell was retired (2026-10-26 to
+// 2026-12-12). Now that /products browses items again, a live item is
+// indexed and in the sitemap, the same as a car (/cars/[id]).
 
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -49,7 +46,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       description: listing.description || listing.title,
       images: listing.photos.slice(0, 1),
     }),
-    robots: { index: false, follow: false },
+    robots: listing.status === "active" ? { index: true, follow: true } : { index: false, follow: false },
   };
 }
 
@@ -105,7 +102,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Milhaus", item: SITE_URL },
-      { "@type": "ListItem", position: 2, name: "Items for sale", item: `${SITE_URL}/products` },
+      { "@type": "ListItem", position: 2, name: "Buy & Sell", item: `${SITE_URL}/products` },
       { "@type": "ListItem", position: 3, name: listing.title, item: `${SITE_URL}/products/${listing.id}` },
     ],
   };

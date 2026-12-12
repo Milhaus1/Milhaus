@@ -7,14 +7,10 @@
 // earlier redirect-to-the-right-category work this builds on).
 // This route never renders anything now, purely a server-side redirect:
 //
-// "product" has no entry below on purpose: /offers (where it used to
-// redirect) is a static grid of Charlie's ad cards now, not a searchable
-// listing grid, since real self-listed items have no browse page any
-// more (see /offers' own header comment) — sending a search there would
-// silently ignore the query and show unrelated paid ads. The hero
-// search's category dropdown no longer offers "Items" either; an old
-// bookmark/link with ?category=product just falls through to the
-// all-categories best-match logic below instead.
+// "product" goes to /products, the Buy & Sell page, which came back on
+// 2026-12-12 and reads ?q=/?base= like the others. (While Buy & Sell was
+// retired, 2026-10-26 to 2026-12-12, it had no entry here: /offers is
+// Charlie's ad cards and ignores a search.)
 //
 // - A specific category (?category=rental/car/product/service) goes
 //   straight to that category's own page, same as before.
@@ -51,6 +47,7 @@ const CATEGORY_REDIRECT_PATHS: Partial<Record<SearchCategory, string>> = {
   rental_sale: "/listings?for=sale",
   rental_temporary: "/listings?for=temporary",
   car: "/cars",
+  product: "/products",
   service: "/services",
 };
 
@@ -73,9 +70,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
 
   const lowerQ = (q ?? "").trim().toLowerCase();
 
-  const [rentals, cars, services, businesses, events] = await Promise.all([
+  const [rentals, cars, products, services, businesses, events] = await Promise.all([
     getActiveListings("rental"),
     getActiveListings("car"),
+    getActiveListings("product"),
     getActiveListings("service"),
     getActiveBusinesses(),
     getActiveEvents(),
@@ -109,6 +107,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     { path: "/listings?for=sale", count: countListings(rentals.filter((home) => home.offerType === "sale")) },
     { path: "/listings?for=temporary", count: countListings(rentals.filter((home) => home.offerType === "temporary")) },
     { path: "/cars", count: countListings(cars) },
+    { path: "/products", count: countListings(products) },
     { path: "/services", count: countListings(services) + businessCount },
     { path: "/events", count: eventCount },
   ];

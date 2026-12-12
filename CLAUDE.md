@@ -10,12 +10,16 @@ covers setup, the full data model and deployment.
 
 **Milhaus** (www.milhaus.de — always written with a capital M) is a
 marketplace for Americans living in Germany: U.S. military members, DoD
-civilians, their families and expats. It has five sections:
+civilians, their families and expats. It has six sections:
 
 - **Homes** — for rent and for sale, posted by landlords and by families
   moving out (PCS). One Homes page with a For rent | For sale switch.
 - **Cars** — often U.S.-spec cars sold before a move (prices in US dollars).
 - **Services** — a directory of military-friendly local businesses.
+- **Buy & Sell** — items people sell themselves (furniture, electronics,
+  PCS move-out sales), at `/products`. Retired for Special Offers on
+  2026-10-26 and brought back beside it on 2026-12-12 at the boss's
+  request.
 - **Special Offers** — paid promotion cards from local businesses.
 - **Events** — a calendar curated by the owner.
 
@@ -92,7 +96,7 @@ may hire someone else to change it.
 - **Card highlights:** a lister stars up to **3** features / what's-nearby
   items, and only as many as fit one line on the narrowest card. The form
   enforces it; cards never show half a label.
-- **Homepage rows** show 4 cards (`CARDS_PER_ROW`, Terry 2026-11-10 — was 3); Featured Homes is 3 for rent and 1 for sale.
+- **Homepage rows** show 4 cards (`CARDS_PER_ROW`, Terry 2026-11-10 — was 3); Featured Homes is 3 for rent and 1 for sale. Every row (Homes, Cars, Buy & Sell, Businesses, Special Offers) fills empty spots with "Your … could be here" cards, never demo listings.
 - **Ads:** businesses buy spots on `/advertise` (cart + Stripe Checkout), or
   Charlie emails an itemized Stripe invoice from Admin → Ad orders. A bought
   spot's time starts when it first goes live with artwork.

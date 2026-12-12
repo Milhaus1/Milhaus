@@ -16,13 +16,15 @@
 
 import { Link } from "@/i18n/navigation";
 
-export type PlaceholderKind = "home" | "car" | "business" | "offer";
+export type PlaceholderKind = "home" | "car" | "item" | "business" | "offer";
 
 const ICONS: Record<PlaceholderKind, string> = {
   // Outline icons, 24×24 (Heroicons-style strokes).
   home: "M3 10.5 12 3l9 7.5M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5",
   car: "M3 13 5 7.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H6v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5Zm0 0h18M7 16h.01M17 16h.01",
   business: "M3 9.5 4.5 4h15L21 9.5M3 9.5h18M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8M10 20v-5h4v5",
+  // A shopping bag, for Buy & Sell (2026-12-12).
+  item: "M6 8h12l1 12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1L6 8Zm3 0V6a3 3 0 0 1 6 0v2",
   offer: "M4 10v4a1 1 0 0 0 1 1h2l5 4V5L7 9H5a1 1 0 0 0-1 1Zm12-1.5a4 4 0 0 1 0 7M18.5 6a7.5 7.5 0 0 1 0 12",
 };
 

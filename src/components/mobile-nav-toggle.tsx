@@ -35,6 +35,9 @@ const ctaLinkClass = actionLinkClass.replace("text-sm", "text-base");
 
 type MobileNavToggleProps = {
   translatedPage: boolean;
+  /** German pages: the full header shows only from 2xl (1536px), so this
+   * button stays up to there — see SiteHeader (2026-12-12). */
+  wideOnly?: boolean;
   isAdmin: boolean;
   isSignedIn: boolean;
   accountName: string;
@@ -43,6 +46,7 @@ type MobileNavToggleProps = {
 
 export function MobileNavToggle({
   translatedPage,
+  wideOnly = false,
   isAdmin,
   isSignedIn,
   accountName,
@@ -53,7 +57,7 @@ export function MobileNavToggle({
   const close = () => setOpen(false);
 
   return (
-    <div className="xl:hidden">
+    <div className={wideOnly ? "2xl:hidden" : "xl:hidden"}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -74,6 +78,10 @@ export function MobileNavToggle({
             </Link>
             <Link href="/cars" className={navLinkClass} onClick={close}>
               {t("cars")}
+            </Link>
+            {/* Buy & Sell is back (2026-12-12) — same order as the desktop header. */}
+            <Link href="/products" className={navLinkClass} onClick={close}>
+              {t("buySell")}
             </Link>
             <Link href="/offers" className={navLinkClass} onClick={close}>
               {t("specialOffers")}

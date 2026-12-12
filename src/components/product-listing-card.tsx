@@ -27,9 +27,9 @@ export function ProductListingCard({
 }: {
   listing: Listing;
   photoGradient: string;
-  /** Items are square (1:1) by default. Only seller profile pages show
-   * this card now — the public Buy & Sell section was retired in favour
-   * of Special Offers — and they don't override it. */
+  /** Square (1:1) by default, as seller profile pages show it. The
+   * Buy & Sell page (/products, back since 2026-12-12) passes 4:3 so its
+   * cards match Homes and Cars. */
   aspectClassName?: string;
   /** undefined = don't render the heart at all. */
   isFavorited?: boolean;
@@ -62,6 +62,10 @@ export function ProductListingCard({
         ) : (
           <NoPhotoPlaceholder gradient={photoGradient} label={t("noPhotoYet")} />
         )}
+        {/* "★ Featured", same as the car and home cards (2026-11-10). */}
+        {listing.isFeatured && (
+          <span className="absolute left-2.5 top-2.5 rounded-[3px] bg-brass px-2 py-0.5 font-body text-[0.64rem] font-semibold uppercase tracking-wider text-paper">★ {t("featuredBadge")}</span>
+        )}
       </div>
       <div className="px-4 pb-4 pt-3.5">
         <div className="mb-1 flex items-start justify-between">
@@ -81,7 +85,7 @@ export function ProductListingCard({
 
         <div className="mb-2 flex flex-wrap gap-3 font-body text-[0.76rem] text-charcoal/80">
           {listing.condition && <span>{CONDITION_LABELS[listing.condition as ConditionKey] ?? listing.condition}</span>}
-          <span>{listing.city}</span>
+          <span>{listing.city}{listing.distanceToBase ? ` · ${listing.distanceToBase}` : ""}</span>
         </div>
 
         <div className="flex flex-wrap gap-1.5">

@@ -11,6 +11,7 @@ import Image from "next/image";
 import { BusinessCard } from "@/components/business-card";
 import { CarListingCard } from "@/components/car-listing-card";
 import { PlaceholderCard, placeholderSpots } from "@/components/placeholder-card";
+import { ProductListingCard } from "@/components/product-listing-card";
 import { HeroSearchAlert } from "@/components/hero-search-alert";
 import { ListingCard } from "@/components/listing-card";
 import { SpecialOfferCard } from "@/components/special-offer-card";
@@ -52,6 +53,11 @@ const RENTAL_PHOTO_GRADIENTS = [
   "linear-gradient(135deg,#C3B79D,#8C9873)",
   "linear-gradient(135deg,#CBBBA0,#8E7C63)",
 ];
+const ITEM_PHOTO_GRADIENTS = [
+  "linear-gradient(135deg,#D8C9A8,#A9AE83)",
+  "linear-gradient(135deg,#C3B79D,#8C9873)",
+  "linear-gradient(135deg,#CBBBA0,#8E7C67)",
+];
 const CAR_PHOTO_GRADIENTS = [
   "linear-gradient(135deg,#B9C4D0,#5C6B7A)",
   "linear-gradient(135deg,#C7B8A0,#3E4A57)",
@@ -73,10 +79,11 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const [homesForRent, homesForSale, featuredCars, featuredBusinesses, specialOffers, favoriteIds] = await Promise.all([
+  const [homesForRent, homesForSale, featuredCars, featuredItems, featuredBusinesses, specialOffers, favoriteIds] = await Promise.all([
     getFeaturedListings("rental", CARDS_PER_ROW, "rent"),
     getFeaturedListings("rental", 1, "sale"),
     getFeaturedListings("car", CARDS_PER_ROW),
+    getFeaturedListings("product", CARDS_PER_ROW),
     getFeaturedBusinesses(CARDS_PER_ROW),
     getActiveAdSlots("special_offers"),
     getFavoriteListingIds(user?.id),
@@ -98,6 +105,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
   // enough. Every row renders CARDS_PER_ROW wide here.
   const rentalPriorityIndices = firstPhotoIndices(featuredRentals, (listing) => listing.photos.length > 0, CARDS_PER_ROW);
   const carPriorityIndices = firstPhotoIndices(featuredCars, (listing) => listing.photos.length > 0, CARDS_PER_ROW);
+  const itemPriorityIndices = firstPhotoIndices(featuredItems, (listing) => listing.photos.length > 0, CARDS_PER_ROW);
   const businessPriorityIndices = firstPhotoIndices(featuredBusinesses, (business) => Boolean(business.coverImageUrl), CARDS_PER_ROW);
 
   const howSteps = [
@@ -300,6 +308,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
                 <option value="rental_sale">{t("heroCategoryHomesForSale")}</option>
                 <option value="rental_temporary">{t("heroCategoryTemporary")}</option>
                 <option value="car">{t("heroCategoryCars")}</option>
+                <option value="product">{t("heroCategoryItems")}</option>
                 <option value="service">{t("heroCategoryServices")}</option>
               </select>
               {/* A fixed-list <select> rather than free-text — "Location"
@@ -405,9 +414,32 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
         </div>
       </section>
 
+      {/* ---------- FEATURED BUY & SELL ---------- */}
+      {/* Back on 2026-12-12 (Terry, the boss's request), 4 cards like every
+          other row. Adding it shifted the cream / beige alternation by one
+          for every row below (Businesses, Special Offers, How it works). */}
+      <section className="py-11">
+        <div className="mx-auto max-w-[1600px] px-8">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <h2 className="font-display text-[clamp(1.5rem,7.5vw,2rem)] font-semibold text-ink">{t("featuredItemsHeading")}</h2>
+            <Link href="/products" className="text-sm font-semibold text-olive-deep hover:underline">
+              {t("featuredItemsViewAll")} →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2 xl:grid-cols-4">
+            {featuredItems.map((listing, index) => (
+              <ProductListingCard key={listing.id} listing={listing} photoGradient={ITEM_PHOTO_GRADIENTS[index % ITEM_PHOTO_GRADIENTS.length]} aspectClassName={FEATURED_CARD_ASPECT} isFavorited={user ? favoriteIds.has(listing.id) : undefined} priority={itemPriorityIndices.has(index)} />
+            ))}
+            {placeholderSpots(featuredItems.length, CARDS_PER_ROW).map((spot, index) => (
+              <PlaceholderCard key={`item-${index}`} kind="item" href="/post-product" heading={t("placeholderItemHeading")} body={t("placeholderItemBody")} cta={t("placeholderItemCta")} aspectClassName={FEATURED_CARD_ASPECT} className={spot} />
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ---------- MILITARY-FRIENDLY BUSINESSES ---------- */}
       {/* Charlie hand-enters these from /admin/businesses. */}
-      <section className="py-11">
+      <section className="bg-canvas-deep py-11">
         <div className="mx-auto max-w-[1600px] px-8">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <h2 className="font-display text-[clamp(1.5rem,7.5vw,2rem)] font-semibold text-ink">{t("businessesHeading")}</h2>
@@ -441,8 +473,9 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           CARDS_PER_ROW (4 since 2026-11-10) shown at once, no rotation. Was
           hidden until Charlie had added one; since 2026-11-14 empty spots
           show "Your offer could be here" cards linking to /advertise. No real Buy & Sell
-          inventory or /products page/nav were touched by this change. */}
-      <section className="bg-canvas-deep py-11">
+          inventory or /products page/nav were touched by this change.
+          Buy & Sell itself came back as its own row above on 2026-12-12. */}
+      <section className="py-11">
         <div className="mx-auto max-w-[1600px] px-8">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <h2 className="font-display text-[clamp(1.5rem,7.5vw,2rem)] font-semibold text-ink">{t("specialOffersHeading")}</h2>
@@ -459,7 +492,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
       </section>
 
       {/* ---------- HOW IT WORKS ---------- */}
-      <section id="how" className="py-18">
+      <section id="how" className="bg-canvas-deep py-18">
         <div className="mx-auto max-w-[1600px] px-8">
           <h2 className="font-display text-[clamp(1.5rem,7.5vw,2rem)] font-semibold text-ink">{t("howHeading")}</h2>
           <div className="mt-8.5 grid grid-cols-1 gap-7.5 md:grid-cols-3">
