@@ -353,7 +353,11 @@
     "whatsappNumber": "WhatsApp-Nummer (optional)",
     "whatsappNumberHint": "Fügt diesem Zuhause einen Button „Per WhatsApp schreiben“ hinzu. Mit Ländervorwahl, z. B. +49.",
     "externalUrl": "Link zu diesem Zuhause auf Ihrer Website (optional)",
-    "externalUrlHint": "Steht dieses Zuhause auch auf Ihrer eigenen Seite, fügen Sie den Link hinzu. Wir zeigen dann einen Button dorthin."
+    "externalUrlHint": "Steht dieses Zuhause auch auf Ihrer eigenen Seite, fügen Sie den Link hinzu. Wir zeigen dann einen Button dorthin.",
+    "aboutItem": "Über diesen Artikel",
+    "itemDetails": "Details (optional)",
+    "itemDetailsPlaceholder": "Eine Angabe pro Zeile, z. B.\nMarke: IKEA\nGröße: 200 × 90 cm\nFarbe: Eiche",
+    "goodToKnowItemPlaceholder": "Nur Abholung, Zahlung (bar, PayPal), wann Sie Zeit haben."
   },
   "ListingDetail": {
     "backToListings": "← Zurück zu den Angeboten",
@@ -403,7 +407,15 @@
     "sectionAbout": "Über das Zuhause",
     "sectionLocation": "Lage",
     "sectionGoodToKnow": "Gut zu wissen",
-    "showAll": "Alle anzeigen"
+    "showAll": "Alle anzeigen",
+    "factBedrooms": "Schlafzimmer",
+    "factBathrooms": "Badezimmer",
+    "factSqft": "{sqft} sq ft",
+    "factParking": "Stellplätze",
+    "factAvailableFrom": "Verfügbar ab",
+    "factSize": "Größe",
+    "factGuests": "Gäste",
+    "factMinNights": "Mindestnächte"
   },
   "PostPage": {
     "heading": "Zuhause inserieren",
@@ -552,7 +564,16 @@
     "sectionAbout": "Über dieses Auto",
     "sectionFeatures": "Ausstattung",
     "sectionGoodToKnow": "Gut zu wissen",
-    "showAllFeatures": "Gesamte Ausstattung anzeigen"
+    "showAllFeatures": "Gesamte Ausstattung anzeigen",
+    "factMileage": "Laufleistung",
+    "factMileageKm": "Laufleistung · {km} km",
+    "factYear": "Baujahr",
+    "factLocation": "Standort",
+    "factTransmission": "Getriebe",
+    "factSpec": "Ausführung",
+    "factBodyType": "Karosserie",
+    "factCondition": "Zustand",
+    "moreBases": "+{count} weitere"
   },
   "PostCarPage": {
     "heading": "Auto verkaufen",
@@ -589,7 +610,15 @@
     "backToProducts": "← Zurück zu Kaufen & Verkaufen",
     "sold": "Verkauft",
     "availableStatus": "Verfügbar",
-    "viewCount": "{count, plural, =0 {Noch keine Aufrufe} =1 {1 Aufruf} other {# Aufrufe}}"
+    "viewCount": "{count, plural, =0 {Noch keine Aufrufe} =1 {1 Aufruf} other {# Aufrufe}}",
+    "factCategory": "Kategorie",
+    "factCondition": "Zustand",
+    "factLocation": "Standort",
+    "factPickup": "Abholung in",
+    "sectionAbout": "Über diesen Artikel",
+    "sectionDetails": "Details",
+    "sectionGoodToKnow": "Gut zu wissen",
+    "showAll": "Alle anzeigen"
   },
   "PostProductPage": {
     "heading": "Artikel verkaufen",
@@ -646,7 +675,15 @@
   },
   "EventDetailPage": {
     "organizedBy": "Veranstalter:",
-    "backToEvents": "← Zurück zu Veranstaltungen"
+    "backToEvents": "← Zurück zu Veranstaltungen",
+    "when": "Wann",
+    "where": "Wo",
+    "near": "Nahe {base}",
+    "organizerWebsite": "Website des Veranstalters",
+    "sectionAbout": "Über die Veranstaltung",
+    "sectionLocation": "Ort",
+    "sectionGoodToKnow": "Gut zu wissen",
+    "showAll": "Alle anzeigen"
   },
   "EventCategories": {
     "sports": "Sport",
@@ -665,7 +702,8 @@
     "visitWebsite": "Website besuchen",
     "privateSeller": "Privatperson",
     "businessSeller": "Gewerblich",
-    "privateSellerNote": "Privatperson: Die EU-Verbraucherschutzrechte (z. B. das Widerrufsrecht) gelten bei Verträgen mit Privatpersonen nicht."
+    "privateSellerNote": "Privatperson: Die EU-Verbraucherschutzrechte (z. B. das Widerrufsrecht) gelten bei Verträgen mit Privatpersonen nicht.",
+    "callButton": "Anrufen: {phone}"
   },
   "SellerProfilePage": {
     "emailButton": "E-Mail an {name}",
@@ -1139,6 +1177,16 @@
     "sectionServices": "Leistungen",
     "sectionHowToBook": "So buchen Sie",
     "whatsappButton": "Per WhatsApp schreiben",
-    "showAll": "Alle anzeigen"
+    "showAll": "Alle anzeigen",
+    "near": "Nahe {base}",
+    "specialOffer": "Sonderangebot",
+    "contactHeading": "{name} kontaktieren",
+    "call": "Anrufen",
+    "website": "Website",
+    "area": "Gebiet",
+    "nearestBase": "Nächster Standort",
+    "foundOnMilhaus": "Sagen Sie, dass Sie sie auf Milhaus gefunden haben.",
+    "backToBusinesses": "← Zurück zu militärfreundlichen Unternehmen",
+    "moreNear": "Weitere militärfreundliche Unternehmen nahe {base}"
   }
 }

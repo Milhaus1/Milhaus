@@ -97,10 +97,20 @@ may hire someone else to change it.
   titled sections instead of one block of text. Homes: About the home |
   Location | Good to know. Cars: About this car | Features & equipment
   (one per line, two columns) | Good to know. Businesses: About us |
-  Services | How to book. The first is the old `description`, so older
+  Services | How to book. Buy & Sell items: About this item | Details |
+  Good to know. Events (Admin → Events): About the event | Location |
+  Good to know. The first is the old `description`, so older
   posts show just that; the rest are optional (`src/components/post-sections.tsx`).
   A home can also have a WhatsApp number ("Message on WhatsApp") and a
   link to the same home on the lister's own website.
+- **Detail-page layout** (from Charlie's mockups, 2026-12-14): every detail
+  page (home, car, item, business, event) has the title, then a sticky
+  sidebar on the right with price/key facts and the contact buttons
+  (WhatsApp, Email, Call, Website), then boxed facts with icons, then the
+  sections. On a phone the sidebar comes straight after the title. Cars
+  show an "Also advertised at" box of bases; businesses show "More
+  military-friendly businesses near {base}". Shared pieces live in
+  `src/components/detail-layout.tsx` and `src/components/listing-contact.tsx`.
 - **Temporary Living has its own homepage row** (2026-12-14), between
   Featured Homes and Featured Cars.
 - **Card highlights:** a lister stars up to **3** features / what's-nearby

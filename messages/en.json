@@ -353,7 +353,11 @@
     "whatsappNumber": "WhatsApp number (optional)",
     "whatsappNumberHint": "Adds a \"Message on WhatsApp\" button to this home. Include the country code, e.g. +49.",
     "externalUrl": "Link to this home on your website (optional)",
-    "externalUrlHint": "If this home is also listed on your own site, add the link and we'll show a button to it."
+    "externalUrlHint": "If this home is also listed on your own site, add the link and we'll show a button to it.",
+    "aboutItem": "About this item",
+    "itemDetails": "Details (optional)",
+    "itemDetailsPlaceholder": "One per line, e.g.\nBrand: IKEA\nSize: 200 × 90 cm\nColour: oak",
+    "goodToKnowItemPlaceholder": "Pickup only, payment (cash, PayPal), when you can meet."
   },
   "ListingDetail": {
     "backToListings": "← Back to listings",
@@ -403,7 +407,15 @@
     "sectionAbout": "About the home",
     "sectionLocation": "Location",
     "sectionGoodToKnow": "Good to know",
-    "showAll": "Show all"
+    "showAll": "Show all",
+    "factBedrooms": "Bedrooms",
+    "factBathrooms": "Bathrooms",
+    "factSqft": "{sqft} sq ft",
+    "factParking": "Parking spaces",
+    "factAvailableFrom": "Available from",
+    "factSize": "Size",
+    "factGuests": "Sleeps",
+    "factMinNights": "Minimum nights"
   },
   "PostPage": {
     "heading": "List your home",
@@ -552,7 +564,16 @@
     "sectionAbout": "About this car",
     "sectionFeatures": "Features & equipment",
     "sectionGoodToKnow": "Good to know",
-    "showAllFeatures": "Show all features"
+    "showAllFeatures": "Show all features",
+    "factMileage": "Mileage",
+    "factMileageKm": "Mileage · {km} km",
+    "factYear": "Year",
+    "factLocation": "Location",
+    "factTransmission": "Transmission",
+    "factSpec": "Spec",
+    "factBodyType": "Body type",
+    "factCondition": "Condition",
+    "moreBases": "+{count} more"
   },
   "PostCarPage": {
     "heading": "Sell your car",
@@ -589,7 +610,15 @@
     "backToProducts": "← Back to Buy & Sell",
     "sold": "Sold",
     "availableStatus": "Available",
-    "viewCount": "{count, plural, =0 {No views yet} =1 {1 view} other {# views}}"
+    "viewCount": "{count, plural, =0 {No views yet} =1 {1 view} other {# views}}",
+    "factCategory": "Category",
+    "factCondition": "Condition",
+    "factLocation": "Location",
+    "factPickup": "Pickup in",
+    "sectionAbout": "About this item",
+    "sectionDetails": "Details",
+    "sectionGoodToKnow": "Good to know",
+    "showAll": "Show all"
   },
   "PostProductPage": {
     "heading": "Sell an item",
@@ -646,7 +675,15 @@
   },
   "EventDetailPage": {
     "organizedBy": "Organized by",
-    "backToEvents": "← Back to events"
+    "backToEvents": "← Back to events",
+    "when": "When",
+    "where": "Where",
+    "near": "Near {base}",
+    "organizerWebsite": "Organizer's website",
+    "sectionAbout": "About the event",
+    "sectionLocation": "Location",
+    "sectionGoodToKnow": "Good to know",
+    "showAll": "Show all"
   },
   "EventCategories": {
     "sports": "Sports",
@@ -665,7 +702,8 @@
     "visitWebsite": "Visit website",
     "privateSeller": "Private individual",
     "businessSeller": "Business",
-    "privateSellerNote": "Private individual: EU consumer protection rights (such as the right of withdrawal) don’t apply to contracts with private individuals."
+    "privateSellerNote": "Private individual: EU consumer protection rights (such as the right of withdrawal) don’t apply to contracts with private individuals.",
+    "callButton": "Call {phone}"
   },
   "SellerProfilePage": {
     "emailButton": "Email {name}",
@@ -1139,6 +1177,16 @@
     "sectionServices": "Services",
     "sectionHowToBook": "How to book",
     "whatsappButton": "Message on WhatsApp",
-    "showAll": "Show all"
+    "showAll": "Show all",
+    "near": "Near {base}",
+    "specialOffer": "Special offer",
+    "contactHeading": "Contact {name}",
+    "call": "Call",
+    "website": "Website",
+    "area": "Area",
+    "nearestBase": "Nearest base",
+    "foundOnMilhaus": "Tell them you found them on Milhaus.",
+    "backToBusinesses": "← Back to Military-Friendly Businesses",
+    "moreNear": "More military-friendly businesses near {base}"
   }
 }

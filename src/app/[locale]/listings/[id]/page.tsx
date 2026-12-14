@@ -8,10 +8,11 @@ import { metaDescription, pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { DetailColumns, FactGrid, SidebarBox, SidebarRows } from "@/components/detail-layout";
+import { ListingContact } from "@/components/listing-contact";
 import { ListingPhotoGallery } from "@/components/listing-photo-gallery";
 import { PostSections } from "@/components/post-sections";
 import { ReportListingButton } from "@/components/report-listing-button";
-import { WhatsAppButton } from "@/components/whatsapp-button";
 import { SellerCard } from "@/components/seller-card";
 import { Link } from "@/i18n/navigation";
 import { AMENITY_LABELS, type AmenityKey } from "@/lib/amenities";
@@ -63,6 +64,7 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
   const tEnergy = await getTranslations("EnergyCertificate");
   const locale = await getLocale();
   const dateFormatter = new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", year: "numeric" });
+  const shortDateFormatter = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric" });
 
   const isRented = listing.status === "rented";
   const isForSale = listing.offerType === "sale";
@@ -169,7 +171,10 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
       {/* Static JSON we built above, not user input. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-      <div className="mx-auto max-w-[860px] px-8">
+      {/* Charlie's mockup layout (2026-12-14): title and boxed facts on
+          the left, a contact box on the right (straight after the title
+          on a phone), sections below. See src/components/detail-layout.tsx. */}
+      <div className="mx-auto max-w-[1120px] px-8">
         <Link href={homesPath} className="mb-6 inline-block text-sm text-ink-soft hover:text-ink">
           {t("backToListings")}
         </Link>
@@ -179,74 +184,89 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
           alt={`${listing.bedrooms}-bedroom home in ${listing.city}`}
         />
 
-        <div className="mt-6 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="font-body text-3xl font-semibold text-ink">
-              {listing.city}
-              {listing.distanceToBase ? ` · ${listing.distanceToBase}` : ""}
-            </h1>
-            <p className="mt-1 text-ink-soft">{listing.address}</p>
-            {!isForSale && listing.availableTo && listing.availableTo !== "everyone" && (
-              <p className="mt-2 inline-flex items-center gap-1.5 rounded-[3px] bg-ink px-2.5 py-1 font-body text-[0.72rem] font-semibold uppercase tracking-wider text-paper">
-                <span className="opacity-70">{t("availableToLabel")}:</span>
-                {listing.availableTo === "military_only" ? t("availableToMilitaryOnly") : t("availableToMilitaryAndExpats")}
-              </p>
-            )}
-          </div>
-          <div className="text-right">
-            <div className="font-body text-2xl font-semibold text-ink">
-              {currencyFormatter.format(listing.priceEurMonth)}
-              {!isForSale && (
-                <span className="text-base font-normal text-ink-soft"> {isTemporary ? t("perNight") : "/ mo"}</span>
+        <DetailColumns
+          header={
+            <div>
+              <h1 className="font-body text-3xl font-semibold text-ink">
+                {listing.city}
+                {listing.distanceToBase ? ` · ${listing.distanceToBase}` : ""}
+              </h1>
+              <p className="mt-1 text-ink-soft">{listing.address}</p>
+              {!isForSale && listing.availableTo && listing.availableTo !== "everyone" && (
+                <p className="mt-2 inline-flex items-center gap-1.5 rounded-[3px] bg-ink px-2.5 py-1 font-body text-[0.72rem] font-semibold uppercase tracking-wider text-paper">
+                  <span className="opacity-70">{t("availableToLabel")}:</span>
+                  {listing.availableTo === "military_only" ? t("availableToMilitaryOnly") : t("availableToMilitaryAndExpats")}
+                </p>
               )}
             </div>
-            <span
-              className={`mt-1 inline-block rounded-[3px] px-2 py-0.5 font-body text-[0.7rem] font-semibold uppercase tracking-wider ${
-                isRented ? "bg-rust/10 text-rust line-through" : "bg-olive/15 text-olive-deep"
-              }`}
-            >
-              {isRented ? (isForSale ? t("sold") : t("rented")) : isForSale ? t("forSale") : t("availableStatus")}
-            </span>
-            {canSeeViewCount && (
-              <p className="mt-1 font-body text-xs text-ink-soft">{t("viewCount", { count: listing.viewCount })}</p>
-            )}
-          </div>
-        </div>
+          }
+          sidebar={
+            <SidebarBox>
+              <div className="flex items-start justify-between gap-3">
+                <div className="font-body text-3xl font-semibold text-ink">
+                  {currencyFormatter.format(listing.priceEurMonth)}
+                  {!isForSale && (
+                    <span className="text-base font-normal text-ink-soft"> {isTemporary ? t("perNight") : "/ mo"}</span>
+                  )}
+                </div>
+                <span
+                  className={`mt-1.5 inline-block rounded-[3px] px-2 py-0.5 font-body text-[0.7rem] font-semibold uppercase tracking-wider ${
+                    isRented ? "bg-rust/10 text-rust line-through" : "bg-olive/15 text-olive-deep"
+                  }`}
+                >
+                  {isRented ? (isForSale ? t("sold") : t("rented")) : isForSale ? t("forSale") : t("availableStatus")}
+                </span>
+              </div>
+              <SidebarRows
+                rows={[
+                  [t("factAvailableFrom"), listing.availableFrom ? dateFormatter.format(new Date(listing.availableFrom)) : null],
+                  [
+                    t("factSize"),
+                    [
+                      listing.sizeSqm != null ? `${listing.sizeSqm} m²` : null,
+                      `${listing.bedrooms} ${t("bed")}`,
+                      `${listing.bathrooms} ${t("bath")}`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · "),
+                  ],
+                  ...(isTemporary && listing.maxGuests != null ? [[t("factGuests"), String(listing.maxGuests)] as [string, string]] : []),
+                ]}
+              />
+              {/* WhatsApp and the lister's own page for this home (Charlie's
+                  email, 2026-12-14), plus Email / Call from their profile. */}
+              <ListingContact
+                seller={seller}
+                listingTitle={listing.title}
+                whatsappHref={whatsappHref}
+                whatsappLabel={t("whatsappButton")}
+                externalUrl={listing.externalUrl}
+                externalLabel={t("externalUrlButton")}
+              />
+              {canSeeViewCount && (
+                <p className="mt-3 text-center font-body text-xs text-ink-soft">{t("viewCount", { count: listing.viewCount })}</p>
+              )}
+            </SidebarBox>
+          }
+        >
+          <FactGrid
+            wide={5}
+            facts={[
+              { icon: "bed", value: String(listing.bedrooms), label: t("factBedrooms") },
+              { icon: "bath", value: String(listing.bathrooms), label: t("factBathrooms") },
+              ...(listing.sizeSqm != null
+                ? [{ icon: "size" as const, value: `${listing.sizeSqm} m²`, label: t("factSqft", { sqft: Math.round(listing.sizeSqm * 10.7639).toLocaleString("en-US") }) }]
+                : []),
+              ...(isTemporary && listing.maxGuests != null ? [{ icon: "guests" as const, value: String(listing.maxGuests), label: t("factGuests") }] : []),
+              ...(isTemporary && listing.minNights != null ? [{ icon: "moon" as const, value: String(listing.minNights), label: t("factMinNights") }] : []),
+              ...(listing.parkingSpaces != null ? [{ icon: "parking" as const, value: String(listing.parkingSpaces), label: t("factParking") }] : []),
+              ...(listing.availableFrom
+                ? [{ icon: "calendar" as const, value: shortDateFormatter.format(new Date(listing.availableFrom)), label: t("factAvailableFrom") }]
+                : []),
+            ]}
+          />
 
-        {/* Charlie's email (2026-12-14): message the lister on WhatsApp,
-            or open the same home on their own website — each shown only
-            when the lister filled it in. */}
-        {(whatsappHref || listing.externalUrl) && (
-          <div className="mt-5 flex flex-wrap gap-3">
-            {whatsappHref && <WhatsAppButton href={whatsappHref} label={t("whatsappButton")} />}
-            {listing.externalUrl && (
-              <a
-                href={listing.externalUrl}
-                target="_blank"
-                rel="noopener noreferrer nofollow ugc"
-                className="inline-flex items-center gap-2 rounded-md border border-ink/40 px-5 py-2.5 text-sm font-semibold text-ink transition-[transform,box-shadow] hover:-translate-y-px hover:border-ink"
-              >
-                {t("externalUrlButton")} ↗
-              </a>
-            )}
-          </div>
-        )}
-
-        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-y border-canvas-deep py-4 font-body text-sm text-charcoal/80">
-          <span>{listing.bedrooms} {t("bed")}</span>
-          <span>{listing.bathrooms} {t("bath")}</span>
-          {listing.sizeSqm != null && <span>{listing.sizeSqm} m²</span>}
-          {isTemporary && listing.maxGuests != null && <span>{t("sleeps", { count: listing.maxGuests })}</span>}
-          {isTemporary && listing.minNights != null && <span>{t("minNights", { count: listing.minNights })}</span>}
-          {listing.parkingSpaces != null && (
-            <span>{t("parking", { count: listing.parkingSpaces })}</span>
-          )}
-          {listing.availableFrom && (
-            <span>{t("available", { date: dateFormatter.format(new Date(listing.availableFrom)) })}</span>
-          )}
-        </div>
-
-        {(listing.internetType || listing.heatType || listing.stoveType) && (
+          {(listing.internetType || listing.heatType || listing.stoveType) && (
           <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-soft">
             {listing.internetType && (
               <span>
@@ -364,6 +384,7 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
         )}
 
         <ReportListingButton listingId={listing.id} returnPath={`/listings/${listing.id}`} />
+        </DetailColumns>
       </div>
     </main>
   );

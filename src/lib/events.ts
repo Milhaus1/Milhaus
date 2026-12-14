@@ -33,7 +33,12 @@ export const EVENT_CATEGORY_ADMIN_LABELS: Record<EventCategory, string> = {
 export interface Event {
   id: string;
   title: string;
+  /** "About the event" — the first of the page's sections. */
   description: string | null;
+  /** Optional "Location" and "Good to know" sections (Terry, 2026-12-14,
+   * same structure as homes, cars and businesses). */
+  locationDetails: string | null;
+  goodToKnow: string | null;
   /** Shown publicly — the whole point of "links to the organiser". */
   organizerName: string;
   organizerUrl: string | null;

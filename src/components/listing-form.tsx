@@ -641,7 +641,7 @@ export function ListingForm({
         {/* Homes and cars are organised into three titled sections
             (Charlie's layout email, 2026-12-14); this box is the first. */}
         <label htmlFor="description" className={labelClass}>
-          {isRental ? t("aboutHome") : isCar ? t("aboutCar") : t("description")}
+          {isRental ? t("aboutHome") : isCar ? t("aboutCar") : isProduct ? t("aboutItem") : t("description")}
         </label>
         <textarea
           id="description"
@@ -661,11 +661,14 @@ export function ListingForm({
         />
       </div>
 
-      {(isRental || isCar) && (
+      {/* Items (Buy & Sell) got the same three boxes on 2026-12-14:
+          About this item | Details (one per line, like car features) |
+          Good to know. */}
+      {(isRental || isCar || isProduct) && (
         <>
           <div>
             <label htmlFor={isRental ? "locationDetails" : "featuresText"} className={labelClass}>
-              {isRental ? t("locationDetails") : t("featuresText")}
+              {isRental ? t("locationDetails") : isProduct ? t("itemDetails") : t("featuresText")}
             </label>
             <textarea
               id={isRental ? "locationDetails" : "featuresText"}
@@ -673,7 +676,9 @@ export function ListingForm({
               rows={isRental ? 3 : 6}
               maxLength={isRental ? 5000 : 10000}
               defaultValue={(isRental ? prefill?.locationDetails : prefill?.featuresText) ?? undefined}
-              placeholder={isRental ? t("locationDetailsPlaceholder") : t("featuresTextPlaceholder")}
+              placeholder={
+                isRental ? t("locationDetailsPlaceholder") : isProduct ? t("itemDetailsPlaceholder") : t("featuresTextPlaceholder")
+              }
               className={inputClass}
             />
           </div>
@@ -687,7 +692,9 @@ export function ListingForm({
               rows={3}
               maxLength={5000}
               defaultValue={prefill?.goodToKnow ?? undefined}
-              placeholder={isRental ? t("goodToKnowHomePlaceholder") : t("goodToKnowCarPlaceholder")}
+              placeholder={
+                isRental ? t("goodToKnowHomePlaceholder") : isProduct ? t("goodToKnowItemPlaceholder") : t("goodToKnowCarPlaceholder")
+              }
               className={inputClass}
             />
           </div>

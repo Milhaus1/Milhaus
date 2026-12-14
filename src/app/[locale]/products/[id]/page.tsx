@@ -11,7 +11,10 @@ import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { DetailColumns, DetailIconSvg, FactGrid, SidebarBox, SidebarRows } from "@/components/detail-layout";
+import { ListingContact } from "@/components/listing-contact";
 import { ListingPhotoGallery } from "@/components/listing-photo-gallery";
+import { PostSections } from "@/components/post-sections";
 import { ReportListingButton } from "@/components/report-listing-button";
 import { SellerCard } from "@/components/seller-card";
 import { Link } from "@/i18n/navigation";
@@ -112,62 +115,84 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
       {/* Static JSON we built above, not user input. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-      <div className="mx-auto max-w-[860px] px-8">
+      {/* Same layout as homes and cars (Charlie's mockups, 2026-12-14):
+          title and boxed facts left, contact box right, then About this
+          item | Details | Good to know. */}
+      <div className="mx-auto max-w-[1120px] px-8">
         <Link href="/products" className="mb-6 inline-block text-sm text-ink-soft hover:text-ink">
           {t("backToProducts")}
         </Link>
 
         <ListingPhotoGallery photos={listing.photos} alt={listing.title} />
 
-        <div className="mt-6 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="font-body text-3xl font-semibold text-ink">{listing.title}</h1>
-            <p className="mt-1 text-ink-soft">{listing.city}</p>
-          </div>
-          <div className="text-right">
-            <div className="font-body text-2xl font-semibold text-ink">
-              {currencyFormatter.format(listing.priceEurMonth)}
+        <DetailColumns
+          header={
+            <div>
+              <h1 className="font-body text-3xl font-semibold text-ink">{listing.title}</h1>
+              <p className="mt-1 flex items-center gap-1.5 text-ink-soft">
+                <DetailIconSvg icon="pin" className="h-4 w-4" />
+                {listing.city}
+                {listing.distanceToBase ? ` · ${listing.distanceToBase}` : ""}
+              </p>
             </div>
-            <span
-              className={`mt-1 inline-block rounded-[3px] px-2 py-0.5 font-body text-[0.7rem] font-semibold uppercase tracking-wider ${
-                isSold ? "bg-rust/10 text-rust line-through" : "bg-olive/15 text-olive-deep"
-              }`}
-            >
-              {isSold ? t("sold") : t("availableStatus")}
-            </span>
-            {canSeeViewCount && (
-              <p className="mt-1 font-body text-xs text-ink-soft">{t("viewCount", { count: listing.viewCount })}</p>
-            )}
-          </div>
-        </div>
-
-        {(listing.productCategory || listing.condition) && (
-          <div className="mt-6 flex gap-6 border-y border-canvas-deep py-4 font-body text-sm text-charcoal/80">
-            {listing.productCategory && (
-              <span>{PRODUCT_CATEGORY_LABELS[listing.productCategory as ProductCategoryKey] ?? listing.productCategory}</span>
-            )}
-            {listing.condition && (
-              <span>{CONDITION_LABELS[listing.condition as ConditionKey] ?? listing.condition}</span>
-            )}
-          </div>
-        )}
-
-        {listing.description && (
-          <p className="mt-6 whitespace-pre-line text-[0.98rem] leading-relaxed text-charcoal">
-            {listing.description}
-          </p>
-        )}
-
-        {seller && (
-          <SellerCard
-            seller={seller}
-            ownerId={listing.ownerId}
-            listingTitle={listing.title}
-            otherListings={otherListings}
+          }
+          sidebar={
+            <SidebarBox>
+              <div className="flex items-start justify-between gap-3">
+                <div className="font-body text-3xl font-semibold text-ink">{currencyFormatter.format(listing.priceEurMonth)}</div>
+                <span
+                  className={`mt-1.5 inline-block rounded-[3px] px-2 py-0.5 font-body text-[0.7rem] font-semibold uppercase tracking-wider ${
+                    isSold ? "bg-rust/10 text-rust line-through" : "bg-olive/15 text-olive-deep"
+                  }`}
+                >
+                  {isSold ? t("sold") : t("availableStatus")}
+                </span>
+              </div>
+              <SidebarRows
+                rows={[
+                  [t("factCondition"), listing.condition ? (CONDITION_LABELS[listing.condition as ConditionKey] ?? listing.condition) : null],
+                  [t("factLocation"), listing.city],
+                ]}
+              />
+              <ListingContact seller={seller} listingTitle={listing.title} />
+              {canSeeViewCount && (
+                <p className="mt-3 text-center font-body text-xs text-ink-soft">{t("viewCount", { count: listing.viewCount })}</p>
+              )}
+            </SidebarBox>
+          }
+        >
+          <FactGrid
+            facts={[
+              ...(listing.productCategory
+                ? [{ icon: "box" as const, value: PRODUCT_CATEGORY_LABELS[listing.productCategory as ProductCategoryKey] ?? listing.productCategory, label: t("factCategory") }]
+                : []),
+              ...(listing.condition
+                ? [{ icon: "tag" as const, value: CONDITION_LABELS[listing.condition as ConditionKey] ?? listing.condition, label: t("factCondition") }]
+                : []),
+              { icon: "pin" as const, value: listing.city, label: t("factPickup") },
+            ]}
           />
-        )}
 
-        <ReportListingButton listingId={listing.id} returnPath={`/products/${listing.id}`} />
+          <PostSections
+            showAllLabel={t("showAll")}
+            sections={[
+              { icon: "box", heading: t("sectionAbout"), text: listing.description },
+              { icon: "list", heading: t("sectionDetails"), text: listing.featuresText, asList: true },
+              { icon: "info", heading: t("sectionGoodToKnow"), text: listing.goodToKnow },
+            ]}
+          />
+
+          {seller && (
+            <SellerCard
+              seller={seller}
+              ownerId={listing.ownerId}
+              listingTitle={listing.title}
+              otherListings={otherListings}
+            />
+          )}
+
+          <ReportListingButton listingId={listing.id} returnPath={`/products/${listing.id}`} />
+        </DetailColumns>
       </div>
     </main>
   );

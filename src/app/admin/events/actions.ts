@@ -117,6 +117,8 @@ export async function createEvent(formData: FormData) {
     id: eventId,
     title,
     description: (formData.get("description") as string | null) || null,
+    location_details: (formData.get("locationDetails") as string | null)?.trim() || null,
+    good_to_know: (formData.get("goodToKnow") as string | null)?.trim() || null,
     organizer_name: organizerName,
     organizer_url: organizerUrl,
     city,
@@ -190,6 +192,8 @@ export async function updateEvent(formData: FormData) {
     .update({
       title,
       description: (formData.get("description") as string | null)?.trim() || null,
+      location_details: (formData.get("locationDetails") as string | null)?.trim() || null,
+      good_to_know: (formData.get("goodToKnow") as string | null)?.trim() || null,
       organizer_name: organizerName,
       organizer_url: organizerUrl,
       city,

@@ -105,13 +105,45 @@ export default async function AdminEditEventPage({
 
           <div>
             <label htmlFor="description" className={labelClass}>
-              Description
+              About the event
             </label>
             <textarea
               id="description"
               name="description"
               rows={5}
               defaultValue={event.description ?? ""}
+              className={inputClass}
+            />
+          </div>
+
+          {/* The event page's Location and Good to know sections (Terry,
+              2026-12-14). Both optional. */}
+          <div>
+            <label htmlFor="locationDetails" className={labelClass}>
+              Location (optional)
+            </label>
+            <textarea
+              id="locationDetails"
+              name="locationDetails"
+              rows={3}
+              maxLength={5000}
+              defaultValue={event.locationDetails ?? ""}
+              placeholder="Venue and address, parking, how to get there."
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="goodToKnow" className={labelClass}>
+              Good to know (optional)
+            </label>
+            <textarea
+              id="goodToKnow"
+              name="goodToKnow"
+              rows={3}
+              maxLength={5000}
+              defaultValue={event.goodToKnow ?? ""}
+              placeholder="Tickets and prices, ID needed on base, what to bring."
               className={inputClass}
             />
           </div>

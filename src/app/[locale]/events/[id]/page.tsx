@@ -9,6 +9,8 @@ import Image from "next/image";
 import { LightboxTrigger } from "@/components/photo-lightbox";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { ContactLink, DetailColumns, DetailIconSvg, SidebarBox, SidebarRows } from "@/components/detail-layout";
+import { PostSections } from "@/components/post-sections";
 import { Link } from "@/i18n/navigation";
 import { EVENT_TIME_ZONE, isMultiDay } from "@/lib/event-times";
 import { getEvent } from "@/lib/events-queries";
@@ -92,6 +94,12 @@ export default async function EventDetailPage({ params }: { params: Params }) {
 
   // Cover first, then the gallery — all of them open in the full-screen
   // viewer, where a flyer's small print or QR code can be zoomed into.
+  const when = `${dateTimeFormatter.format(startsAt)}${
+    // A one-day event repeats only the end time: "…, 4:00 PM – 9:00 PM".
+    endsAt ? ` – ${(isMultiDay(event.startsAt, event.endsAt) ? dateTimeFormatter : timeFormatter).format(endsAt)}` : ""
+  }`;
+  const where = `${event.city}${event.base ? ` · ${t("near", { base: event.base })}` : ""}`;
+
   const allPhotos = [...(event.coverImageUrl ? [event.coverImageUrl] : []), ...event.photos];
   const photoOffset = event.coverImageUrl ? 1 : 0;
 
@@ -120,64 +128,80 @@ export default async function EventDetailPage({ params }: { params: Params }) {
         <div className="h-56 w-full sm:h-72" style={{ background: COVER_GRADIENT }} />
       )}
 
-      <div className="mx-auto max-w-[900px] px-8">
-        {/* Category chip — Charlie's ask, 2026-11-09. */}
-        {event.category && (
-          <span className="mt-6 inline-block rounded-[3px] bg-olive/15 px-2 py-0.5 font-mono text-[0.66rem] font-semibold uppercase tracking-wider text-olive-deep">
-            {tCategory(event.category)}
-          </span>
-        )}
-        <h1 className={`${event.category ? "mt-2" : "mt-6"} font-display text-2xl font-semibold text-ink sm:text-3xl`}>{event.title}</h1>
+      {/* Same layout as the other detail pages (Charlie's mockups,
+          2026-12-14; events added by Terry the same day): title left,
+          a box with when / where / organiser on the right (straight after
+          the title on a phone), then About the event | Location | Good to
+          know and the photos. */}
+      <div className="mx-auto max-w-[1120px] px-8">
+        <DetailColumns
+          header={
+            <div>
+              {/* Category chip — Charlie's ask, 2026-11-09. */}
+              {event.category && (
+                <span className="inline-block rounded-[3px] bg-olive/15 px-2 py-0.5 font-mono text-[0.66rem] font-semibold uppercase tracking-wider text-olive-deep">
+                  {tCategory(event.category)}
+                </span>
+              )}
+              <h1 className={`${event.category ? "mt-2" : ""} font-display text-2xl font-semibold text-ink sm:text-3xl`}>{event.title}</h1>
+              <p className="mt-2 flex items-center gap-1.5 font-semibold text-ink">
+                <DetailIconSvg icon="calendar" className="h-4 w-4 text-ink-soft" />
+                {when}
+              </p>
+              <p className="mt-1 flex items-center gap-1.5 text-ink-soft">
+                <DetailIconSvg icon="pin" className="h-4 w-4" />
+                {where}
+              </p>
+            </div>
+          }
+          sidebar={
+            <SidebarBox>
+              <SidebarRows
+                rows={[
+                  [t("when"), when],
+                  [t("where"), where],
+                  [t("organizedBy"), event.organizerName],
+                ]}
+              />
+              {event.organizerUrl && (
+                <div className="mt-5">
+                  <ContactLink variant="primary" icon="globe" href={event.organizerUrl} external>
+                    {t("organizerWebsite")}
+                  </ContactLink>
+                </div>
+              )}
+            </SidebarBox>
+          }
+        >
+          <PostSections
+            showAllLabel={t("showAll")}
+            sections={[
+              { icon: "star", heading: t("sectionAbout"), text: event.description },
+              { icon: "pin", heading: t("sectionLocation"), text: event.locationDetails },
+              { icon: "info", heading: t("sectionGoodToKnow"), text: event.goodToKnow },
+            ]}
+          />
 
-        <p className="mt-2 font-semibold text-ink">
-          {dateTimeFormatter.format(startsAt)}
-          {/* A one-day event repeats only the end time: "…, 4:00 PM – 9:00 PM". */}
-          {endsAt
-            ? ` – ${(isMultiDay(event.startsAt, event.endsAt) ? dateTimeFormatter : timeFormatter).format(endsAt)}`
-            : ""}
-        </p>
-        <p className="mt-1 text-ink-soft">
-          {event.city}
-          {event.base ? ` · Near ${event.base}` : ""}
-        </p>
-
-        <p className="mt-3 text-ink-soft">
-          {t("organizedBy")}{" "}
-          {event.organizerUrl ? (
-            <a
-              href={event.organizerUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-olive-deep hover:underline"
-            >
-              {event.organizerName}
-            </a>
-          ) : (
-            <span className="font-semibold text-ink">{event.organizerName}</span>
+          {event.photos.length > 0 && (
+            <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {event.photos.map((url, index) => (
+                <LightboxTrigger
+                  key={url}
+                  photos={allPhotos}
+                  index={index + photoOffset}
+                  alt={event.title}
+                  className="relative aspect-square w-full"
+                >
+                  <Image src={url} alt={event.title} fill sizes="(min-width: 640px) 33vw, 50vw" className="rounded-md object-cover" />
+                </LightboxTrigger>
+              ))}
+            </div>
           )}
-        </p>
 
-        {event.description && <p className="mt-5 whitespace-pre-line text-ink-soft">{event.description}</p>}
-
-        {event.photos.length > 0 && (
-          <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {event.photos.map((url, index) => (
-              <LightboxTrigger
-                key={url}
-                photos={allPhotos}
-                index={index + photoOffset}
-                alt={event.title}
-                className="relative aspect-square w-full"
-              >
-                <Image src={url} alt={event.title} fill sizes="(min-width: 640px) 33vw, 50vw" className="rounded-md object-cover" />
-              </LightboxTrigger>
-            ))}
-          </div>
-        )}
-
-        <Link href="/events" className="mt-8 inline-block text-sm text-ink-soft hover:text-ink">
-          {t("backToEvents")}
-        </Link>
+          <Link href="/events" className="mt-8 inline-block text-sm text-ink-soft hover:text-ink">
+            {t("backToEvents")}
+          </Link>
+        </DetailColumns>
       </div>
     </main>
   );

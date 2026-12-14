@@ -12,6 +12,8 @@ function mapRow(row: Record<string, unknown>): Event {
     id: row.id as string,
     title: row.title as string,
     description: (row.description as string | null) ?? null,
+    locationDetails: (row.location_details as string | null) ?? null,
+    goodToKnow: (row.good_to_know as string | null) ?? null,
     organizerName: row.organizer_name as string,
     organizerUrl: (row.organizer_url as string | null) ?? null,
     city: row.city as string,

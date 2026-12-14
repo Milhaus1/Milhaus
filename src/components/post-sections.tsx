@@ -13,7 +13,7 @@
 
 import type { ReactNode } from "react";
 
-export type SectionIcon = "home" | "pin" | "info" | "car" | "list" | "people" | "briefcase" | "calendar";
+export type SectionIcon = "home" | "pin" | "info" | "car" | "list" | "people" | "briefcase" | "calendar" | "box" | "star";
 
 // Outline icons, 24×24 (Heroicons-style strokes), same style as
 // placeholder-card.tsx.
@@ -26,6 +26,8 @@ const ICONS: Record<SectionIcon, string> = {
   people: "M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m16 0v-1.5a3.5 3.5 0 0 0-2.5-3.35M15 4.15a3.5 3.5 0 0 1 0 6.7M13.5 7.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z",
   briefcase: "M4 8h16v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V8Zm5 0V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V8M4 13h16",
   calendar: "M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Zm-1 5h16M8 4v4m8-4v4",
+  box: "M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Zm0 0 8 4.5m0 0 8-4.5M12 12v9",
+  star: "m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z",
 };
 
 /** Items shown before "Show all" in a list section. */
