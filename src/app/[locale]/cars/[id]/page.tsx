@@ -218,7 +218,7 @@ export default async function CarDetailPage({ params }: { params: Params }) {
                   [t("factLocation"), listing.city],
                 ]}
               />
-              <ListingContact seller={seller} listingTitle={`${listing.year} ${listing.make} ${listing.model}`} />
+              <ListingContact seller={seller} listingUrl={`${SITE_URL}/cars/${listing.id}`} listingTitle={`${listing.year} ${listing.make} ${listing.model}`} />
               {canSeeViewCount && (
                 <p className="mt-3 text-center font-body text-xs text-ink-soft">{t("viewCount", { count: listing.viewCount })}</p>
               )}
@@ -306,6 +306,7 @@ export default async function CarDetailPage({ params }: { params: Params }) {
             seller={seller}
             ownerId={listing.ownerId}
             listingTitle={`${listing.year} ${listing.make} ${listing.model}`}
+            listingUrl={`${SITE_URL}/cars/${listing.id}`}
             otherListings={otherListings}
           />
         )}

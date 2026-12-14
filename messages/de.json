@@ -703,7 +703,9 @@
     "privateSeller": "Privatperson",
     "businessSeller": "Gewerblich",
     "privateSellerNote": "Privatperson: Die EU-Verbraucherschutzrechte (z. B. das Widerrufsrecht) gelten bei Verträgen mit Privatpersonen nicht.",
-    "callButton": "Anrufen: {phone}"
+    "callButton": "Anrufen: {phone}",
+    "whatsappButton": "Per WhatsApp schreiben",
+    "whatsappMessage": "Hallo, ich habe Ihre Anzeige auf Milhaus gesehen: {title} {url}"
   },
   "SellerProfilePage": {
     "emailButton": "E-Mail an {name}",

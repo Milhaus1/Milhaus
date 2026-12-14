@@ -16,9 +16,11 @@ import { CarListingCard } from "@/components/car-listing-card";
 import { ListingCard } from "@/components/listing-card";
 import { ProductListingCard } from "@/components/product-listing-card";
 import { ServiceListingCard } from "@/components/service-listing-card";
+import { WhatsAppButton } from "@/components/whatsapp-button";
 import { Link } from "@/i18n/navigation";
 import type { Listing } from "@/lib/types";
 import type { SellerProfile } from "@/lib/listings";
+import { profileWhatsappLink } from "@/lib/whatsapp";
 
 const PHOTO_GRADIENTS = [
   "linear-gradient(135deg,#D8C9A8,#A9AE83)",
@@ -31,15 +33,24 @@ export function SellerCard({
   seller,
   ownerId,
   listingTitle,
+  listingUrl,
   otherListings,
 }: {
   seller: SellerProfile;
   ownerId: string;
   listingTitle: string;
+  /** Full link to this post, put in the WhatsApp message. */
+  listingUrl?: string;
   otherListings: Listing[];
 }) {
   const t = useTranslations("SellerCard");
   const name = seller.displayName ?? t("theSeller");
+  // A mobile number gets the green WhatsApp button (Terry, 2026-12-14 —
+  // the bare number wasn't obviously clickable); see profileWhatsappLink.
+  const whatsappHref = profileWhatsappLink(
+    seller.contactPhone,
+    t("whatsappMessage", { title: listingTitle, url: listingUrl ?? "" }).trim(),
+  );
 
   return (
     <div className="mt-8 rounded-md border border-canvas-deep bg-paper p-5">
@@ -107,6 +118,7 @@ export function SellerCard({
                 {t("emailButton", { name })}
               </a>
             )}
+            {whatsappHref && <WhatsAppButton href={whatsappHref} label={t("whatsappButton")} />}
             {seller.contactPhone && (
               <a
                 href={`tel:${seller.contactPhone.replace(/[^+\d]/g, "")}`}

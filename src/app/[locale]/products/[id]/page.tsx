@@ -154,7 +154,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                   [t("factLocation"), listing.city],
                 ]}
               />
-              <ListingContact seller={seller} listingTitle={listing.title} />
+              <ListingContact seller={seller} listingUrl={`${SITE_URL}/products/${listing.id}`} listingTitle={listing.title} />
               {canSeeViewCount && (
                 <p className="mt-3 text-center font-body text-xs text-ink-soft">{t("viewCount", { count: listing.viewCount })}</p>
               )}
@@ -187,6 +187,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
               seller={seller}
               ownerId={listing.ownerId}
               listingTitle={listing.title}
+              listingUrl={`${SITE_URL}/products/${listing.id}`}
               otherListings={otherListings}
             />
           )}

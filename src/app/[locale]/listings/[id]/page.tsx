@@ -237,9 +237,11 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
                   email, 2026-12-14), plus Email / Call from their profile. */}
               <ListingContact
                 seller={seller}
+                listingUrl={`${SITE_URL}/listings/${listing.id}`}
                 listingTitle={listing.title}
                 whatsappHref={whatsappHref}
                 whatsappLabel={t("whatsappButton")}
+                noWhatsapp={isRented}
                 externalUrl={listing.externalUrl}
                 externalLabel={t("externalUrlButton")}
               />
@@ -379,6 +381,7 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
             seller={seller}
             ownerId={listing.ownerId}
             listingTitle={listing.title}
+            listingUrl={`${SITE_URL}/listings/${listing.id}`}
             otherListings={otherListings}
           />
         )}

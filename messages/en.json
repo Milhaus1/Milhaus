@@ -703,7 +703,9 @@
     "privateSeller": "Private individual",
     "businessSeller": "Business",
     "privateSellerNote": "Private individual: EU consumer protection rights (such as the right of withdrawal) don’t apply to contracts with private individuals.",
-    "callButton": "Call {phone}"
+    "callButton": "Call {phone}",
+    "whatsappButton": "Message on WhatsApp",
+    "whatsappMessage": "Hello, I saw your ad on Milhaus: {title} {url}"
   },
   "SellerProfilePage": {
     "emailButton": "Email {name}",

@@ -159,6 +159,7 @@ export default async function ServiceDetailPage({ params }: { params: Params }) 
             seller={seller}
             ownerId={listing.ownerId}
             listingTitle={listing.title}
+            listingUrl={`${SITE_URL}/services/${listing.id}`}
             otherListings={otherListings}
           />
         )}
