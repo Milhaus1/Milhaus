@@ -12,6 +12,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { BusinessSocialLinks } from "@/components/business-social-links";
 import { PostSections } from "@/components/post-sections";
+import { WhatsAppButton } from "@/components/whatsapp-button";
 import { Link } from "@/i18n/navigation";
 import { BUSINESS_CATEGORY_LABELS, BUSINESS_TAG_LABELS, type BusinessTagKey } from "@/lib/businesses";
 import { getBusiness } from "@/lib/businesses-queries";
@@ -126,13 +127,20 @@ export default async function BusinessProfilePage({ params }: { params: Params }
           <BusinessSocialLinks business={business} size="md" />
         </div>
 
+        {/* A green WhatsApp button whenever the business has a number
+            (Terry, 2026-12-14) — the round icon above is easy to miss. */}
+        {whatsappHref && (
+          <div className="mt-5">
+            <WhatsAppButton href={whatsappHref} label={t("whatsappButton")} />
+          </div>
+        )}
+
         {business.promotion && (
           <p className="mt-5 rounded-md bg-brass/15 px-4 py-3 font-semibold text-brass-deep">{business.promotion}</p>
         )}
 
         {/* About us / Services / How to book (Charlie's layout email,
-            2026-12-14), with a WhatsApp button under How to book when the
-            business has a number. Older profiles have only About us. */}
+            2026-12-14). Older profiles have only About us. */}
         <PostSections
           showAllLabel={t("showAll")}
           sections={[
@@ -142,17 +150,6 @@ export default async function BusinessProfilePage({ params }: { params: Params }
               icon: "calendar",
               heading: t("sectionHowToBook"),
               text: business.howToBook,
-              footer:
-                business.howToBook && whatsappHref ? (
-                  <a
-                    href={whatsappHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-md bg-brass px-5 py-2.5 text-sm font-semibold text-paper transition-[transform,box-shadow] hover:-translate-y-px hover:bg-brass-deep"
-                  >
-                    {t("whatsappButton")}
-                  </a>
-                ) : undefined,
             },
           ]}
         />

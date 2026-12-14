@@ -11,6 +11,7 @@ import { notFound } from "next/navigation";
 import { ListingPhotoGallery } from "@/components/listing-photo-gallery";
 import { PostSections } from "@/components/post-sections";
 import { ReportListingButton } from "@/components/report-listing-button";
+import { WhatsAppButton } from "@/components/whatsapp-button";
 import { SellerCard } from "@/components/seller-card";
 import { Link } from "@/i18n/navigation";
 import { AMENITY_LABELS, type AmenityKey } from "@/lib/amenities";
@@ -217,19 +218,7 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
             when the lister filled it in. */}
         {(whatsappHref || listing.externalUrl) && (
           <div className="mt-5 flex flex-wrap gap-3">
-            {whatsappHref && (
-              <a
-                href={whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-md bg-brass px-5 py-2.5 text-sm font-semibold text-paper transition-[transform,box-shadow] hover:-translate-y-px hover:bg-brass-deep"
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-4.5 w-4.5" aria-hidden="true">
-                  <path d="M4 20l1.3-3.9A8 8 0 1 1 8.2 19L4 20Z" />
-                </svg>
-                {t("whatsappButton")}
-              </a>
-            )}
+            {whatsappHref && <WhatsAppButton href={whatsappHref} label={t("whatsappButton")} />}
             {listing.externalUrl && (
               <a
                 href={listing.externalUrl}
