@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ListingPhotoGallery } from "@/components/listing-photo-gallery";
+import { PostSections } from "@/components/post-sections";
 import { ReportListingButton } from "@/components/report-listing-button";
 import { SellerCard } from "@/components/seller-card";
 import { Link } from "@/i18n/navigation";
@@ -19,6 +20,7 @@ import { NEARBY_AMENITY_LABELS, type NearbyAmenityKey } from "@/lib/nearby-ameni
 import { isAdminRole } from "@/lib/roles";
 import { SITE_URL } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
+import { whatsappLink } from "@/lib/whatsapp";
 
 const currencyFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -66,6 +68,11 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
   // Temporary living (2026-11-25): per night, with guests and minimum stay.
   const isTemporary = listing.offerType === "temporary";
   const homesPath = isForSale ? "/listings?for=sale" : isTemporary ? "/listings?for=temporary" : "/listings";
+  // The chat opens with a line saying which home it's about. Not offered
+  // once the home is rented or sold.
+  const whatsappHref = isRented
+    ? null
+    : whatsappLink(listing.whatsappNumber, t("whatsappMessage", { title: listing.title, url: `${SITE_URL}/listings/${listing.id}` }));
 
   const supabase = await createClient();
   const {
@@ -205,6 +212,37 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
           </div>
         </div>
 
+        {/* Charlie's email (2026-12-14): message the lister on WhatsApp,
+            or open the same home on their own website — each shown only
+            when the lister filled it in. */}
+        {(whatsappHref || listing.externalUrl) && (
+          <div className="mt-5 flex flex-wrap gap-3">
+            {whatsappHref && (
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-md bg-brass px-5 py-2.5 text-sm font-semibold text-paper transition-[transform,box-shadow] hover:-translate-y-px hover:bg-brass-deep"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-4.5 w-4.5" aria-hidden="true">
+                  <path d="M4 20l1.3-3.9A8 8 0 1 1 8.2 19L4 20Z" />
+                </svg>
+                {t("whatsappButton")}
+              </a>
+            )}
+            {listing.externalUrl && (
+              <a
+                href={listing.externalUrl}
+                target="_blank"
+                rel="noopener noreferrer nofollow ugc"
+                className="inline-flex items-center gap-2 rounded-md border border-ink/40 px-5 py-2.5 text-sm font-semibold text-ink transition-[transform,box-shadow] hover:-translate-y-px hover:border-ink"
+              >
+                {t("externalUrlButton")} ↗
+              </a>
+            )}
+          </div>
+        )}
+
         <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-y border-canvas-deep py-4 font-body text-sm text-charcoal/80">
           <span>{listing.bedrooms} {t("bed")}</span>
           <span>{listing.bathrooms} {t("bath")}</span>
@@ -280,11 +318,16 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
           </div>
         )}
 
-        {listing.description && (
-          <p className="mt-6 whitespace-pre-line text-[0.98rem] leading-relaxed text-charcoal">
-            {listing.description}
-          </p>
-        )}
+        {/* About the home / Location / Good to know (Charlie's layout
+            email, 2026-12-14). Older homes have everything in the first. */}
+        <PostSections
+          showAllLabel={t("showAll")}
+          sections={[
+            { icon: "home", heading: t("sectionAbout"), text: listing.description },
+            { icon: "pin", heading: t("sectionLocation"), text: listing.locationDetails },
+            { icon: "info", heading: t("sectionGoodToKnow"), text: listing.goodToKnow },
+          ]}
+        />
 
         {listing.amenities.length > 0 && (
           <div className="mt-6">

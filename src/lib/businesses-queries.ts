@@ -24,6 +24,8 @@ function mapRow(row: Record<string, unknown>): Business {
     logoUrl: (row.logo_url as string | null) ?? null,
     coverImageUrl: (row.cover_image_url as string | null) ?? null,
     description: (row.description as string | null) ?? null,
+    servicesText: (row.services_text as string | null) ?? null,
+    howToBook: (row.how_to_book as string | null) ?? null,
     promotion: (row.promotion as string | null) ?? null,
     websiteUrl: (row.website_url as string | null) ?? null,
     phone: (row.phone as string | null) ?? null,

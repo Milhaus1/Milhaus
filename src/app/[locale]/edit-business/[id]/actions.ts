@@ -96,6 +96,8 @@ export async function updateBusiness(formData: FormData) {
       base: text(formData, "base"),
       tags: BUSINESS_TAG_KEYS.filter((key) => formData.get(`tag_${key}`) === "on"),
       description: text(formData, "description"),
+      services_text: text(formData, "servicesText"),
+      how_to_book: text(formData, "howToBook"),
       promotion: text(formData, "promotion"),
       website_url: text(formData, "websiteUrl"),
       phone: text(formData, "phone"),

@@ -172,6 +172,35 @@ export default async function AdminNewBusinessPage() {
             />
           </div>
 
+          {/* Services and How to book (Charlie's layout email, 2026-12-14). */}
+          <div>
+            <label htmlFor="servicesText" className={labelClass}>
+              Services (optional)
+            </label>
+            <textarea
+              id="servicesText"
+              name="servicesText"
+              rows={4}
+              maxLength={5000}
+              placeholder="What the business offers, in a few lines."
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="howToBook" className={labelClass}>
+              How to book (optional)
+            </label>
+            <textarea
+              id="howToBook"
+              name="howToBook"
+              rows={3}
+              maxLength={3000}
+              placeholder="How customers get a quote or an appointment."
+              className={inputClass}
+            />
+          </div>
+
           <div>
             <label htmlFor="promotion" className={labelClass}>
               Current promotion/discount (optional)

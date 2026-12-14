@@ -68,7 +68,9 @@ marked sold from My Listings, as for any other ad.
 | `transmission` | no | `"automatic"` or `"manual"`. |
 | `spec` | no | `"us"` (US-spec) or `"eu"` (German/EU-spec). |
 | `title` | no | Ad headline. Defaults to year + make + model. |
-| `description` | no | Plain text; line breaks kept. |
+| `description` | no | Plain text; line breaks kept. Shown as **About this car**. |
+| `features` | no | List of text, one feature each (`["Heated seats", "Apple CarPlay"]`), or one text with a feature per line. Shown as **Features & equipment**, in two columns. |
+| `good_to_know` | no | Plain text: payments, warranty, registration, delivery. Shown as **Good to know**. |
 | `photos` | no | List of `https://` image links (JPEG, PNG or WebP), first one is the main photo. Milhaus copies them, so later changes to the dealer's site don't break the ad. |
 | `city` | yes | Town where the car is, e.g. `"Kaiserslautern"`. Used for the 30/50 km base filter. |
 | `bases` | no | Which Milhaus bases to advertise at (names exactly as on the site: Stuttgart, Kaiserslautern, Ramstein, Landstuhl, Vogelweh, Sembach, Baumholder, Spangdahlem, Wiesbaden, Geilenkirchen, Grafenwöhr, Vilseck, Hohenfels, Ansbach, Garmisch). Leave it out to rely on distance from `city`. |

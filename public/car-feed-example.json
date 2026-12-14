@@ -26,6 +26,14 @@
       "spec": "us",
       "title": "2026 BMW X3 xDrive30i M Sport",
       "description": "Brand-new US-spec X3, ready for delivery to Ramstein.",
+      "features": [
+        "Heated front seats",
+        "Panoramic sunroof",
+        "Harman Kardon sound",
+        "Head-up display",
+        "Parking Assistant Plus"
+      ],
+      "good_to_know": "Delivery to Ramstein included. Payments from about $650 a month; ask about trade-ins.",
       "photos": [
         "https://www.example-motors.com/photos/EM-10482-1.jpg",
         "https://www.example-motors.com/photos/EM-10482-2.jpg"
@@ -63,6 +71,12 @@
       "spec": "us",
       "title": "2023 Toyota Highlander XLE, one owner",
       "description": "One owner, full service history.",
+      "features": [
+        "Third-row seating",
+        "Apple CarPlay",
+        "Tow package"
+      ],
+      "good_to_know": "Registered and inspected. Full service history available.",
       "photos": [
         "https://www.example-motors.com/photos/EM-09917-1.jpg"
       ],

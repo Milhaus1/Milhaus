@@ -529,6 +529,8 @@ const FIELDS: [string, boolean][] = [
   ["spec", false],
   ["title", false],
   ["description", false],
+  ["features", false],
+  ["good_to_know", false],
   ["photos", false],
   ["bases", false],
   ["energy", false],

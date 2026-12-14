@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ListingPhotoGallery } from "@/components/listing-photo-gallery";
+import { PostSections } from "@/components/post-sections";
 import { ReportListingButton } from "@/components/report-listing-button";
 import { SellerCard } from "@/components/seller-card";
 import { Link } from "@/i18n/navigation";
@@ -212,11 +213,17 @@ export default async function CarDetailPage({ params }: { params: Params }) {
           </div>
         )}
 
-        {listing.description && (
-          <p className="mt-6 whitespace-pre-line text-[0.98rem] leading-relaxed text-charcoal">
-            {listing.description}
-          </p>
-        )}
+        {/* About this car / Features & equipment / Good to know
+            (Charlie's layout email, 2026-12-14). Features are one per
+            line, in two columns. Older cars have everything in the first. */}
+        <PostSections
+          showAllLabel={t("showAllFeatures")}
+          sections={[
+            { icon: "car", heading: t("sectionAbout"), text: listing.description },
+            { icon: "list", heading: t("sectionFeatures"), text: listing.featuresText, asList: true },
+            { icon: "info", heading: t("sectionGoodToKnow"), text: listing.goodToKnow },
+          ]}
+        />
 
         {seller && (
           <SellerCard

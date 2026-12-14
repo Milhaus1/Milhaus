@@ -220,6 +220,38 @@ export default async function EditBusinessPage({
             />
           </div>
 
+          {/* Services and How to book: the profile's second and third
+              sections after "About us" (Charlie's layout email, 2026-12-14). */}
+          <div>
+            <label htmlFor="servicesText" className={labelClass}>
+              {f("servicesText")}
+            </label>
+            <textarea
+              id="servicesText"
+              name="servicesText"
+              rows={4}
+              maxLength={5000}
+              defaultValue={business.servicesText ?? ""}
+              placeholder={f("servicesTextPlaceholder")}
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="howToBook" className={labelClass}>
+              {f("howToBook")}
+            </label>
+            <textarea
+              id="howToBook"
+              name="howToBook"
+              rows={3}
+              maxLength={3000}
+              defaultValue={business.howToBook ?? ""}
+              placeholder={f("howToBookPlaceholder")}
+              className={inputClass}
+            />
+          </div>
+
           <div>
             <label htmlFor="promotion" className={labelClass}>
               {f("promotion")}

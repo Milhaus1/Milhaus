@@ -76,6 +76,8 @@ export async function saveBulkCar(
   const listingFields = {
     title: car.title,
     description: car.description,
+    features_text: car.featuresText,
+    good_to_know: car.goodToKnow,
     city: car.city,
     base: car.bases[0] ?? null,
     bases: car.bases.length > 1 ? car.bases : null,

@@ -160,6 +160,36 @@ export default async function PostBusinessPage() {
             />
           </div>
 
+          {/* Services and How to book: the profile's second and third
+              sections after "About us" (Charlie's layout email, 2026-12-14). */}
+          <div>
+            <label htmlFor="servicesText" className={labelClass}>
+              {t("servicesText")}
+            </label>
+            <textarea
+              id="servicesText"
+              name="servicesText"
+              rows={4}
+              maxLength={5000}
+              placeholder={t("servicesTextPlaceholder")}
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="howToBook" className={labelClass}>
+              {t("howToBook")}
+            </label>
+            <textarea
+              id="howToBook"
+              name="howToBook"
+              rows={3}
+              maxLength={3000}
+              placeholder={t("howToBookPlaceholder")}
+              className={inputClass}
+            />
+          </div>
+
           <div>
             <label htmlFor="promotion" className={labelClass}>
               {t("promotion")}

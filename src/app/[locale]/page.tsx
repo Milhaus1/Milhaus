@@ -79,9 +79,10 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const [homesForRent, homesForSale, featuredCars, featuredItems, featuredBusinesses, specialOffers, favoriteIds] = await Promise.all([
+  const [homesForRent, homesForSale, temporaryHomes, featuredCars, featuredItems, featuredBusinesses, specialOffers, favoriteIds] = await Promise.all([
     getFeaturedListings("rental", CARDS_PER_ROW, "rent"),
     getFeaturedListings("rental", 1, "sale"),
+    getFeaturedListings("rental", CARDS_PER_ROW, "temporary"),
     getFeaturedListings("car", CARDS_PER_ROW),
     getFeaturedListings("product", CARDS_PER_ROW),
     getFeaturedBusinesses(CARDS_PER_ROW),
@@ -104,6 +105,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
   // firstPhotoIndices' own comment for why a single findIndex wasn't
   // enough. Every row renders CARDS_PER_ROW wide here.
   const rentalPriorityIndices = firstPhotoIndices(featuredRentals, (listing) => listing.photos.length > 0, CARDS_PER_ROW);
+  const temporaryPriorityIndices = firstPhotoIndices(temporaryHomes, (listing) => listing.photos.length > 0, CARDS_PER_ROW);
   const carPriorityIndices = firstPhotoIndices(featuredCars, (listing) => listing.photos.length > 0, CARDS_PER_ROW);
   const itemPriorityIndices = firstPhotoIndices(featuredItems, (listing) => listing.photos.length > 0, CARDS_PER_ROW);
   const businessPriorityIndices = firstPhotoIndices(featuredBusinesses, (business) => Boolean(business.coverImageUrl), CARDS_PER_ROW);
@@ -395,7 +397,32 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
         </div>
       </section>
 
+      {/* ---------- TEMPORARY LIVING ---------- */}
+      {/* Its own row of 4 (Charlie's email, 2026-12-14: "adding TLA also
+          to the front page"; Terry chose a row of its own over mixing it
+          into Featured Homes). Never labelled "TLA approved" — CLAUDE.md
+          rule 1. Adding it shifted the cream / beige alternation of every
+          row below by one step. */}
       <section className="bg-canvas-deep py-11">
+        <div className="mx-auto max-w-[1600px] px-8">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <h2 className="font-display text-[clamp(1.5rem,7.5vw,2rem)] font-semibold text-ink">{t("featuredTemporaryHeading")}</h2>
+            <Link href="/listings?for=temporary" className="text-sm font-semibold text-olive-deep hover:underline">
+              {t("featuredTemporaryViewAll")} →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2 xl:grid-cols-4">
+            {temporaryHomes.map((listing, index) => (
+              <ListingCard key={listing.id} listing={listing} photoGradient={RENTAL_PHOTO_GRADIENTS[index % RENTAL_PHOTO_GRADIENTS.length]} aspectClassName={FEATURED_CARD_ASPECT} isFavorited={user ? favoriteIds.has(listing.id) : undefined} priority={temporaryPriorityIndices.has(index)} />
+            ))}
+            {placeholderSpots(temporaryHomes.length, CARDS_PER_ROW).map((spot, index) => (
+              <PlaceholderCard key={`temporary-${index}`} kind="home" href="/post?for=temporary" heading={t("placeholderTemporaryHeading")} body={t("placeholderTemporaryBody")} cta={t("placeholderTemporaryCta")} aspectClassName={FEATURED_CARD_ASPECT} className={spot} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="py-11">
         <div className="mx-auto max-w-[1600px] px-8">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <h2 className="font-display text-[clamp(1.5rem,7.5vw,2rem)] font-semibold text-ink">{t("featuredCarsHeading")}</h2>
@@ -416,9 +443,9 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
 
       {/* ---------- FEATURED BUY & SELL ---------- */}
       {/* Back on 2026-12-12 (Terry, the boss's request), 4 cards like every
-          other row. Adding it shifted the cream / beige alternation by one
-          for every row below (Businesses, Special Offers, How it works). */}
-      <section className="py-11">
+          other row. Rows alternate cream / beige; this one is beige since
+          Temporary Living's row went in above it (2026-12-14). */}
+      <section className="bg-canvas-deep py-11">
         <div className="mx-auto max-w-[1600px] px-8">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <h2 className="font-display text-[clamp(1.5rem,7.5vw,2rem)] font-semibold text-ink">{t("featuredItemsHeading")}</h2>
@@ -439,7 +466,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
 
       {/* ---------- MILITARY-FRIENDLY BUSINESSES ---------- */}
       {/* Charlie hand-enters these from /admin/businesses. */}
-      <section className="bg-canvas-deep py-11">
+      <section className="py-11">
         <div className="mx-auto max-w-[1600px] px-8">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <h2 className="font-display text-[clamp(1.5rem,7.5vw,2rem)] font-semibold text-ink">{t("businessesHeading")}</h2>
@@ -475,7 +502,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           show "Your offer could be here" cards linking to /advertise. No real Buy & Sell
           inventory or /products page/nav were touched by this change.
           Buy & Sell itself came back as its own row above on 2026-12-12. */}
-      <section className="py-11">
+      <section className="bg-canvas-deep py-11">
         <div className="mx-auto max-w-[1600px] px-8">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <h2 className="font-display text-[clamp(1.5rem,7.5vw,2rem)] font-semibold text-ink">{t("specialOffersHeading")}</h2>
@@ -492,7 +519,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
       </section>
 
       {/* ---------- HOW IT WORKS ---------- */}
-      <section id="how" className="bg-canvas-deep py-18">
+      <section id="how" className="py-18">
         <div className="mx-auto max-w-[1600px] px-8">
           <h2 className="font-display text-[clamp(1.5rem,7.5vw,2rem)] font-semibold text-ink">{t("howHeading")}</h2>
           <div className="mt-8.5 grid grid-cols-1 gap-7.5 md:grid-cols-3">

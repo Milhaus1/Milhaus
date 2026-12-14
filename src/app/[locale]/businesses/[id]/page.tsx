@@ -5,16 +5,18 @@
 // callout, the full description, tags, and the social-links row. Public,
 // no sign-in wall, same as /sellers/[id] and every listing detail page.
 
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { BusinessSocialLinks } from "@/components/business-social-links";
+import { PostSections } from "@/components/post-sections";
 import { Link } from "@/i18n/navigation";
 import { BUSINESS_CATEGORY_LABELS, BUSINESS_TAG_LABELS, type BusinessTagKey } from "@/lib/businesses";
 import { getBusiness } from "@/lib/businesses-queries";
 import { SITE_URL } from "@/lib/site-url";
+import { whatsappLink } from "@/lib/whatsapp";
 
 const COVER_GRADIENT = "linear-gradient(135deg,#C3B79D,#8C9873)";
 
@@ -41,6 +43,8 @@ export default async function BusinessProfilePage({ params }: { params: Params }
   const { id } = await params;
   const business = await getBusiness(id);
   if (!business) notFound();
+  const t = await getTranslations("BusinessDetail");
+  const whatsappHref = whatsappLink(business.whatsappNumber);
 
   // Structured data for search/AI answer engines — directly matches
   // Charlie's own stated AEO target ("military friendly business
@@ -126,7 +130,32 @@ export default async function BusinessProfilePage({ params }: { params: Params }
           <p className="mt-5 rounded-md bg-brass/15 px-4 py-3 font-semibold text-brass-deep">{business.promotion}</p>
         )}
 
-        {business.description && <p className="mt-5 whitespace-pre-line text-ink-soft">{business.description}</p>}
+        {/* About us / Services / How to book (Charlie's layout email,
+            2026-12-14), with a WhatsApp button under How to book when the
+            business has a number. Older profiles have only About us. */}
+        <PostSections
+          showAllLabel={t("showAll")}
+          sections={[
+            { icon: "people", heading: t("sectionAbout"), text: business.description },
+            { icon: "briefcase", heading: t("sectionServices"), text: business.servicesText },
+            {
+              icon: "calendar",
+              heading: t("sectionHowToBook"),
+              text: business.howToBook,
+              footer:
+                business.howToBook && whatsappHref ? (
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-md bg-brass px-5 py-2.5 text-sm font-semibold text-paper transition-[transform,box-shadow] hover:-translate-y-px hover:bg-brass-deep"
+                  >
+                    {t("whatsappButton")}
+                  </a>
+                ) : undefined,
+            },
+          ]}
+        />
 
         {business.tags.length > 0 && (
           <div className="mt-5 flex flex-wrap gap-1.5">

@@ -124,6 +124,8 @@
     "businessesViewAll": "View all businesses",
     "featuredHomesHeading": "Featured Homes",
     "featuredHomesViewAll": "View all homes",
+    "featuredTemporaryHeading": "Temporary Living",
+    "featuredTemporaryViewAll": "View all temporary living",
     "featuredCarsHeading": "Featured Cars",
     "featuredCarsViewAll": "View all cars",
     "featuredItemsHeading": "Featured Buy & Sell",
@@ -137,6 +139,9 @@
     "placeholderHomeHeading": "Your home could be here",
     "placeholderHomeBody": "Moving out or renting out a place? List it in five minutes.",
     "placeholderHomeCta": "Post a home",
+    "placeholderTemporaryHeading": "Your furnished stay could be here",
+    "placeholderTemporaryBody": "Temporary living for families arriving or leaving, priced per night.",
+    "placeholderTemporaryCta": "List a short stay",
     "placeholderCarHeading": "Your car could be here",
     "placeholderCarBody": "Selling before your PCS? Reach buyers across the community.",
     "placeholderCarCta": "Sell your car",
@@ -334,7 +339,21 @@
     "outTheDoorPrice": "Out-the-door price ($, optional)",
     "outTheDoorPriceHint": "Everything the buyer pays, including fees and registration.",
     "mileageUnit": "Mileage unit",
-    "mileageUnitPick": "unit"
+    "mileageUnitPick": "unit",
+    "aboutHome": "About the home",
+    "aboutCar": "About this car",
+    "locationDetails": "Location (optional)",
+    "locationDetailsPlaceholder": "The neighbourhood, shops, buses and trains nearby, how far to the base.",
+    "featuresText": "Features & equipment (optional)",
+    "featuresTextPlaceholder": "One per line, e.g.\nHeated seats\nApple CarPlay\nTow package",
+    "goodToKnow": "Good to know (optional)",
+    "goodToKnowHomePlaceholder": "Rent and costs, deposit, parking, pets, move-in date: everything about payment and terms in one place.",
+    "goodToKnowCarPlaceholder": "Payments, warranty, registration, delivery, trade-ins.",
+    "sectionContact": "Contact",
+    "whatsappNumber": "WhatsApp number (optional)",
+    "whatsappNumberHint": "Adds a \"Message on WhatsApp\" button to this home. Include the country code, e.g. +49.",
+    "externalUrl": "Link to this home on your website (optional)",
+    "externalUrlHint": "If this home is also listed on your own site, add the link and we'll show a button to it."
   },
   "ListingDetail": {
     "backToListings": "← Back to listings",
@@ -377,7 +396,14 @@
     "forSale": "For sale",
     "perNight": "/ night",
     "sleeps": "Sleeps {count}",
-    "minNights": "{count, plural, =1 {1 night minimum} other {# nights minimum}}"
+    "minNights": "{count, plural, =1 {1 night minimum} other {# nights minimum}}",
+    "whatsappButton": "Message on WhatsApp",
+    "whatsappMessage": "Hello, I saw your home on Milhaus: {title} {url}",
+    "externalUrlButton": "View on their website",
+    "sectionAbout": "About the home",
+    "sectionLocation": "Location",
+    "sectionGoodToKnow": "Good to know",
+    "showAll": "Show all"
   },
   "PostPage": {
     "heading": "List your home",
@@ -522,7 +548,11 @@
     "originalPrice": "Original price {amount}",
     "youSave": "You save {amount}",
     "outTheDoor": "Out-the-door price: {amount}",
-    "packages": "Packages"
+    "packages": "Packages",
+    "sectionAbout": "About this car",
+    "sectionFeatures": "Features & equipment",
+    "sectionGoodToKnow": "Good to know",
+    "showAllFeatures": "Show all features"
   },
   "PostCarPage": {
     "heading": "Sell your car",
@@ -798,7 +828,11 @@
     "postAnother": "List another business",
     "ownerConfirmation": "I confirm I am the owner of this business, or an authorized representative with permission to list it on Milhaus — including the right to use any logo, image, and contact information (email, phone, social media) submitted here.",
     "consentEmailNotice": "We'll send a confirmation email to the business email address above — this listing won't go live until that's confirmed, even once it's paid for.",
-    "ownerConfirmationRequired": "You must confirm you have the authority to list this business."
+    "ownerConfirmationRequired": "You must confirm you have the authority to list this business.",
+    "servicesText": "Services (optional)",
+    "servicesTextPlaceholder": "What you offer, in a few lines.",
+    "howToBook": "How to book (optional)",
+    "howToBookPlaceholder": "How customers get a quote or an appointment, e.g. \"Send us a few photos on WhatsApp and we'll reply within 24 hours.\""
   },
   "Errors": {
     "generic": "Something went wrong on our end — please try again in a few minutes, or email info@milhaus.de if it keeps happening.",
@@ -1038,7 +1072,9 @@
       "transmission": "\"automatic\" or \"manual\".",
       "spec": "\"us\" or \"eu\".",
       "title": "Ad headline. Defaults to year, make and model.",
-      "description": "Plain text.",
+      "description": "Plain text. Shown as \"About this car\".",
+      "features": "List of features, e.g. [\"Heated seats\", \"Apple CarPlay\"]. Shown as \"Features & equipment\".",
+      "good_to_know": "Plain text: payments, warranty, registration. Shown as \"Good to know\".",
       "photos": "List of https:// image links (JPEG, PNG or WebP), main photo first. Up to 20 are copied.",
       "bases": "Bases to advertise at, named as on Milhaus, e.g. [\"Ramstein\", \"Kaiserslautern\"].",
       "energy": "New cars: fuel_type, consumption_combined_l_100km (or _kwh_100km), co2_combined_g_km and co2_class (A–G)."
@@ -1097,5 +1133,12 @@
     "showExample": "See the example",
     "copyExample": "Copy",
     "copied": "Copied ✓"
+  },
+  "BusinessDetail": {
+    "sectionAbout": "About us",
+    "sectionServices": "Services",
+    "sectionHowToBook": "How to book",
+    "whatsappButton": "Message on WhatsApp",
+    "showAll": "Show all"
   }
 }

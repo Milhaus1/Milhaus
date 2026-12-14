@@ -34,6 +34,10 @@ export type FeedCar = {
   feedId: string;
   title: string;
   description: string;
+  /** "Features & equipment", one per line, and "Good to know" — the car
+   * page's second and third sections (2026-12-14). */
+  featuresText: string | null;
+  goodToKnow: string | null;
   year: number;
   make: string;
   model: string;
@@ -231,6 +235,17 @@ export function checkFeedCar(input: unknown, position: number): FeedRow {
     }
   }
 
+  // Optional sections (Charlie's layout email, 2026-12-14). Features may
+  // be a list or one text with a feature per line.
+  let featuresText: string | null = null;
+  if (present(raw.features)) {
+    if (Array.isArray(raw.features)) {
+      featuresText = raw.features.map(text).filter((f): f is string => !!f).slice(0, 200).join("\n") || null;
+    } else if (typeof raw.features === "string") featuresText = text(raw.features);
+    else bad("features");
+  }
+  const goodToKnow = text(raw.good_to_know);
+
   let description = text(raw.description) ?? "";
   if (condition === "new") {
     const line = energyLine(raw.energy, problems);
@@ -245,6 +260,8 @@ export function checkFeedCar(input: unknown, position: number): FeedRow {
           feedId: feedId!,
           title: title.slice(0, 200),
           description: description.slice(0, 5000),
+          featuresText: featuresText?.slice(0, 10000) ?? null,
+          goodToKnow: goodToKnow?.slice(0, 5000) ?? null,
           year: year!,
           make: make!,
           model: model!,

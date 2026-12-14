@@ -45,7 +45,20 @@ export interface Listing {
   id: string;
   type: ListingType;
   title: string;
+  /** The first section of the post: "About the home" / "About this car"
+   * (Charlie's layout email, 2026-12-14). Older posts have all their text
+   * here. */
   description: string;
+  /** Optional second and third sections (2026-12-14): homes have
+   * Location + Good to know, cars Features & equipment + Good to know. */
+  locationDetails: string | null;
+  featuresText: string | null;
+  goodToKnow: string | null;
+  /** Homes only (2026-12-14): a WhatsApp number for a "Message on
+   * WhatsApp" button, and a link to the same home on the lister's own
+   * website (asked for by a temporary-living customer). */
+  whatsappNumber: string | null;
+  externalUrl: string | null;
   /** Rental only — null on a car listing. */
   address: string | null;
   city: string;

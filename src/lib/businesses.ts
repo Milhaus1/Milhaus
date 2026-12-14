@@ -82,6 +82,10 @@ export interface Business {
   /** Long-form "about the business" copy — shown on the directory tile
    * (truncated) and in full on the profile page. */
   description: string | null;
+  /** The profile page's second and third sections, after "About us"
+   * (Charlie's layout email, 2026-12-14). Optional. */
+  servicesText: string | null;
+  howToBook: string | null;
   /** A short promo/discount line, e.g. "10% off for military ID
    * holders" — not a structured discount-code system, just a prominent
    * callout. */

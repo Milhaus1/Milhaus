@@ -124,6 +124,8 @@
     "businessesViewAll": "Alle Unternehmen ansehen",
     "featuredHomesHeading": "Empfohlene Wohnungen",
     "featuredHomesViewAll": "Alle Wohnungen ansehen",
+    "featuredTemporaryHeading": "Wohnen auf Zeit",
+    "featuredTemporaryViewAll": "Alle Angebote für Wohnen auf Zeit",
     "featuredCarsHeading": "Empfohlene Autos",
     "featuredCarsViewAll": "Alle Autos ansehen",
     "featuredItemsHeading": "Empfohlene Artikel",
@@ -137,6 +139,9 @@
     "placeholderHomeHeading": "Ihr Zuhause könnte hier stehen",
     "placeholderHomeBody": "Sie ziehen aus oder vermieten? In fünf Minuten inseriert.",
     "placeholderHomeCta": "Zuhause inserieren",
+    "placeholderTemporaryHeading": "Ihre möblierte Unterkunft könnte hier stehen",
+    "placeholderTemporaryBody": "Wohnen auf Zeit für ankommende und abreisende Familien, Preis pro Nacht.",
+    "placeholderTemporaryCta": "Kurzaufenthalt inserieren",
     "placeholderCarHeading": "Ihr Auto könnte hier stehen",
     "placeholderCarBody": "Verkaufen vor dem Umzug? Erreichen Sie Käufer in der Community.",
     "placeholderCarCta": "Auto verkaufen",
@@ -334,7 +339,21 @@
     "outTheDoorPrice": "Endpreis ($, optional)",
     "outTheDoorPriceHint": "Alles, was der Käufer zahlt, einschließlich Gebühren und Zulassung.",
     "mileageUnit": "Einheit",
-    "mileageUnitPick": "Einheit"
+    "mileageUnitPick": "Einheit",
+    "aboutHome": "Über das Zuhause",
+    "aboutCar": "Über dieses Auto",
+    "locationDetails": "Lage (optional)",
+    "locationDetailsPlaceholder": "Die Gegend, Geschäfte, Busse und Bahnen in der Nähe, wie weit es zur Garnison ist.",
+    "featuresText": "Ausstattung (optional)",
+    "featuresTextPlaceholder": "Eine pro Zeile, z. B.\nSitzheizung\nApple CarPlay\nAnhängerkupplung",
+    "goodToKnow": "Gut zu wissen (optional)",
+    "goodToKnowHomePlaceholder": "Miete und Nebenkosten, Kaution, Parken, Haustiere, Einzugsdatum: alles zu Zahlung und Bedingungen an einem Ort.",
+    "goodToKnowCarPlaceholder": "Finanzierung, Garantie, Zulassung, Lieferung, Inzahlungnahme.",
+    "sectionContact": "Kontakt",
+    "whatsappNumber": "WhatsApp-Nummer (optional)",
+    "whatsappNumberHint": "Fügt diesem Zuhause einen Button „Per WhatsApp schreiben“ hinzu. Mit Ländervorwahl, z. B. +49.",
+    "externalUrl": "Link zu diesem Zuhause auf Ihrer Website (optional)",
+    "externalUrlHint": "Steht dieses Zuhause auch auf Ihrer eigenen Seite, fügen Sie den Link hinzu. Wir zeigen dann einen Button dorthin."
   },
   "ListingDetail": {
     "backToListings": "← Zurück zu den Angeboten",
@@ -377,7 +396,14 @@
     "forSale": "Zu verkaufen",
     "perNight": "/ Nacht",
     "sleeps": "Für {count} Gäste",
-    "minNights": "Mindestens {count, plural, =1 {1 Nacht} other {# Nächte}}"
+    "minNights": "Mindestens {count, plural, =1 {1 Nacht} other {# Nächte}}",
+    "whatsappButton": "Per WhatsApp schreiben",
+    "whatsappMessage": "Hallo, ich habe Ihr Zuhause auf Milhaus gesehen: {title} {url}",
+    "externalUrlButton": "Auf deren Website ansehen",
+    "sectionAbout": "Über das Zuhause",
+    "sectionLocation": "Lage",
+    "sectionGoodToKnow": "Gut zu wissen",
+    "showAll": "Alle anzeigen"
   },
   "PostPage": {
     "heading": "Zuhause inserieren",
@@ -522,7 +548,11 @@
     "originalPrice": "Ursprünglicher Preis {amount}",
     "youSave": "Sie sparen {amount}",
     "outTheDoor": "Endpreis inkl. Gebühren: {amount}",
-    "packages": "Ausstattungspakete"
+    "packages": "Ausstattungspakete",
+    "sectionAbout": "Über dieses Auto",
+    "sectionFeatures": "Ausstattung",
+    "sectionGoodToKnow": "Gut zu wissen",
+    "showAllFeatures": "Gesamte Ausstattung anzeigen"
   },
   "PostCarPage": {
     "heading": "Auto verkaufen",
@@ -798,7 +828,11 @@
     "postAnother": "Weiteres Unternehmen eintragen",
     "ownerConfirmation": "Ich bestätige, dass ich Inhaber dieses Unternehmens bin oder als bevollmächtigter Vertreter zur Eintragung auf Milhaus berechtigt bin — einschließlich des Rechts, das hier angegebene Logo, Bilder und Kontaktdaten (E-Mail, Telefon, soziale Medien) zu verwenden.",
     "consentEmailNotice": "Wir senden eine Bestätigungs-E-Mail an die oben angegebene geschäftliche E-Mail-Adresse — diese Anzeige geht erst online, wenn das bestätigt wurde, auch wenn sie bereits bezahlt ist.",
-    "ownerConfirmationRequired": "Sie müssen bestätigen, dass Sie zur Eintragung dieses Unternehmens berechtigt sind."
+    "ownerConfirmationRequired": "Sie müssen bestätigen, dass Sie zur Eintragung dieses Unternehmens berechtigt sind.",
+    "servicesText": "Leistungen (optional)",
+    "servicesTextPlaceholder": "Was Sie anbieten, in wenigen Zeilen.",
+    "howToBook": "So buchen Sie (optional)",
+    "howToBookPlaceholder": "Wie Kunden ein Angebot oder einen Termin bekommen, z. B. „Schicken Sie uns ein paar Fotos per WhatsApp, wir antworten innerhalb von 24 Stunden.“"
   },
   "Errors": {
     "generic": "Auf unserer Seite ist etwas schiefgelaufen — bitte versuchen Sie es in ein paar Minuten erneut oder schreiben Sie an info@milhaus.de, falls es weiterhin auftritt.",
@@ -1038,7 +1072,9 @@
       "transmission": "\"automatic\" oder \"manual\".",
       "spec": "\"us\" oder \"eu\".",
       "title": "Überschrift der Anzeige. Standard: Baujahr, Marke und Modell.",
-      "description": "Einfacher Text.",
+      "description": "Reiner Text. Erscheint als „Über dieses Auto“.",
+      "features": "Liste der Ausstattung, z. B. [\"Sitzheizung\", \"Apple CarPlay\"]. Erscheint als „Ausstattung“.",
+      "good_to_know": "Reiner Text: Finanzierung, Garantie, Zulassung. Erscheint als „Gut zu wissen“.",
       "photos": "Liste von https://-Bildlinks (JPEG, PNG oder WebP), Hauptfoto zuerst. Bis zu 20 werden übernommen.",
       "bases": "Stützpunkte für die Anzeige, wie auf Milhaus benannt, z. B. [\"Ramstein\", \"Kaiserslautern\"].",
       "energy": "Neuwagen: fuel_type, consumption_combined_l_100km (oder _kwh_100km), co2_combined_g_km und co2_class (A–G)."
@@ -1097,5 +1133,12 @@
     "showExample": "Beispiel ansehen",
     "copyExample": "Kopieren",
     "copied": "Kopiert ✓"
+  },
+  "BusinessDetail": {
+    "sectionAbout": "Über uns",
+    "sectionServices": "Leistungen",
+    "sectionHowToBook": "So buchen Sie",
+    "whatsappButton": "Per WhatsApp schreiben",
+    "showAll": "Alle anzeigen"
   }
 }

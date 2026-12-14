@@ -122,6 +122,8 @@ export async function createBusiness(formData: FormData) {
       logo_url: logoUrl,
       cover_image_url: coverUrl,
       description: formData.get("description") || null,
+      services_text: String(formData.get("servicesText") ?? "").trim() || null,
+      how_to_book: String(formData.get("howToBook") ?? "").trim() || null,
       promotion: formData.get("promotion") || null,
       website_url: formData.get("websiteUrl") || null,
       phone: formData.get("phone") || null,

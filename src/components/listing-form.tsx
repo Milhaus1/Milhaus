@@ -67,6 +67,25 @@ function fileExtension(file: File) {
   return file.name.split(".").pop() || "jpg";
 }
 
+/** "www.example.de/flat-3" or "http://…" → "https://…"; empty → null. */
+function httpsLink(value: FormDataEntryValue | null): string | null {
+  const typed = String(value ?? "").trim();
+  if (!typed) return null;
+  return /^https?:\/\//i.test(typed) ? typed.replace(/^http:\/\//i, "https://") : `https://${typed}`;
+}
+
+// The optional second and third sections (Charlie's layout email,
+// 2026-12-14). A field the form doesn't show for this kind is absent from
+// formData and saved as null.
+function sectionsPayload(formData: FormData) {
+  const text = (name: string) => String(formData.get(name) ?? "").trim() || null;
+  return {
+    location_details: text("locationDetails"),
+    features_text: text("featuresText"),
+    good_to_know: text("goodToKnow"),
+  };
+}
+
 // The type-specific half of a save — one copy shared by create and edit,
 // so a field added to one can't silently go missing from the other.
 function detailsPayload(kind: Kind, formData: FormData) {
@@ -139,6 +158,10 @@ function detailsPayload(kind: Kind, formData: FormData) {
       stove_type: formData.get("stoveType") || null,
       is_new: formData.get("isNew") === "on",
       available_to: formData.get("availableTo") || null,
+      // Contact extras (Charlie's email, 2026-12-14). The database only
+      // accepts an https link, so a typed "www.…" gets https:// added.
+      whatsapp_number: String(formData.get("whatsappNumber") ?? "").trim() || null,
+      external_url: httpsLink(formData.get("externalUrl")),
       // Temporary living only — left out entirely for other homes, so
       // saving them never depends on these columns.
       ...(formData.has("maxGuests")
@@ -274,6 +297,7 @@ export function ListingForm({
       type: kind,
       title: formData.get("title"),
       description: formData.get("description") || "",
+      ...sectionsPayload(formData),
       city: formData.get("city"),
       base: isCar ? (carBases[0] ?? null) : formData.get("base") || null,
       bases: isCar && carBases.length > 1 ? carBases : null,
@@ -432,6 +456,7 @@ export function ListingForm({
       .update({
         title: formData.get("title"),
         description: formData.get("description") || "",
+        ...sectionsPayload(formData),
         city: formData.get("city"),
         base: isCar ? (carBases[0] ?? null) : formData.get("base") || null,
         bases: isCar && carBases.length > 1 ? carBases : null,
@@ -613,8 +638,10 @@ export function ListingForm({
       </div>
 
       <div>
+        {/* Homes and cars are organised into three titled sections
+            (Charlie's layout email, 2026-12-14); this box is the first. */}
         <label htmlFor="description" className={labelClass}>
-          {t("description")}
+          {isRental ? t("aboutHome") : isCar ? t("aboutCar") : t("description")}
         </label>
         <textarea
           id="description"
@@ -633,6 +660,39 @@ export function ListingForm({
           className={inputClass}
         />
       </div>
+
+      {(isRental || isCar) && (
+        <>
+          <div>
+            <label htmlFor={isRental ? "locationDetails" : "featuresText"} className={labelClass}>
+              {isRental ? t("locationDetails") : t("featuresText")}
+            </label>
+            <textarea
+              id={isRental ? "locationDetails" : "featuresText"}
+              name={isRental ? "locationDetails" : "featuresText"}
+              rows={isRental ? 3 : 6}
+              maxLength={isRental ? 5000 : 10000}
+              defaultValue={(isRental ? prefill?.locationDetails : prefill?.featuresText) ?? undefined}
+              placeholder={isRental ? t("locationDetailsPlaceholder") : t("featuresTextPlaceholder")}
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label htmlFor="goodToKnow" className={labelClass}>
+              {t("goodToKnow")}
+            </label>
+            <textarea
+              id="goodToKnow"
+              name="goodToKnow"
+              rows={3}
+              maxLength={5000}
+              defaultValue={prefill?.goodToKnow ?? undefined}
+              placeholder={isRental ? t("goodToKnowHomePlaceholder") : t("goodToKnowCarPlaceholder")}
+              className={inputClass}
+            />
+          </div>
+        </>
+      )}
 
       {isCar && (
         <>
@@ -1303,6 +1363,47 @@ export function ListingForm({
       )}
 
       {isRental && <EnergyCertificateFields existing={prefill} />}
+
+      {/* Charlie's email, 2026-12-14: a WhatsApp button on homes, and a
+          link straight to the same home on the lister's own website (a
+          temporary-living customer's wish). Both optional. */}
+      {isRental && (
+        <>
+          <p className={sectionHeadingClass}>{t("sectionContact")}</p>
+          <div>
+            <label htmlFor="whatsappNumber" className={labelClass}>
+              {t("whatsappNumber")}
+            </label>
+            <input
+              id="whatsappNumber"
+              name="whatsappNumber"
+              type="tel"
+              inputMode="tel"
+              pattern="\+?[0-9 \(\)\/.\-]{6,25}"
+              defaultValue={prefill?.whatsappNumber ?? undefined}
+              placeholder="+49 151 23456789"
+              className={inputClass}
+            />
+            <p className="mt-1 text-xs text-ink-soft">{t("whatsappNumberHint")}</p>
+          </div>
+          <div>
+            <label htmlFor="externalUrl" className={labelClass}>
+              {t("externalUrl")}
+            </label>
+            <input
+              id="externalUrl"
+              name="externalUrl"
+              type="text"
+              inputMode="url"
+              maxLength={490}
+              defaultValue={prefill?.externalUrl ?? undefined}
+              placeholder="https://www.example.de/apartment-12"
+              className={inputClass}
+            />
+            <p className="mt-1 text-xs text-ink-soft">{t("externalUrlHint")}</p>
+          </div>
+        </>
+      )}
 
       <p className={sectionHeadingClass}>{t("sectionPhotos")}</p>
 

@@ -93,6 +93,16 @@ may hire someone else to change it.
   car is its own ad and its own charge (the "I'm an individual" free pass
   doesn't apply); re-uploading a stock number updates that ad for free.
   Photos are copied from the dealer's https links into our storage.
+- **Post sections** (Charlie's layout email, 2026-12-14): pages show
+  titled sections instead of one block of text. Homes: About the home |
+  Location | Good to know. Cars: About this car | Features & equipment
+  (one per line, two columns) | Good to know. Businesses: About us |
+  Services | How to book. The first is the old `description`, so older
+  posts show just that; the rest are optional (`src/components/post-sections.tsx`).
+  A home can also have a WhatsApp number ("Message on WhatsApp") and a
+  link to the same home on the lister's own website.
+- **Temporary Living has its own homepage row** (2026-12-14), between
+  Featured Homes and Featured Cars.
 - **Card highlights:** a lister stars up to **3** features / what's-nearby
   items, and only as many as fit one line on the narrowest card. The form
   enforces it; cards never show half a label.
