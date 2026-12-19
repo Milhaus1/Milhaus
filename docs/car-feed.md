@@ -14,8 +14,9 @@ upload page offers as a download.
   **/post-car/bulk** (code: `src/components/bulk-car-upload.tsx`,
   checks in `src/lib/car-feed.ts`, saving in
   `src/app/[locale]/post-car/bulk/actions.ts`).
-- The dealer chooses their file, drags it onto the page, or pastes the
-  JSON text. Every car is checked in the browser and listed as ready or
+- The dealer chooses their file, drags it onto the page, pastes the
+  JSON text, or pastes an https:// link to the file (up to 20 MB; the
+  server downloads it through `src/lib/safe-fetch.ts`). Every car is checked in the browser and listed as ready or
   with what to fix; only ready cars are posted.
 - Photos can come from links in the file **and/or** from the dealer's
   computer: drop them all at once (a photo named after a car's stock

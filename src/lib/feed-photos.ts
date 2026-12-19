@@ -4,86 +4,26 @@
 // working when the dealer's website moves or deletes its pictures, and
 // every photo is served the same way as a hand-uploaded one.
 //
-// The server fetches links a user typed, so it guards against being
-// pointed at private addresses (a classic trick to make a server read
-// its own internal network): https only, every hostname — including each
-// redirect — must resolve to a public address, images only, 10 MB each.
-// A photo that fails any check is skipped; the car is still saved.
+// The server fetches links a user typed, so every download goes through
+// src/lib/safe-fetch.ts (https only, public addresses only, each redirect
+// checked), plus: images only, 10 MB each. A photo that fails any check
+// is skipped; the car is still saved.
 //
 // Server only — it uses the service-role client.
 
-import { lookup } from "node:dns/promises";
-import { isIP } from "node:net";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { safeFetch } from "@/lib/safe-fetch";
 
 const BUCKET = "listing-photos";
 const MAX_BYTES = 10 * 1024 * 1024;
 const TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
-function isPrivateAddress(address: string): boolean {
-  if (isIP(address) === 6) {
-    const a = address.toLowerCase();
-    if (a.startsWith("::ffff:")) return isPrivateAddress(a.slice(7));
-    return a === "::1" || a === "::" || a.startsWith("fc") || a.startsWith("fd") || a.startsWith("fe8") || a.startsWith("fe9") || a.startsWith("fea") || a.startsWith("feb");
-  }
-  const [a, b] = address.split(".").map(Number);
-  return (
-    a === 0 ||
-    a === 10 ||
-    a === 127 ||
-    (a === 100 && b >= 64 && b <= 127) ||
-    (a === 169 && b === 254) ||
-    (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 168) ||
-    a >= 224
-  );
-}
-
-async function isPublicHttps(link: string): Promise<boolean> {
-  let url: URL;
-  try {
-    url = new URL(link);
-  } catch {
-    return false;
-  }
-  if (url.protocol !== "https:" || url.username || url.password) return false;
-  const host = url.hostname.replace(/^\[|\]$/g, "");
-  try {
-    const addresses = isIP(host) ? [{ address: host }] : await lookup(host, { all: true });
-    return addresses.length > 0 && addresses.every(({ address }) => !isPrivateAddress(address));
-  } catch {
-    return false;
-  }
-}
-
-/** Download one photo, following at most 3 redirects, each one checked. */
+/** Download one photo (checked by safeFetch): JPEG, PNG or WebP only. */
 async function download(link: string): Promise<{ bytes: ArrayBuffer; ext: string; type: string } | null> {
-  let current = link;
-  for (let hop = 0; hop < 4; hop++) {
-    if (!(await isPublicHttps(current))) return null;
-    const response = await fetch(current, {
-      redirect: "manual",
-      signal: AbortSignal.timeout(15000),
-      headers: { "User-Agent": "Milhaus/1.0 (+https://www.milhaus.de)" },
-      cache: "no-store",
-    }).catch(() => null);
-    if (!response) return null;
-    if (response.status >= 300 && response.status < 400) {
-      const next = response.headers.get("location");
-      if (!next) return null;
-      current = new URL(next, current).toString();
-      continue;
-    }
-    if (!response.ok) return null;
-    const type = (response.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-    const ext = TYPES[type];
-    if (!ext) return null;
-    if (Number(response.headers.get("content-length") ?? 0) > MAX_BYTES) return null;
-    const bytes = await response.arrayBuffer().catch(() => null);
-    if (!bytes || bytes.byteLength === 0 || bytes.byteLength > MAX_BYTES) return null;
-    return { bytes, ext, type };
-  }
-  return null;
+  const result = await safeFetch(link, MAX_BYTES);
+  if ("failed" in result) return null;
+  const ext = TYPES[result.type];
+  return ext ? { bytes: result.bytes, ext, type: result.type } : null;
 }
 
 /** Copy each link into `${listingId}/…`, in order, a few at a time.

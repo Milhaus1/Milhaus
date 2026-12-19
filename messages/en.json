@@ -1172,7 +1172,17 @@
     "openHelp": "Can't open the file? On a Mac, right-click it and choose Open With → TextEdit. Or see it below.",
     "showExample": "See the example",
     "copyExample": "Copy",
-    "copied": "Copied ✓"
+    "copied": "Copied ✓",
+    "linkHeading": "Or paste a link to the file",
+    "linkHint": "A link to the JSON file on the dealer's website, starting with https://. Milhaus downloads it and checks it like a chosen file.",
+    "linkButton": "Load from link",
+    "linkLoading": "Loading…",
+    "linkProblems": {
+      "signedOut": "Please sign in again, then try the link.",
+      "badLink": "That doesn't look like a working https:// link. Copy the whole address, starting with https://.",
+      "notReached": "Couldn't download a file from that link. Check that it opens in your browser without signing in, or save the file and choose it instead.",
+      "tooBig": "That file is too big to load from a link (over 20 MB). Please split it into smaller files."
+    }
   },
   "BusinessDetail": {
     "sectionAbout": "About us",

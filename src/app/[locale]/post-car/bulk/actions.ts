@@ -35,6 +35,7 @@ import { MAX_FEED_PHOTOS, checkFeedCar } from "@/lib/car-feed";
 import { copyFeedPhotos, isFeedCopy, removeStoredPhotos } from "@/lib/feed-photos";
 import { locateLater } from "@/lib/geocode";
 import { getPostingPrice } from "@/lib/listing-prices";
+import { safeFetch } from "@/lib/safe-fetch";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -223,4 +224,26 @@ export async function attachBulkPhotos(listingId: string, uploadedUrls: string[]
   if (error) return false;
   await removeStoredPhotos(admin, listingId, replaced);
   return true;
+}
+
+/** Most a linked car file may weigh. 500 cars with long descriptions and
+ * 20 photo links each come to a few MB; 20 MB leaves plenty of room. */
+const MAX_FEED_LINK_BYTES = 20 * 1024 * 1024;
+
+export type FeedLinkResult =
+  | { ok: true; text: string }
+  | { ok: false; reason: "signedOut" | "badLink" | "notReached" | "tooBig" };
+
+/** The "paste a link" box (Terry, 2026-12-19: Charlie got Michelle's cars
+ * as a link to a JSON file, not as a file). The server downloads it —
+ * a browser can't read most other sites' files directly — through the
+ * same guarded fetch as the photos (src/lib/safe-fetch.ts), and hands
+ * the text back to the page, which checks it exactly like a chosen or
+ * pasted file. Nothing is saved here. Signed-in users only, so the site
+ * can't be used as an open downloader. */
+export async function fetchFeedLink(link: string): Promise<FeedLinkResult> {
+  if (!(await signedInUserId())) return { ok: false, reason: "signedOut" };
+  const result = await safeFetch(link.trim(), MAX_FEED_LINK_BYTES);
+  if ("failed" in result) return { ok: false, reason: result.failed };
+  return { ok: true, text: new TextDecoder().decode(result.bytes) };
 }

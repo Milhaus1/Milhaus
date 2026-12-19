@@ -1172,7 +1172,17 @@
     "openHelp": "Datei lässt sich nicht öffnen? Am Mac mit Rechtsklick → Öffnen mit → TextEdit. Oder unten ansehen.",
     "showExample": "Beispiel ansehen",
     "copyExample": "Kopieren",
-    "copied": "Kopiert ✓"
+    "copied": "Kopiert ✓",
+    "linkHeading": "Oder einen Link zur Datei einfügen",
+    "linkHint": "Ein Link zur JSON-Datei auf der Website des Händlers, beginnend mit https://. Milhaus lädt sie herunter und prüft sie wie eine ausgewählte Datei.",
+    "linkButton": "Vom Link laden",
+    "linkLoading": "Wird geladen…",
+    "linkProblems": {
+      "signedOut": "Bitte melden Sie sich erneut an und versuchen Sie den Link noch einmal.",
+      "badLink": "Das sieht nicht nach einem funktionierenden https://-Link aus. Kopieren Sie die ganze Adresse, beginnend mit https://.",
+      "notReached": "Von diesem Link konnte keine Datei geladen werden. Prüfen Sie, ob er sich im Browser ohne Anmeldung öffnet, oder speichern Sie die Datei und wählen Sie sie aus.",
+      "tooBig": "Die Datei ist zu groß, um sie über einen Link zu laden (über 20 MB). Bitte in kleinere Dateien aufteilen."
+    }
   },
   "BusinessDetail": {
     "sectionAbout": "Über uns",

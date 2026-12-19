@@ -6,8 +6,10 @@
 //
 // Terry's second pass the same day ("a way to upload, copy & paste, or
 // drag a file … all while allowing the images to be added"):
-// 1. The cars come in three ways: choose the JSON file, drag it onto the
-//    page, or paste the JSON text. It's checked right here in the browser
+// 1. The cars come in four ways: choose the JSON file, drag it onto the
+//    page, paste the JSON text, or paste a link to the file (added
+//    2026-12-19 — Michelle sends her cars as a link; the server fetches
+//    it, see fetchFeedLink). It's checked right here in the browser
 //    (src/lib/car-feed.ts) and listed: ready, or what to fix.
 // 2. Photos from the dealer's computer, as well as links in the file:
 //    drop them all at once — a file named after a car's stock number
@@ -23,7 +25,7 @@
 import { useTranslations } from "next-intl";
 import NextLink from "next/link";
 import { useEffect, useState } from "react";
-import { attachBulkPhotos, saveBulkCar, type BulkCarResult } from "@/app/[locale]/post-car/bulk/actions";
+import { attachBulkPhotos, fetchFeedLink, saveBulkCar, type BulkCarResult } from "@/app/[locale]/post-car/bulk/actions";
 import { Link } from "@/i18n/navigation";
 import { MAX_FEED_PHOTOS, checkFeedFile, type FeedFile, type FeedProblem, type FeedRow } from "@/lib/car-feed";
 import { createListingPhotoUploads } from "@/lib/listing-edit";
@@ -65,6 +67,8 @@ export function BulkCarUpload({ priceEur }: { priceEur: number | null }) {
   const [source, setSource] = useState<string | null>(null);
   const [feed, setFeed] = useState<FeedFile | null>(null);
   const [pasted, setPasted] = useState("");
+  const [link, setLink] = useState("");
+  const [linkState, setLinkState] = useState<"idle" | "loading" | "signedOut" | "badLink" | "notReached" | "tooBig">("idle");
   const [dragging, setDragging] = useState<"json" | "photos" | number | null>(null);
   // Photos from the computer, per car (keyed by position in the file).
   const [photos, setPhotos] = useState<Record<number, File[]>>({});
@@ -112,6 +116,20 @@ export function BulkCarUpload({ priceEur }: { priceEur: number | null }) {
 
   async function loadFile(file: File | undefined) {
     if (file) load(await file.text(), file.name);
+  }
+
+  async function loadLink() {
+    const address = link.trim();
+    if (!address) return;
+    setLinkState("loading");
+    const result = await fetchFeedLink(address).catch(() => ({ ok: false as const, reason: "notReached" as const }));
+    if (!result.ok) {
+      setLinkState(result.reason);
+      return;
+    }
+    setLinkState("idle");
+    // Shown as the source above the list: the file's name from the link.
+    load(result.text, decodeURIComponent(new URL(address).pathname.split("/").pop() || address));
   }
 
   function addPhotos(position: number, files: File[]) {
@@ -317,6 +335,44 @@ export function BulkCarUpload({ priceEur }: { priceEur: number | null }) {
             {t("checkPasted")}
           </button>
         </details>
+
+        <div className="mt-4 text-sm">
+          <label htmlFor="feed-link" className="font-semibold text-ink">
+            {t("linkHeading")}
+          </label>
+          <p className="text-xs text-ink-soft">{t("linkHint")}</p>
+          <div className="mt-2 flex gap-2 max-sm:flex-col">
+            <input
+              id="feed-link"
+              type="url"
+              inputMode="url"
+              value={link}
+              onChange={(event) => setLink(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  void loadLink();
+                }
+              }}
+              disabled={busy || linkState === "loading"}
+              placeholder="https://www.dealer.com/cars.json"
+              className="min-w-0 flex-1 rounded-md border border-canvas-deep bg-canvas px-3 py-2 text-sm text-charcoal"
+            />
+            <button
+              type="button"
+              disabled={busy || linkState === "loading" || !link.trim()}
+              onClick={() => void loadLink()}
+              className="rounded bg-ink px-4 py-2 text-sm font-semibold text-paper disabled:opacity-50"
+            >
+              {linkState === "loading" ? t("linkLoading") : t("linkButton")}
+            </button>
+          </div>
+          {linkState !== "idle" && linkState !== "loading" && (
+            <p role="alert" className="mt-2 rounded bg-rust/10 px-3 py-2 text-sm text-rust">
+              {t(`linkProblems.${linkState}`)}
+            </p>
+          )}
+        </div>
 
         {feed?.fileProblem && (
           <p role="alert" className="mt-4 rounded bg-rust/10 px-3 py-2 text-sm text-rust">
