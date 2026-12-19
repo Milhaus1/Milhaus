@@ -18,9 +18,13 @@ import { BASE_NAMES } from "@/lib/bases";
 import { CAR_BODY_TYPE_KEYS } from "@/lib/car-body-types";
 import { type MileageUnit, toKm } from "@/lib/mileage";
 
-/** Most cars one file may hold — keeps one upload (and one checkout) to a
- * size the page and Stripe handle comfortably. */
-export const MAX_FEED_CARS = 100;
+/** Most cars one file may hold. Was 100 until 2026-12-19, when the first
+ * real dealer file (from Michelle, via Charlie) had more than 100 cars.
+ * The cars are saved one at a time, so the file size doesn't matter to
+ * the server; 500 just keeps the check-and-review table usable. The cart
+ * groups its Stripe lines when there are over 100 (Stripe's limit per
+ * checkout; see src/app/cart/actions.ts). */
+export const MAX_FEED_CARS = 500;
 /** Most photos copied per car; any beyond this are ignored. */
 export const MAX_FEED_PHOTOS = 20;
 

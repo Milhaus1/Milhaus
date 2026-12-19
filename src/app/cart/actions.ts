@@ -111,6 +111,41 @@ export async function removeFromCart(formData: FormData) {
   revalidatePath("/cart");
 }
 
+/** Stripe Checkout takes at most 100 lines. A normal cart has one line
+ * per item, so the buyer's receipt names every ad. A bigger cart (a
+ * dealer's bulk car upload — the limit there went from 100 to 500 cars
+ * on 2026-12-19) is grouped instead: one line per price, e.g. "Car ad ×
+ * 140". The total is the same either way, and each ad's own payment row
+ * below is still written one by one, so the webhook publishes them all. */
+const STRIPE_MAX_LINES = 100;
+function stripeLineItems(items: { name: string; price_eur: number | string }[]) {
+  const cents = (item: { price_eur: number | string }) => Math.round(Number(item.price_eur) * 100);
+  if (items.length <= STRIPE_MAX_LINES) {
+    return items.map((item) => ({
+      price_data: { currency: "eur", product_data: { name: item.name }, unit_amount: cents(item) },
+      quantity: 1,
+    }));
+  }
+  const groups = new Map<number, { names: string[]; count: number }>();
+  for (const item of items) {
+    const group = groups.get(cents(item)) ?? { names: [], count: 0 };
+    group.count += 1;
+    if (group.names.length < 3) group.names.push(item.name);
+    groups.set(cents(item), group);
+  }
+  return [...groups.entries()].map(([unitAmount, group]) => ({
+    price_data: {
+      currency: "eur",
+      product_data: {
+        name: `Milhaus ads × ${group.count}`,
+        description: `${group.names.join(", ")}${group.count > group.names.length ? ", …" : ""}`.slice(0, 500),
+      },
+      unit_amount: unitAmount,
+    },
+    quantity: group.count,
+  }));
+}
+
 export async function startCartStripeCheckout(formData: FormData) {
   const user = await requireUser();
   // The cart's required "start right away" checkbox (§ 356(4) BGB — see
@@ -129,14 +164,7 @@ export async function startCartStripeCheckout(formData: FormData) {
     // receipt email (once enabled in the Dashboard) gets sent.
     customer_email: user.email,
     metadata: { userId: user.id },
-    line_items: items.map((item) => ({
-      price_data: {
-        currency: "eur",
-        product_data: { name: item.name },
-        unit_amount: Math.round(Number(item.price_eur) * 100),
-      },
-      quantity: 1,
-    })),
+    line_items: stripeLineItems(items),
     success_url: `${SITE_URL}/cart/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${SITE_URL}/cart`,
   });

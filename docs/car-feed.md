@@ -34,7 +34,7 @@ upload page offers as a download.
 - Every ad still lasts 30 days and is renewed from My Listings.
 - Photos are copied from the dealer's links into Milhaus' own storage
   (https only, JPEG/PNG/WebP, 10 MB each, first 20 per car).
-- At most 100 cars per file.
+- At most 500 cars per file.
 
 **Not built yet:** fetching the file automatically from a dealer's web
 address, and taking down cars that drop out of it. A car that's sold is
@@ -47,7 +47,7 @@ marked sold from My Listings, as for any other ad.
 | `dealer.name` | no | The dealer's name (only for the dealer's own reference today). |
 | `dealer.website` | no | |
 | `updated_at` | no | When the file was last written (ISO 8601, e.g. `2026-12-02T09:00:00Z`). |
-| `cars` | yes | List of cars, up to 100. A bare list of cars works too. |
+| `cars` | yes | List of cars, up to 500. A bare list of cars works too. |
 
 ## Each car
 
