@@ -12,8 +12,10 @@ import { Link, getPathname, redirect } from "@/i18n/navigation";
 import { getPostingPrice } from "@/lib/listing-prices";
 import { createClient } from "@/lib/supabase/server";
 
-// Each saveBulkCar call copies up to 20 photos; give it room.
-export const maxDuration = 60;
+// Each saveBulkCar call copies up to 20 photos; give it room. Raised from
+// 60 to 120 s on 2026-12-22 for the "paste a link" box: a DealerTeam
+// stock export is ~50 MB to download (FEED_LINK_TIMEOUT_MS in actions.ts).
+export const maxDuration = 120;
 
 export const metadata: Metadata = {
   title: "Post many cars",

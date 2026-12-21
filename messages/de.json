@@ -1124,6 +1124,7 @@
     "priceFree": "Autos inserieren ist gerade kostenlos. Bereits hochgeladene Autos werden aktualisiert, nicht doppelt veröffentlicht.",
     "chooseFile": "JSON-Datei auswählen",
     "summary": "{file}: {total, plural, =1 {1 Auto} other {# Autos}}, {ready} bereit zum Inserieren.",
+    "dealerTeamNote": "Aus einem DealerTeam-Export mit {inFile} Autos gelesen. {left} wurden ausgelassen: verkauft, noch in Aufbereitung, reserviert oder außerhalb Deutschlands.",
     "stockNumber": "Bestandsnr. {id}",
     "statusReady": "Bereit",
     "statusFix": "Korrigieren",
@@ -1151,7 +1152,8 @@
       "badValue": "Ungültig: {field}",
       "unknownBase": "Unbekannter Stützpunkt: {base}",
       "newCarEnergy": "Neuwagen: Energieangaben (Kraftstoff, Verbrauch, CO₂ und CO₂-Klasse) sind gesetzlich vorgeschrieben.",
-      "duplicateId": "Bestandsnummer {id} steht zweimal in der Datei."
+      "duplicateId": "Bestandsnummer {id} steht zweimal in der Datei.",
+      "noCarsForSale": "Dieser DealerTeam-Export enthält derzeit keine Autos zum Verkauf (nur Autos mit „Retail Ready“, die nicht reserviert sind, werden inseriert)."
     },
     "dropJson": "JSON-Datei hierher ziehen",
     "or": "oder",
@@ -1181,7 +1183,7 @@
       "signedOut": "Bitte melden Sie sich erneut an und versuchen Sie den Link noch einmal.",
       "badLink": "Das sieht nicht nach einem funktionierenden https://-Link aus. Kopieren Sie die ganze Adresse, beginnend mit https://.",
       "notReached": "Von diesem Link konnte keine Datei geladen werden. Prüfen Sie, ob er sich im Browser ohne Anmeldung öffnet, oder speichern Sie die Datei und wählen Sie sie aus.",
-      "tooBig": "Die Datei ist zu groß, um sie über einen Link zu laden (über 20 MB). Bitte in kleinere Dateien aufteilen."
+      "tooBig": "Die Datei ist zu groß, um sie über einen Link zu laden (über 20 MB). Bitte in kleinere Dateien aufteilen. DealerTeam-Exporte dürfen bis zu 100 MB groß sein."
     }
   },
   "BusinessDetail": {

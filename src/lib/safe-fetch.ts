@@ -3,7 +3,7 @@
 // be pointed at private addresses (a classic trick to make a server read
 // its own internal network): https only, no user:password in the link,
 // every hostname — including each redirect, 3 at most — must resolve to
-// a public address, a size cap, and a 15-second timeout.
+// a public address, a size cap, and a timeout (15 seconds unless the caller asks for more).
 //
 // First written inside src/lib/feed-photos.ts for copying dealers' car
 // photos (2026-12-07); moved here on 2026-12-19 so the bulk upload's
@@ -49,17 +49,20 @@ async function isPublicHttps(link: string): Promise<boolean> {
   }
 }
 
-/** Download one photo, following at most 3 redirects, each one checked. */
+/** Download one address, following at most 3 redirects, each one
+ * checked. `timeoutMs` covers each hop's whole download: 15 s suits a
+ * photo; a dealer's 50 MB stock export (2026-12-22) is given longer. */
 export async function safeFetch(
   link: string,
   maxBytes: number,
+  timeoutMs = 15000,
 ): Promise<{ bytes: ArrayBuffer; type: string } | { failed: "badLink" | "notReached" | "tooBig" }> {
   let current = link;
   for (let hop = 0; hop < 4; hop++) {
     if (!(await isPublicHttps(current))) return { failed: hop === 0 ? "badLink" : "notReached" };
     const response = await fetch(current, {
       redirect: "manual",
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(timeoutMs),
       headers: { "User-Agent": "Milhaus/1.0 (+https://www.milhaus.de)" },
       cache: "no-store",
     }).catch(() => null);

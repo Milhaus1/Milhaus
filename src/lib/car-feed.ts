@@ -16,6 +16,7 @@
 
 import { BASE_NAMES } from "@/lib/bases";
 import { CAR_BODY_TYPE_KEYS } from "@/lib/car-body-types";
+import { type DealerTeamSummary, convertDealerTeam, isDealerTeamExport } from "@/lib/dealerteam-feed";
 import { type MileageUnit, toKm } from "@/lib/mileage";
 
 /** Most cars one file may hold. Was 100 until 2026-12-19, when the first
@@ -81,6 +82,10 @@ export type FeedFile = {
   rows: FeedRow[];
   /** Set when the file as a whole can't be used. */
   fileProblem: FeedProblem | null;
+  /** Set when the file was a DealerTeam export, converted on the way in
+   * (src/lib/dealerteam-feed.ts) — the page says how many of the
+   * dealer's cars were left out. */
+  dealerTeam: DealerTeamSummary | null;
 };
 
 type Raw = Record<string, unknown>;
@@ -288,21 +293,31 @@ export function checkFeedCar(input: unknown, position: number): FeedRow {
   return { position, id: feedId, label, car, problems, raw: input };
 }
 
-/** Check a whole file: `{ "cars": [...] }` (the documented format) or a
- * bare list of cars. Two cars with the same stock number are both
+/** Check a whole file: `{ "cars": [...] }` (the documented format), a
+ * bare list of cars, or a DealerTeam stock export (2026-12-22), which is
+ * converted first. Two cars with the same stock number are both
  * flagged — the second would silently overwrite the first. */
 export function checkFeedFile(fileText: string): FeedFile {
   let parsed: unknown;
   try {
     parsed = JSON.parse(fileText);
   } catch {
-    return { dealerName: null, rows: [], fileProblem: { key: "notJson" } };
+    return { dealerName: null, rows: [], fileProblem: { key: "notJson" }, dealerTeam: null };
   }
+  if (isDealerTeamExport(parsed)) parsed = convertDealerTeam(parsed);
   const root = (parsed && typeof parsed === "object" ? parsed : {}) as Raw;
   const list = Array.isArray(parsed) ? parsed : Array.isArray(root.cars) ? root.cars : null;
-  if (!list || list.length === 0) return { dealerName: null, rows: [], fileProblem: { key: "noCars" } };
+  // Kept by the "paste a link" action, which converts on the server.
+  const converted = (root.converted_from && typeof root.converted_from === "object" ? root.converted_from : null) as Raw | null;
+  const dealerTeam: DealerTeamSummary | null =
+    converted?.system === "DealerTeam"
+      ? { inFile: wholeNumber(converted.inFile) ?? 0, forSale: wholeNumber(converted.forSale) ?? 0 }
+      : null;
+  if (!list || list.length === 0) {
+    return { dealerName: null, rows: [], fileProblem: { key: dealerTeam ? "noCarsForSale" : "noCars" }, dealerTeam };
+  }
   if (list.length > MAX_FEED_CARS) {
-    return { dealerName: null, rows: [], fileProblem: { key: "tooManyCars", values: { max: MAX_FEED_CARS } } };
+    return { dealerName: null, rows: [], fileProblem: { key: "tooManyCars", values: { max: MAX_FEED_CARS } }, dealerTeam };
   }
 
   const dealer = (root.dealer && typeof root.dealer === "object" ? root.dealer : {}) as Raw;
@@ -317,5 +332,5 @@ export function checkFeedFile(fileText: string): FeedFile {
     }
   }
 
-  return { dealerName: text(dealer.name), rows, fileProblem: null };
+  return { dealerName: text(dealer.name), rows, fileProblem: null, dealerTeam };
 }

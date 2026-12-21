@@ -9,7 +9,8 @@
 // 1. The cars come in four ways: choose the JSON file, drag it onto the
 //    page, paste the JSON text, or paste a link to the file (added
 //    2026-12-19 — Michelle sends her cars as a link; the server fetches
-//    it, see fetchFeedLink). It's checked right here in the browser
+//    it, see fetchFeedLink). A DealerTeam stock export works as it
+//    comes (2026-12-22, src/lib/dealerteam-feed.ts). It's checked right here in the browser
 //    (src/lib/car-feed.ts) and listed: ready, or what to fix.
 // 2. Photos from the dealer's computer, as well as links in the file:
 //    drop them all at once — a file named after a car's stock number
@@ -388,6 +389,16 @@ export function BulkCarUpload({ priceEur }: { priceEur: number | null }) {
           <p className="mt-1 text-sm font-semibold text-ink">
             {t("summary", { file: source ?? "", total: feed.rows.length, ready: ready.length })}
           </p>
+          {/* A DealerTeam export (2026-12-22) holds the dealer's whole
+              stock; only Retail Ready cars not on Sales Hold are read. */}
+          {feed.dealerTeam && (
+            <p className="mt-1 text-sm text-ink-soft">
+              {t("dealerTeamNote", {
+                inFile: feed.dealerTeam.inFile,
+                left: feed.dealerTeam.inFile - feed.dealerTeam.forSale,
+              })}
+            </p>
+          )}
 
           {ready.length > 0 && phase !== "done" && (
             <div

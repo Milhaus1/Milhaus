@@ -36,6 +36,18 @@ upload page offers as a download.
 - Photos are copied from the dealer's links into Milhaus' own storage
   (https only, JPEG/PNG/WebP, 10 MB each, first 20 per car).
 - At most 500 cars per file.
+- **DealerTeam exports work as they come** (2026-12-22, The Used Car
+  Guys' feed via Michelle): a raw DealerTeam/Salesforce stock export
+  (a list of `dealer__Vehicle_Inventory__c` records) is converted to
+  this format by `src/lib/dealerteam-feed.ts`. Only cars whose status
+  is **Retail Ready** and that are **not on Sales Hold**, at a location
+  in Germany, are posted; sold cars, cars still in recon, held cars and
+  the dealer's Italian lots are left out, and the page says how many.
+  Stock number → `id`; the web description's intro → About this car,
+  its bullet lists → Features & equipment, closing text → Good to know;
+  the lot's town → base (Schönaich → Stuttgart). Nothing else from the
+  export (purchase costs, holds, contracts) is read. A linked export may
+  be up to 100 MB; it's converted on the server.
 
 **Not built yet:** fetching the file automatically from a dealer's web
 address, and taking down cars that drop out of it. A car that's sold is

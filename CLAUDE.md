@@ -93,6 +93,9 @@ may hire someone else to change it.
   car is its own ad and its own charge (the "I'm an individual" free pass
   doesn't apply); re-uploading a stock number updates that ad for free.
   Photos are copied from the dealer's https links into our storage.
+  A raw DealerTeam stock export (link or file) is read directly
+  (2026-12-22): only Retail Ready cars not on Sales Hold are posted
+  (`src/lib/dealerteam-feed.ts`).
 - **Post sections** (Charlie's layout email, 2026-12-14): pages show
   titled sections instead of one block of text. Homes: About the home |
   Location | Good to know. Cars: About this car | Features & equipment

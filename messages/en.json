@@ -1124,6 +1124,7 @@
     "priceFree": "Posting cars is free right now. Cars you've uploaded before are updated, not posted twice.",
     "chooseFile": "Choose JSON file",
     "summary": "{file}: {total, plural, =1 {1 car} other {# cars}}, {ready} ready to post.",
+    "dealerTeamNote": "Read from a DealerTeam export with {inFile} cars. {left} were left out: sold, still being prepared, on sales hold, or outside Germany.",
     "stockNumber": "Stock no. {id}",
     "statusReady": "Ready",
     "statusFix": "Needs fixing",
@@ -1151,7 +1152,8 @@
       "badValue": "Not valid: {field}",
       "unknownBase": "Unknown base: {base}",
       "newCarEnergy": "New car: needs its energy figures (fuel type, consumption, CO₂ and CO₂ class) by German law.",
-      "duplicateId": "Stock number {id} is in the file twice."
+      "duplicateId": "Stock number {id} is in the file twice.",
+      "noCarsForSale": "This DealerTeam export has no cars for sale right now (only Retail Ready cars that aren't on sales hold are posted)."
     },
     "dropJson": "Drag your JSON file here",
     "or": "or",
@@ -1181,7 +1183,7 @@
       "signedOut": "Please sign in again, then try the link.",
       "badLink": "That doesn't look like a working https:// link. Copy the whole address, starting with https://.",
       "notReached": "Couldn't download a file from that link. Check that it opens in your browser without signing in, or save the file and choose it instead.",
-      "tooBig": "That file is too big to load from a link (over 20 MB). Please split it into smaller files."
+      "tooBig": "That file is too big to load from a link (over 20 MB). Please split it into smaller files. DealerTeam exports can be up to 100 MB."
     }
   },
   "BusinessDetail": {

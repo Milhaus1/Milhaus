@@ -32,6 +32,7 @@
 "use server";
 
 import { MAX_FEED_PHOTOS, checkFeedCar } from "@/lib/car-feed";
+import { convertDealerTeam, isDealerTeamExport, looksLikeDealerTeam } from "@/lib/dealerteam-feed";
 import { copyFeedPhotos, isFeedCopy, removeStoredPhotos } from "@/lib/feed-photos";
 import { locateLater } from "@/lib/geocode";
 import { getPostingPrice } from "@/lib/listing-prices";
@@ -229,6 +230,15 @@ export async function attachBulkPhotos(listingId: string, uploadedUrls: string[]
 /** Most a linked car file may weigh. 500 cars with long descriptions and
  * 20 photo links each come to a few MB; 20 MB leaves plenty of room. */
 const MAX_FEED_LINK_BYTES = 20 * 1024 * 1024;
+/** A DealerTeam stock export is far bigger: the whole inventory, sold
+ * cars included, with every technical field — 52 MB for The Used Car
+ * Guys on 2026-12-22. It's converted here, so only the small Milhaus
+ * file goes back to the browser. */
+const MAX_DEALERTEAM_LINK_BYTES = 100 * 1024 * 1024;
+/** Inside the page's 120-second limit (maxDuration in page.tsx). From
+ * Vercel's London servers the 52 MB file should take seconds; on a home
+ * connection it took ~2 minutes, so testing locally may need longer. */
+const FEED_LINK_TIMEOUT_MS = 100000;
 
 export type FeedLinkResult =
   | { ok: true; text: string }
@@ -239,11 +249,24 @@ export type FeedLinkResult =
  * a browser can't read most other sites' files directly — through the
  * same guarded fetch as the photos (src/lib/safe-fetch.ts), and hands
  * the text back to the page, which checks it exactly like a chosen or
- * pasted file. Nothing is saved here. Signed-in users only, so the site
- * can't be used as an open downloader. */
+ * pasted file. A DealerTeam export (2026-12-22) is converted to the
+ * Milhaus format first (src/lib/dealerteam-feed.ts). Nothing is saved
+ * here. Signed-in users only, so the site can't be used as an open
+ * downloader. */
 export async function fetchFeedLink(link: string): Promise<FeedLinkResult> {
   if (!(await signedInUserId())) return { ok: false, reason: "signedOut" };
-  const result = await safeFetch(link.trim(), MAX_FEED_LINK_BYTES);
+  const result = await safeFetch(link.trim(), MAX_DEALERTEAM_LINK_BYTES, FEED_LINK_TIMEOUT_MS);
   if ("failed" in result) return { ok: false, reason: result.failed };
-  return { ok: true, text: new TextDecoder().decode(result.bytes) };
+  const text = new TextDecoder().decode(result.bytes);
+  if (looksLikeDealerTeam(text)) {
+    let parsed: unknown = null;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      // Not valid JSON after all: let the page show its usual message.
+    }
+    if (isDealerTeamExport(parsed)) return { ok: true, text: JSON.stringify(convertDealerTeam(parsed)) };
+  }
+  if (result.bytes.byteLength > MAX_FEED_LINK_BYTES) return { ok: false, reason: "tooBig" };
+  return { ok: true, text };
 }
