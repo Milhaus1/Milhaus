@@ -95,7 +95,8 @@ may hire someone else to change it.
   Photos are copied from the dealer's https links into our storage.
   A raw DealerTeam stock export (link or file) is read directly
   (2026-12-22): only Retail Ready cars not on Sales Hold are posted
-  (`src/lib/dealerteam-feed.ts`).
+  (`src/lib/dealerteam-feed.ts`). Since 2026-12-27 a daily cron can import
+  one dealer's file by itself (`src/lib/car-feed-import.ts`).
 - **Post sections** (Charlie's layout email, 2026-12-14): pages show
   titled sections instead of one block of text. Homes: About the home |
   Location | Good to know. Cars: About this car | Features & equipment
