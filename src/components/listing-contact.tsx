@@ -4,6 +4,8 @@
 // poster's profile phone when it's a mobile — Terry, 2026-12-14), Email
 // the poster, Call, the home's own page on the lister's website, and the
 // poster's website. Each shows only when there's something to link to.
+// The email's subject names Milhaus.de and the ad, so the poster sees at
+// once where it comes from (the owner's side, 2026-12-27).
 // The same contact details stay on the poster's card at the bottom of
 // the page.
 
@@ -48,7 +50,7 @@ export function ListingContact({
         <ContactLink
           variant="primary"
           icon="mail"
-          href={`mailto:${seller.contactEmail}?subject=${encodeURIComponent(`About: ${listingTitle}`)}`}
+          href={`mailto:${seller.contactEmail}?subject=${encodeURIComponent(t("emailSubject", { title: listingTitle }))}`}
         >
           {t("emailButton", { name })}
         </ContactLink>
