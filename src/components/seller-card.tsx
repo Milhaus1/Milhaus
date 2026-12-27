@@ -112,7 +112,7 @@ export function SellerCard({
           <div className="mt-3 flex flex-wrap items-center gap-3">
             {seller.contactEmail && (
               <a
-                href={`mailto:${seller.contactEmail}?subject=${encodeURIComponent(`About: ${listingTitle}`)}`}
+                href={`mailto:${seller.contactEmail}?subject=${encodeURIComponent(t("emailSubject", { title: listingTitle }))}`}
                 className="inline-block rounded-md bg-brass px-5 py-2.5 text-sm font-semibold text-paper transition-[transform,box-shadow] hover:-translate-y-px hover:bg-brass-deep"
               >
                 {t("emailButton", { name })}

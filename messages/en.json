@@ -697,6 +697,7 @@
   "SellerCard": {
     "postedBy": "Posted by",
     "emailButton": "Email {name}",
+    "emailSubject": "Milhaus.de - Inquiry: {title}",
     "theSeller": "the seller",
     "moreFromSeller": "More from {name}",
     "visitWebsite": "Visit website",
