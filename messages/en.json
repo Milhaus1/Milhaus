@@ -762,7 +762,7 @@
     "email": "Email",
     "phone": "Phone",
     "website": "Website",
-    "explain": "A contact click means someone tapped a button on your ad. It doesn't show whether they sent a message. Your own visits aren't counted.",
+    "explain": "A contact click means someone tapped a button on your ad. It doesn't show whether they sent a message. Only visitors who agreed to statistics are counted, so the real numbers are higher. Your own visits don't count.",
     "empty": "Nothing counted yet. New visits show up here right away.",
     "perAd": "Your live ads, most viewed first",
     "showRest": "{count, plural, =1 {Show 1 more ad} other {Show # more ads}}",

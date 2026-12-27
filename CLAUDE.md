@@ -104,7 +104,8 @@ may hire someone else to change it.
   clicks (WhatsApp, Email, Phone, Website) on their live ads in My
   listings, admins per seller in Admin → Traffic. Daily counts only, in
   `traffic_daily`; nothing about the visitor is stored, on our side or
-  theirs. Mark a new contact link with `data-contact`
+  theirs. Only visitors who accepted the cookie banner count, because the
+  privacy policy (2.6) says so. Mark a new contact link with `data-contact`
   (`src/components/traffic-tracker.tsx`).
 - **Post sections** (Charlie's layout email, 2026-12-14): pages show
   titled sections instead of one block of text. Homes: About the home |
