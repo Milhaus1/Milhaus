@@ -762,7 +762,7 @@
     "email": "E-Mail",
     "phone": "Telefon",
     "website": "Website",
-    "explain": "Ein Kontakt-Klick heißt, dass jemand einen Button in Ihrer Anzeige angetippt hat. Ob eine Nachricht gesendet wurde, sehen wir nicht. Ihre eigenen Besuche zählen nicht mit.",
+    "explain": "Ein Kontakt-Klick heißt, dass jemand einen Button in Ihrer Anzeige angetippt hat. Ob eine Nachricht gesendet wurde, sehen wir nicht. Gezählt werden nur Besucher, die der Statistik zugestimmt haben, die tatsächlichen Zahlen liegen also höher. Ihre eigenen Besuche zählen nicht mit.",
     "empty": "Noch nichts gezählt. Neue Besuche erscheinen hier sofort.",
     "perAd": "Ihre aktiven Anzeigen, meistgesehene zuerst",
     "showRest": "{count, plural, =1 {1 weitere Anzeige zeigen} other {# weitere Anzeigen zeigen}}",

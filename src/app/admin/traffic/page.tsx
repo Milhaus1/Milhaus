@@ -46,7 +46,8 @@ export default async function AdminTrafficPage({ searchParams }: { searchParams:
         <h1 className="mb-1 font-display text-3xl font-semibold text-ink">Traffic</h1>
         <p className="mb-6 max-w-[65ch] text-ink-soft">
           How often each seller&apos;s ads were viewed, and how often someone tapped a contact button. A click doesn&apos;t
-          show whether they sent a message. Visits by the seller or by admins aren&apos;t counted.
+          show whether they sent a message. Only visitors who accepted the cookie banner are counted, so the real numbers are
+          higher. Visits by the seller or by admins don&apos;t count.
         </p>
         <div className="mb-5 flex gap-2">
           {TRAFFIC_PERIODS.map((period) => (
