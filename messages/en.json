@@ -749,6 +749,25 @@
     "deleteConfirmWord": "DELETE",
     "deleteAccountButton": "Delete my account"
   },
+  "Traffic": {
+    "heading": "Your traffic",
+    "lastDays": "Last {days} days",
+    "viewsTotal": "Views of your ads",
+    "clicksTotal": "Contact clicks",
+    "change": "{change} on the {days} days before",
+    "ad": "Ad",
+    "views": "Views",
+    "clicks": "Clicks",
+    "whatsapp": "WhatsApp",
+    "email": "Email",
+    "phone": "Phone",
+    "website": "Website",
+    "explain": "A contact click means someone tapped a button on your ad. It doesn't show whether they sent a message. Your own visits aren't counted.",
+    "empty": "Nothing counted yet. New visits show up here right away.",
+    "perAd": "Your live ads, most viewed first",
+    "showRest": "{count, plural, =1 {Show 1 more ad} other {Show # more ads}}",
+    "hint": "Many views, no clicks yet. Check the price and photos."
+  },
   "MyListings": {
     "heading": "My listings",
     "subhead": "Everything you've posted, in one place.",

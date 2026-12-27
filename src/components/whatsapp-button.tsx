@@ -12,6 +12,7 @@ export function WhatsAppButton({ href, label, fullWidth = false }: { href: strin
   return (
     <a
       href={href}
+      data-contact="whatsapp"
       target="_blank"
       rel="noopener noreferrer"
       className={`${fullWidth ? "flex w-full justify-center" : "inline-flex"} items-center gap-2 rounded-md bg-[#0B7A55] px-5 py-2.5 text-sm font-semibold text-white transition-[transform,box-shadow] hover:-translate-y-px hover:bg-[#086144]`}

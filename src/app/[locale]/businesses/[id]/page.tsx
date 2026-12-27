@@ -12,6 +12,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ContactLink, DetailColumns, DetailIconSvg, SidebarBox, SidebarRows } from "@/components/detail-layout";
 import { PostSections } from "@/components/post-sections";
+import { TrafficTracker } from "@/components/traffic-tracker";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { Link } from "@/i18n/navigation";
 import { BUSINESS_CATEGORY_LABELS, BUSINESS_TAG_LABELS, type BusinessTagKey } from "@/lib/businesses";
@@ -90,6 +91,7 @@ export default async function BusinessProfilePage({ params }: { params: Params }
 
   return (
     <main className="flex-1 pb-14">
+      <TrafficTracker kind="business" id={business.id} />
       {/* Static JSON we built above, not user input. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />

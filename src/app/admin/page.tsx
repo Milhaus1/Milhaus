@@ -145,6 +145,13 @@ export default async function AdminPage() {
               >
                 Users
               </Link>
+              {/* Views and contact clicks per seller (2026-12-28). */}
+              <Link
+                href="/admin/traffic"
+                className="rounded-md border border-canvas-deep px-5 py-2.5 text-sm font-semibold text-ink-soft transition-[transform] hover:-translate-y-px hover:border-ink hover:text-ink"
+              >
+                Traffic
+              </Link>
               <Link
                 href="/admin/pricing"
                 className="rounded-md border border-canvas-deep px-5 py-2.5 text-sm font-semibold text-ink-soft transition-[transform] hover:-translate-y-px hover:border-ink hover:text-ink"

@@ -749,6 +749,25 @@
     "deleteConfirmWord": "LÖSCHEN",
     "deleteAccountButton": "Mein Konto löschen"
   },
+  "Traffic": {
+    "heading": "Ihre Besucherzahlen",
+    "lastDays": "Letzte {days} Tage",
+    "viewsTotal": "Aufrufe Ihrer Anzeigen",
+    "clicksTotal": "Kontakt-Klicks",
+    "change": "{change} gegenüber den {days} Tagen davor",
+    "ad": "Anzeige",
+    "views": "Aufrufe",
+    "clicks": "Klicks",
+    "whatsapp": "WhatsApp",
+    "email": "E-Mail",
+    "phone": "Telefon",
+    "website": "Website",
+    "explain": "Ein Kontakt-Klick heißt, dass jemand einen Button in Ihrer Anzeige angetippt hat. Ob eine Nachricht gesendet wurde, sehen wir nicht. Ihre eigenen Besuche zählen nicht mit.",
+    "empty": "Noch nichts gezählt. Neue Besuche erscheinen hier sofort.",
+    "perAd": "Ihre aktiven Anzeigen, meistgesehene zuerst",
+    "showRest": "{count, plural, =1 {1 weitere Anzeige zeigen} other {# weitere Anzeigen zeigen}}",
+    "hint": "Viele Aufrufe, noch keine Klicks. Prüfen Sie Preis und Fotos."
+  },
   "MyListings": {
     "heading": "Meine Anzeigen",
     "subhead": "Alles, was Sie inseriert haben, an einem Ort.",

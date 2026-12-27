@@ -14,6 +14,7 @@ import { ListingPhotoGallery } from "@/components/listing-photo-gallery";
 import { PostSections } from "@/components/post-sections";
 import { ReportListingButton } from "@/components/report-listing-button";
 import { SellerCard } from "@/components/seller-card";
+import { TrafficTracker } from "@/components/traffic-tracker";
 import { Link } from "@/i18n/navigation";
 import { AMENITY_LABELS, type AmenityKey } from "@/lib/amenities";
 import { recordListingView } from "@/lib/listing-views";
@@ -168,6 +169,7 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
 
   return (
     <main className="flex-1 py-10">
+      <TrafficTracker kind="listing" id={listing.id} />
       {/* Static JSON we built above, not user input. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />

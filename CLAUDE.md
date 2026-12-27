@@ -100,6 +100,12 @@ may hire someone else to change it.
   visit, one car per seller per round, so no dealer owns the first row
   (`src/lib/mix-sellers.ts`). A visitor's favorites still come first, and
   picking a base still sorts nearest first.
+- **Traffic counter** (2026-12-28): every seller sees views and contact
+  clicks (WhatsApp, Email, Phone, Website) on their live ads in My
+  listings, admins per seller in Admin → Traffic. Daily counts only, in
+  `traffic_daily`; nothing about the visitor is stored, on our side or
+  theirs. Mark a new contact link with `data-contact`
+  (`src/components/traffic-tracker.tsx`).
 - **Post sections** (Charlie's layout email, 2026-12-14): pages show
   titled sections instead of one block of text. Homes: About the home |
   Location | Good to know. Cars: About this car | Features & equipment
