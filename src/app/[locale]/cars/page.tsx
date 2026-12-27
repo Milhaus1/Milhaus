@@ -17,6 +17,7 @@ import { SponsorBannerCarousel } from "@/components/sponsor-banner-carousel";
 import { Link } from "@/i18n/navigation";
 import { getFavoriteListingIds } from "@/lib/favorites-queries";
 import { getActiveListings } from "@/lib/listings";
+import { mixSellers } from "@/lib/mix-sellers";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -39,6 +40,10 @@ export default async function CarsPage({ searchParams }: { searchParams: SearchP
     data: { user },
   } = await supabase.auth.getUser();
   const [listings, favoriteIds] = await Promise.all([getActiveListings("car"), getFavoriteListingIds(user?.id)]);
+
+  // Sellers mixed, in a new random order on every visit (2026-12-28); see
+  // mix-sellers.ts.
+  const mixed = mixSellers(listings);
 
   return (
     <main className="flex-1">
@@ -64,7 +69,7 @@ export default async function CarsPage({ searchParams }: { searchParams: SearchP
 
             <Suspense fallback={null}>
               <CarsGrid
-                listings={listings}
+                listings={mixed}
                 initialQuery={q}
                 initialBase={base}
                 favoriteIds={user ? Array.from(favoriteIds) : null}

@@ -96,6 +96,10 @@ may hire someone else to change it.
   A raw DealerTeam stock export (link or file) is read directly
   (2026-12-22): only Retail Ready cars not on Sales Hold are posted
   (`src/lib/dealerteam-feed.ts`).
+- **Cars page order** (2026-12-28): sellers are mixed at random on every
+  visit, one car per seller per round, so no dealer owns the first row
+  (`src/lib/mix-sellers.ts`). A visitor's favorites still come first, and
+  picking a base still sorts nearest first.
 - **Post sections** (Charlie's layout email, 2026-12-14): pages show
   titled sections instead of one block of text. Homes: About the home |
   Location | Good to know. Cars: About this car | Features & equipment
