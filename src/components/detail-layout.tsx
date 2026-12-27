@@ -159,6 +159,8 @@ export function ContactLink({
   return (
     <a
       href={href}
+      // What the traffic counter counts it as (traffic-tracker.tsx).
+      data-contact={href.startsWith("mailto:") ? "email" : href.startsWith("tel:") ? "phone" : "website"}
       {...(external ? { target: "_blank", rel: "noopener noreferrer nofollow ugc" } : {})}
       className={`flex w-full items-center justify-center gap-2 rounded-md px-4 py-2.5 text-center text-sm font-semibold transition-[transform,box-shadow] hover:-translate-y-px ${classes}`}
     >

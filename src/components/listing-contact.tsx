@@ -68,6 +68,7 @@ export function ListingContact({
       {seller?.websiteUrl && (
         <a
           href={seller.websiteUrl}
+          data-contact="website"
           target="_blank"
           rel="noopener noreferrer"
           className="mt-1 text-center text-sm font-semibold text-olive-deep underline-offset-2 hover:underline"

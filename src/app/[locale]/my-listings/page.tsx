@@ -13,16 +13,21 @@
 // each with an Edit button to /edit-business/[id]. Until then a business
 // couldn't be changed at all after it was submitted — Charlie found that
 // with The Used Car Guys Stuttgart.
+//
+// "Your traffic" (2026-12-28): views and contact clicks on the seller's
+// live ads and businesses, see traffic-section.tsx.
 
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { archiveMyListing, markMyListingRented, renewMyListing, resubmitMyListing } from "./actions";
 import { ProfileEditor } from "@/components/profile-editor";
+import { TrafficSection } from "@/components/traffic-section";
 import { Link } from "@/i18n/navigation";
 import { getMyListings } from "@/lib/listings";
 import { getProfile } from "@/lib/profiles";
 import { createClient } from "@/lib/supabase/server";
+import { getSellerTraffic, trafficPeriod } from "@/lib/traffic";
 import type { Listing, ListingStatus } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -69,7 +74,9 @@ function listingHref(listing: Listing): string {
 // could have gone out, so its link always lands on a button.
 const RENEW_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
 
-export default async function MyListingsPage() {
+type SearchParams = Promise<{ traffic?: string }>;
+
+export default async function MyListingsPage({ searchParams }: { searchParams: SearchParams }) {
   const t = await getTranslations("MyListings");
   const locale = await getLocale();
   const expiryFormatter = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" });
@@ -81,7 +88,7 @@ export default async function MyListingsPage() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/sign-in?next=/my-listings");
 
-  const [listings, profile, { count: adSpotCount }, { data: businesses }] = await Promise.all([
+  const [listings, profile, { count: adSpotCount }, { data: businesses }, traffic] = await Promise.all([
     getMyListings(user.id),
     getProfile(user.id),
     // Only advertisers get the My ads button — most posters never buy one.
@@ -92,7 +99,22 @@ export default async function MyListingsPage() {
       .select("id, name, city, status, is_active, consent_status")
       .eq("owner_id", user.id)
       .order("created_at", { ascending: false }),
+    getSellerTraffic(user.id, trafficPeriod((await searchParams).traffic)),
   ]);
+
+  const liveAds = [
+    ...listings
+      .filter((listing) => listing.status === "active")
+      .map((listing) => ({
+        id: listing.id,
+        href: listingHref(listing),
+        name: listingLabel(listing),
+        detail: `${formatListingPrice(listing)} · ${listing.city}`,
+      })),
+    ...(businesses ?? [])
+      .filter((business) => business.status === "active" && business.is_active)
+      .map((business) => ({ id: business.id, href: `/businesses/${business.id}`, name: business.name, detail: business.city })),
+  ];
 
   const groups: { status: ListingStatus; heading: string; empty: string }[] = [
     { status: "pending_review", heading: t("pendingHeading"), empty: t("pendingEmpty") },
@@ -152,6 +174,8 @@ export default async function MyListingsPage() {
             <ProfileEditor profile={profile} />
           </div>
         )}
+
+        {traffic && (liveAds.length > 0 || traffic.byAd.size > 0) && <TrafficSection traffic={traffic} ads={liveAds} />}
 
         {businesses && businesses.length > 0 && (
           <section className="mb-8">

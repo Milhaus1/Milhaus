@@ -20,6 +20,7 @@ import { notFound } from "next/navigation";
 import { ListingPhotoGallery } from "@/components/listing-photo-gallery";
 import { ReportListingButton } from "@/components/report-listing-button";
 import { SellerCard } from "@/components/seller-card";
+import { TrafficTracker } from "@/components/traffic-tracker";
 import { Link } from "@/i18n/navigation";
 import { recordListingView } from "@/lib/listing-views";
 import { getListingById, getSellerListings, getSellerProfile } from "@/lib/listings";
@@ -104,6 +105,7 @@ export default async function ServiceDetailPage({ params }: { params: Params }) 
 
   return (
     <main className="flex-1 py-10">
+      <TrafficTracker kind="listing" id={listing.id} />
       {/* Static JSON we built above, not user input. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="mx-auto max-w-[860px] px-8">
