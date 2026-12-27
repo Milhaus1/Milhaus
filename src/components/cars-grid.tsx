@@ -141,9 +141,18 @@ export function CarsGrid({
     setAlertDismissed(false);
   }
 
+  // The page sends the cars in a new random order each time it's rendered
+  // (mix-sellers.ts), and saving a favorite renders it again. Keep the
+  // order the visitor first saw, so cards don't jump around under them.
+  const [firstOrder] = useState(() => new Map(listings.map((listing, index) => [listing.id, index])));
+  const ordered = useMemo(
+    () => [...listings].sort((a, b) => (firstOrder.get(a.id) ?? listings.length) - (firstOrder.get(b.id) ?? listings.length)),
+    [listings, firstOrder],
+  );
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return listings.filter((listing) => {
+    return ordered.filter((listing) => {
       // Within 30 / 50 km of a picked base, or listed under it — a dealer
       // serving several bases shows at each (Terry, 2026-11-25).
       if (applied.base.length > 0 && !applied.base.some((b) => isNearBase(listing, b, applied.radiusKm))) return false;
@@ -161,7 +170,7 @@ export function CarsGrid({
       if (!q) return true;
       return matchesListing(listing, q);
     });
-  }, [listings, query, applied]);
+  }, [ordered, query, applied]);
 
   // Favorited listings first — stable sort, so everything else keeps
   // its existing relative order — then, with a base picked, nearest first.
