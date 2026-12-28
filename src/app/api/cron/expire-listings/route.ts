@@ -71,8 +71,15 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: dueError.message }, { status: 500 });
   }
 
+  // Dealers run from Admin → Dealers (2026-12-28) don't renew ads
+  // themselves: their import does, or the admin's next upload. Their page
+  // shows what runs out soon.
+  const { data: managed } = await admin.from("dealers").select("id");
+  const managedDealers = new Set((managed ?? []).map((dealer) => dealer.id as string));
+
   let warned = 0;
   for (const listing of dueSoon ?? []) {
+    if (managedDealers.has(listing.owner_id as string)) continue;
     const to = await ownerEmail(admin, listing.owner_id as string);
     if (!to) continue;
     const sent = await sendExpiryWarning({

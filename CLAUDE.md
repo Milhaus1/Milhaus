@@ -95,8 +95,14 @@ may hire someone else to change it.
   Photos are copied from the dealer's https links into our storage.
   A raw DealerTeam stock export (link or file) is read directly
   (2026-12-22): only Retail Ready cars not on Sales Hold are posted
-  (`src/lib/dealerteam-feed.ts`). Since 2026-12-27 a daily cron can import
-  one dealer's file by itself (`src/lib/car-feed-import.ts`).
+  (`src/lib/dealerteam-feed.ts`).
+- **Dealers run by Charlie** (2026-12-28): in Admin → Dealers he sets up a
+  larger dealer (profile, contact details, their written OK) and loads
+  their inventory from a JSON link every night, or from a file. Each dealer
+  is a normal account of its own, so ads show the dealer and enquiries go
+  to them. Their ads are free (billed directly). They can only sign in once
+  he allows it, and then see just their own My listings
+  (`src/lib/dealers.ts`, `src/app/admin/dealers/`).
 - **Cars page order** (2026-12-28): sellers are mixed at random on every
   visit, one car per seller per round, so no dealer owns the first row
   (`src/lib/mix-sellers.ts`). A visitor's favorites still come first, and

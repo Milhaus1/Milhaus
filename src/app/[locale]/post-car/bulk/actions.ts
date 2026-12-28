@@ -53,6 +53,17 @@ async function signedInUserId(): Promise<string | null> {
   return user?.id ?? null;
 }
 
+/** The account the cars go to: the signed-in user's own, or, when an admin
+ * uploads for a dealer from Admin → Dealers (2026-12-28), that dealer's. */
+async function targetAccount(dealerId: string | undefined): Promise<string | null> {
+  const userId = await signedInUserId();
+  if (!userId || !dealerId) return userId;
+  const supabase = await createClient();
+  // Row Level Security shows this row to admins only.
+  const { data } = await supabase.from("dealers").select("id").eq("id", dealerId).maybeSingle();
+  return data ? dealerId : null;
+}
+
 /** `photosToFollow`: the page will upload photos from the dealer's
  * computer for this car next — a free new car then waits (pending_review,
  * unseen) and goes live in attachBulkPhotos, so it never shows without
@@ -61,8 +72,9 @@ export async function saveBulkCar(
   rawCar: unknown,
   rightsConfirmed: boolean,
   photosToFollow = false,
+  dealerId?: string,
 ): Promise<BulkCarResult> {
-  const userId = await signedInUserId();
+  const userId = await targetAccount(dealerId);
   if (!userId) return { outcome: "failed", reason: "signedOut" };
   if (!rightsConfirmed) return { outcome: "failed", reason: "notConfirmed" };
 
@@ -70,7 +82,16 @@ export async function saveBulkCar(
   if (!car) return { outcome: "failed", reason: "invalid" };
 
   // Shared with the daily automatic import (2026-12-27).
-  return saveFeedCar(createAdminClient(), userId, car, { photosToFollow });
+  const admin = createAdminClient();
+  const saved = await saveFeedCar(admin, userId, car, { photosToFollow, free: Boolean(dealerId) });
+  // A dealer without a link has no nightly import to renew their cars, so
+  // each upload gives the cars in it 30 days.
+  if (dealerId && saved.outcome === "updated") {
+    const in30Days = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
+    await admin.from("listings").update({ expires_at: in30Days }).eq("id", saved.listingId).eq("status", "active");
+    await admin.from("listings").update({ status: "active" }).eq("id", saved.listingId).eq("status", "expired");
+  }
+  return saved;
 }
 
 /** After the page has uploaded the dealer's own photos for one car (into
@@ -78,8 +99,8 @@ export async function saveBulkCar(
  * car's previous computer photos and follow the link copies. A free new
  * car held back for its photos goes live here. Only the car's own poster
  * may call it, and only addresses inside its own folder are accepted. */
-export async function attachBulkPhotos(listingId: string, uploadedUrls: string[]): Promise<boolean> {
-  const userId = await signedInUserId();
+export async function attachBulkPhotos(listingId: string, uploadedUrls: string[], dealerId?: string): Promise<boolean> {
+  const userId = await targetAccount(dealerId);
   if (!userId) return false;
 
   const admin = createAdminClient();

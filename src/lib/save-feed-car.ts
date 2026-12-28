@@ -27,13 +27,15 @@ export type SavedFeedCar =
 
 /** `photosToFollow`: see saveBulkCar. `locate: false` leaves the map
  * lookup to the caller: OpenStreetMap allows one lookup a second, and the
- * automatic import saves a hundred cars in one go. */
+ * automatic import saves a hundred cars in one go. `free` skips the
+ * posting price: dealers in Admin → Dealers are billed directly. */
 export async function saveFeedCar(
   admin: SupabaseClient,
   userId: string,
   car: FeedCar,
-  { photosToFollow = false, locate = true }: { photosToFollow?: boolean; locate?: boolean } = {},
+  { photosToFollow = false, locate = true, free = false }: { photosToFollow?: boolean; locate?: boolean; free?: boolean } = {},
 ): Promise<SavedFeedCar> {
+  const postingPrice = async () => (free ? null : getPostingPrice("car"));
   const listingFields = {
     title: car.title,
     description: car.description,
@@ -94,7 +96,7 @@ export async function saveFeedCar(
     // free now), so it can't sit unseen forever.
     let needsPayment = false;
     if (existing.status === "draft") {
-      const price = await getPostingPrice("car");
+      const price = await postingPrice();
       if (price === null) {
         await admin.from("listings").update({ status: "active" }).eq("id", existing.id);
       } else {
@@ -107,7 +109,7 @@ export async function saveFeedCar(
     return { outcome: "updated", listingId: existing.id, needsPayment, photosCopied, photosGiven: car.photos.length };
   }
 
-  const price = await getPostingPrice("car");
+  const price = await postingPrice();
   const { data: created, error } = await admin
     .from("listings")
     .insert({

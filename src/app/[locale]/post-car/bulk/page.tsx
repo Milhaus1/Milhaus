@@ -3,12 +3,15 @@
 // wanting to use JSON to enter mass numbers of ads … each ad is a
 // separate charge"). Open to everyone signed in, reached from the link
 // on Post a car. The format is docs/car-feed.md; the work is done by
-// BulkCarUpload and saveBulkCar (./actions.ts).
+// BulkCarUpload and saveBulkCar (./actions.ts). ?dealer=<id> is an admin
+// uploading for a dealer from Admin → Dealers (2026-12-28).
 
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { BulkCarUpload } from "@/components/bulk-car-upload";
 import { Link, getPathname, redirect } from "@/i18n/navigation";
+import { getDealer } from "@/lib/dealers";
 import { getPostingPrice } from "@/lib/listing-prices";
 import { createClient } from "@/lib/supabase/server";
 
@@ -22,7 +25,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function PostCarsBulkPage() {
+type SearchParams = Promise<{ dealer?: string }>;
+
+export default async function PostCarsBulkPage({ searchParams }: { searchParams: SearchParams }) {
   const t = await getTranslations("BulkCarUpload");
   const supabase = await createClient();
   const {
@@ -38,7 +43,12 @@ export default async function PostCarsBulkPage() {
 
   // The normal car price — not the "I'm an individual" free pass (see
   // ./actions.ts for why).
-  const priceEur = await getPostingPrice("car");
+  const { dealer: dealerParam } = await searchParams;
+  const dealer = dealerParam ? await getDealer(dealerParam) : null;
+  // Not an admin, or no such dealer: never fall back to the visitor's own
+  // account, or the cars would end up in the wrong place.
+  if (dealerParam && !dealer) notFound();
+  const priceEur = dealer ? null : await getPostingPrice("car");
 
   return (
     <main className="flex-1 py-14">
@@ -48,7 +58,12 @@ export default async function PostCarsBulkPage() {
         </Link>
         <h1 className="mb-2 font-display text-3xl font-semibold text-ink">{t("heading")}</h1>
         <p className="mb-8 text-ink-soft">{t("intro")}</p>
-        <BulkCarUpload priceEur={priceEur} />
+        {dealer && (
+          <p className="mb-6 rounded-md border border-ink bg-paper p-4 font-semibold text-ink">
+            These cars go to the account of {dealer.name}, not yours.
+          </p>
+        )}
+        <BulkCarUpload priceEur={priceEur} dealerId={dealer?.id} />
       </div>
     </main>
   );

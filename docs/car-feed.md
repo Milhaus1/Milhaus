@@ -49,25 +49,25 @@ upload page offers as a download.
   export (purchase costs, holds, contracts) is read. A linked export may
   be up to 100 MB; it's converted on the server.
 
-## Automatic import (built 2026-12-27)
+## Automatic import (2026-12-27; for several dealers since 2026-12-28)
 
-Once a day (04:00 UTC) `/api/cron/import-cars` downloads the file at
-`CAR_FEED_URL` and saves its cars to the account in `CAR_FEED_OWNER_EMAIL`
-(code: `src/lib/car-feed-import.ts`). One dealer only for now.
+For dealers set up in **Admin → Dealers**: paste the file's fixed link there
+and switch the nightly import on. `/api/cron/import-cars` runs every 15
+minutes between 03:00 and 06:00 UTC and works through the dealers one after
+another (code: `src/lib/dealers.ts`, `src/lib/car-feed-import.ts`).
 
-- Same rules as an upload: known stock numbers are updated for free, a new
-  car goes live, or waits in that account's cart while posting has a price.
+- Known stock numbers are updated, new cars go live. Always free, whatever
+  the posting price: these dealers are billed directly.
 - A live ad whose car is no longer in the file is archived. If the car
   comes back, the ad goes live again with the time it had left. Ads
   archived or marked sold by hand are left alone.
 - Nothing is archived if the file can't be read, is empty, or would take
   down more than half of the live cars.
-- While posting cars is free (price 0 in Admin → Pricing, or a promotion),
-  an ad whose car is still in the file renews itself for another 30 days.
-  Once cars have a price, that stops: ads expire and are renewed (and paid
-  for) from My Listings.
-- Needs `supabase/migrations/20261227120000_add_feed_removed_at.sql` run
-  first.
+- An ad whose car is still in the file renews itself for another 30 days.
+- A dealer without a link: "Upload a file" on their page opens the normal
+  upload, saving to their account. Each upload gives its cars 30 days.
+- Needs the migrations `20261227120000_add_feed_removed_at.sql` and
+  `20261228130000_add_dealers.sql` run first.
 
 ## The file
 
@@ -123,7 +123,5 @@ refused, not listed.
 
 - A lower price per car for big uploads? Today each car pays the normal
   car posting price from Admin → Pricing.
-- How automatically imported cars are paid for and renewed once car ads
-  have a price (free during the test phase, 2026-12-27).
 - Whether prices in euros should be accepted (cars on Milhaus are shown in
   US dollars today).

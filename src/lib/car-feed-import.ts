@@ -1,45 +1,37 @@
 // src/lib/car-feed-import.ts
-// The automatic car import (2026-12-27): once a day the site downloads
-// the dealer's car file from its fixed address, so nobody has to upload
-// it by hand. Run by /api/cron/import-cars.
+// The automatic car import (2026-12-27): downloads a dealer's car file from
+// its fixed address and brings their ads in line with it, so nobody has to
+// upload it by hand. For dealers set up in Admin → Dealers; run each night
+// by /api/cron/import-cars and by "Import now" (both through runImport
+// in dealers.ts).
 //
 // It does what the bulk upload page does (same checks in car-feed.ts,
 // same saving in save-feed-car.ts): known stock numbers are updated, new
-// ones become new ads. The posting price applies here too: while posting
-// a car costs something, a new car waits in the dealer account's cart
-// until it's paid for.
+// ones become new ads. Always free: these dealers are billed directly.
 //
-// What the page doesn't do: a live ad whose car is no longer in the file
-// is archived. If the car comes back it goes live again with the time it
-// had left.
-//
-// Unsold cars renew themselves (Charlie's side, 2026-12-27): while posting
-// cars is free (price 0 or a running promotion), an ad whose car is still
-// in the file gets another 30 days before it runs out. Once cars have a
-// price this stops by itself, since renewing costs the posting fee: ads
-// then expire and are renewed from My Listings like any other.
-//
-// Set up with two environment variables: CAR_FEED_URL (the file) and
-// CAR_FEED_OWNER_EMAIL (the sign-in email of the account the ads belong
-// to; it must be the one used for the manual uploads, or every car would
-// be posted twice).
+// What the page doesn't do:
+// - A live ad whose car is no longer in the file is archived. If the car
+//   comes back it goes live again with the time it had left.
+// - An ad whose car is still in the file gets another 30 days before it
+//   runs out, so unsold cars stay up (Charlie's side, 2026-12-27).
 
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { createTranslator } from "next-intl";
 import { checkFeedFile } from "@/lib/car-feed";
 import { locatePlace } from "@/lib/geocode";
-import { getPostingPrice } from "@/lib/listing-prices";
 import { extendExpiry } from "@/lib/listing-expiry";
 import { safeFetch } from "@/lib/safe-fetch";
 import { saveFeedCar } from "@/lib/save-feed-car";
+import en from "../../messages/en.json";
+
+/** The upload page's own words for what's wrong with a car, in English like
+ * the rest of Admin, where the result is shown. */
+const problemText = createTranslator({ locale: "en", messages: en, namespace: "BulkCarUpload.problems" });
 
 /** As for a linked file on the upload page (bulk/actions.ts): the
  * DealerTeam export was 52 MB on 2026-12-22. */
 const MAX_BYTES = 100 * 1024 * 1024;
 const DOWNLOAD_TIMEOUT_MS = 100_000;
-/** No new car is started after this long; the job's limit is 300 s
- * (route.ts) and one car's 20 photos can take over a minute. Cars not
- * reached are picked up by the next run. */
-const STOP_AFTER_MS = 200_000;
 /** Don't archive more than half of the live cars in one run (once it's
  * more than a handful): that looks like a broken or cut-off file. */
 const MAX_REMOVED_SHARE = 0.5;
@@ -49,6 +41,13 @@ const ALWAYS_REMOVABLE = 5;
  * ad that renews itself. */
 const RENEW_BEFORE_MS = 5 * 24 * 60 * 60 * 1000;
 
+/** Shown to the admin on the dealer's page. */
+const DOWNLOAD_ERRORS: Record<string, string> = {
+  badLink: "The link isn't a full https:// address.",
+  notReached: "The file couldn't be downloaded. Open the link yourself to check that it still works.",
+  tooBig: "The file is bigger than 100 MB.",
+};
+
 export type ImportResult =
   | { ok: false; error: string }
   | {
@@ -56,7 +55,6 @@ export type ImportResult =
       carsInFile: number;
       created: number;
       updated: number;
-      waitingForPayment: number;
       restored: number;
       /** Given another 30 days. */
       renewed: number;
@@ -76,17 +74,6 @@ type FeedListing = {
   expires_at: string | null;
   feed_removed_at: string | null;
 };
-
-async function findUserId(admin: SupabaseClient, email: string): Promise<string | null> {
-  const wanted = email.trim().toLowerCase();
-  for (let page = 1; ; page++) {
-    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
-    if (error) throw new Error(`Looking up the dealer account failed: ${error.message}`);
-    const user = data.users.find((u) => u.email?.toLowerCase() === wanted);
-    if (user) return user.id;
-    if (data.users.length < 1000) return null;
-  }
-}
 
 /** Every ad of this account that came from a file, by stock number. Read
  * in pages: Supabase returns at most 1,000 rows at a time, and sold cars
@@ -157,18 +144,14 @@ async function locateCars(admin: SupabaseClient, ownerId: string, stopAt: number
   }
 }
 
-export async function importCarFeed(admin: SupabaseClient, feedUrl: string, ownerEmail: string): Promise<ImportResult> {
-  const startedAt = Date.now();
-  const stopAt = startedAt + STOP_AFTER_MS;
-
-  const ownerId = await findUserId(admin, ownerEmail);
-  if (!ownerId) return { ok: false, error: "No account has the email in CAR_FEED_OWNER_EMAIL." };
-
+/** No new car is started after `stopAt` (one car's 20 photos can take over
+ * a minute); cars not reached are left for the next run. */
+export async function importCarFeed(admin: SupabaseClient, feedUrl: string, ownerId: string, stopAt: number): Promise<ImportResult> {
   const download = await safeFetch(feedUrl.trim(), MAX_BYTES, DOWNLOAD_TIMEOUT_MS);
-  if ("failed" in download) return { ok: false, error: `Downloading the car file failed: ${download.failed}` };
+  if ("failed" in download) return { ok: false, error: DOWNLOAD_ERRORS[download.failed] ?? "The file couldn't be downloaded." };
   const file = checkFeedFile(new TextDecoder().decode(download.bytes));
   // Nothing is archived for an unreadable or empty file.
-  if (file.fileProblem) return { ok: false, error: `The car file can't be used: ${file.fileProblem.key}` };
+  if (file.fileProblem) return { ok: false, error: "The link opened, but what's there isn't a car file Milhaus can read, or it has no cars in it." };
 
   const existing = await feedListings(admin, ownerId);
   // Known cars first: they're quick, and a wrong price matters more than
@@ -179,7 +162,6 @@ export async function importCarFeed(admin: SupabaseClient, feedUrl: string, owne
 
   let created = 0;
   let updated = 0;
-  let waitingForPayment = 0;
   let restored = 0;
   let notReached = 0;
   const failed: string[] = [];
@@ -191,14 +173,13 @@ export async function importCarFeed(admin: SupabaseClient, feedUrl: string, owne
     }
     // One bad car mustn't stop the rest.
     try {
-      const saved = await saveFeedCar(admin, ownerId, car, { locate: false });
+      const saved = await saveFeedCar(admin, ownerId, car, { locate: false, free: true });
       if (saved.outcome === "failed") {
         failed.push(car.feedId);
         continue;
       }
       if (saved.outcome === "created") created += 1;
       else updated += 1;
-      if (saved.needsPayment) waitingForPayment += 1;
       const before = existing.get(car.feedId);
       // Moved to another lot: look its place up again.
       if (before && before.city !== car.city) {
@@ -231,23 +212,21 @@ export async function importCarFeed(admin: SupabaseClient, feedUrl: string, owne
   }
 
   let renewed = 0;
-  if ((await getPostingPrice("car")) === null) {
-    const renewBy = Date.now() + RENEW_BEFORE_MS;
-    // Read again: cars may have been archived or restored above.
-    const due = [...(await feedListings(admin, ownerId)).values()].filter(
-      (listing) =>
-        inFile.has(listing.feed_id) &&
-        (listing.status === "expired" ||
-          (listing.status === "active" && listing.expires_at !== null && new Date(listing.expires_at).getTime() < renewBy)),
-    );
-    for (const listing of due) {
-      try {
-        await extendExpiry(admin as Parameters<typeof extendExpiry>[0], [listing.id]);
-        renewed += 1;
-      } catch (error) {
-        console.error(`import-cars: renewing ${listing.feed_id}:`, error);
-        failed.push(listing.feed_id);
-      }
+  const renewBy = Date.now() + RENEW_BEFORE_MS;
+  // Read again: cars may have been archived or restored above.
+  const due = [...(await feedListings(admin, ownerId)).values()].filter(
+    (listing) =>
+      inFile.has(listing.feed_id) &&
+      (listing.status === "expired" ||
+        (listing.status === "active" && listing.expires_at !== null && new Date(listing.expires_at).getTime() < renewBy)),
+  );
+  for (const listing of due) {
+    try {
+      await extendExpiry(admin as Parameters<typeof extendExpiry>[0], [listing.id]);
+      renewed += 1;
+    } catch (error) {
+      console.error(`import-cars: renewing ${listing.feed_id}:`, error);
+      failed.push(listing.feed_id);
     }
   }
 
@@ -258,7 +237,6 @@ export async function importCarFeed(admin: SupabaseClient, feedUrl: string, owne
     carsInFile: file.rows.length,
     created,
     updated,
-    waitingForPayment,
     restored,
     renewed,
     removed,
@@ -267,6 +245,6 @@ export async function importCarFeed(admin: SupabaseClient, feedUrl: string, owne
     failed,
     invalid: file.rows
       .filter((row) => !row.car)
-      .map((row) => ({ id: row.id, problems: row.problems.map((p) => [p.key, ...Object.values(p.values ?? {})].join(": ")) })),
+      .map((row) => ({ id: row.id, problems: row.problems.map((p) => problemText(p.key as Parameters<typeof problemText>[0], p.values ?? {})) })),
   };
 }

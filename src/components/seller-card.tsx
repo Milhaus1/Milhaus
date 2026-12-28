@@ -50,6 +50,7 @@ export function SellerCard({
   const whatsappHref = profileWhatsappLink(
     seller.contactPhone,
     t("whatsappMessage", { title: listingTitle, url: listingUrl ?? "" }).trim(),
+    seller.contactWhatsapp,
   );
 
   return (

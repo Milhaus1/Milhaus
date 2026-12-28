@@ -62,7 +62,7 @@ const inNameOrder = (files: File[]) =>
 const isUsableImage = (file: File) => /^image\/(jpeg|png|webp)$/.test(file.type) && file.size <= MAX_PHOTO_BYTES;
 const extension = (file: File) => file.name.split(".").pop()?.toLowerCase() || "jpg";
 
-export function BulkCarUpload({ priceEur }: { priceEur: number | null }) {
+export function BulkCarUpload({ priceEur, dealerId }: { priceEur: number | null; /** An admin uploading for this dealer (Admin → Dealers). */ dealerId?: string }) {
   const t = useTranslations("BulkCarUpload");
   const tForm = useTranslations("ListingForm");
   const [source, setSource] = useState<string | null>(null);
@@ -194,7 +194,7 @@ export function BulkCarUpload({ priceEur }: { priceEur: number | null }) {
     } catch {
       failed = files.length - urls.length;
     }
-    await attachBulkPhotos(listingId, urls).catch(() => false);
+    await attachBulkPhotos(listingId, urls, dealerId).catch(() => false);
     return failed;
   }
 
@@ -208,7 +208,7 @@ export function BulkCarUpload({ priceEur }: { priceEur: number | null }) {
       try {
         // The original entry, not the checked one: the server checks it
         // itself rather than trusting the browser's version.
-        result = await saveBulkCar(row.raw, confirmed, own.length > 0);
+        result = await saveBulkCar(row.raw, confirmed, own.length > 0, dealerId);
         if (result.outcome !== "failed" && own.length > 0) {
           result = { ...result, ownPhotosFailed: await uploadOwnPhotos(result.listingId, own) };
         }
@@ -482,9 +482,16 @@ export function BulkCarUpload({ priceEur }: { priceEur: number | null }) {
               </NextLink>
             </>
           ) : (
+            dealerId ? (
+              // Admin pages are English-only and live outside [locale].
+              <NextLink href={`/admin/dealers/${dealerId}`} className="mt-3 inline-block rounded bg-ink px-5 py-2.5 text-sm font-semibold text-paper">
+                Back to the dealer
+              </NextLink>
+            ) : (
             <Link href="/my-listings" className="mt-3 inline-block rounded bg-ink px-5 py-2.5 text-sm font-semibold text-paper">
               {t("goToMyListings")}
             </Link>
+            )
           )}
         </div>
       )}
