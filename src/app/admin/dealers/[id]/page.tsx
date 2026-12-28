@@ -61,7 +61,7 @@ function ImportReport({ result, at }: { result: ImportResult; at: string | null 
     ["new", result.created],
     ["updated", result.updated],
     ["back online", result.restored],
-    ["taken offline, no longer in the file", result.removed],
+    ["taken offline (no longer in the file, or priced too low)", result.removed],
   ];
   return (
     <div className="rounded-md border border-canvas-deep bg-canvas/40 p-3 text-sm text-charcoal">
@@ -72,14 +72,14 @@ function ImportReport({ result, at }: { result: ImportResult; at: string | null 
       {result.notReached > 0 && <p className="mt-1">{result.notReached} cars didn&apos;t fit into this run. Start it again to load the rest.</p>}
       {result.removalHeldBack > 0 && (
         <p className="mt-1 font-semibold text-rust">
-          {result.removalHeldBack} live cars are missing from the file. That&apos;s more than half, so nothing was taken
+          {result.removalHeldBack} live cars are missing from the file or priced too low. That&apos;s more than half, so nothing was taken
           offline. Ask the dealer whether the file is complete.
         </p>
       )}
       {result.failed.length > 0 && <p className="mt-1 text-rust">Couldn&apos;t be saved: {result.failed.join(", ")}</p>}
       {result.invalid.length > 0 && (
         <details className="mt-1">
-          <summary className="cursor-pointer font-semibold text-rust">{result.invalid.length} cars skipped because of a mistake in the file</summary>
+          <summary className="cursor-pointer font-semibold text-rust">{result.invalid.length} cars skipped because of their price or a mistake in the file</summary>
           <ul className="mt-1 list-disc pl-5">
             {result.invalid.map((car, index) => (
               <li key={index}>

@@ -193,8 +193,11 @@ export async function importCarFeed(admin: SupabaseClient, feedUrl: string, owne
   }
 
   // Compared with every stock number in the file, including cars with a
-  // mistake in them: those are still for sale.
-  const inFile = new Set(file.rows.map((row) => row.id));
+  // mistake in them: those are still for sale. Not so a car under the
+  // minimum price: its ad comes down until the dealer gives a real price.
+  const inFile = new Set(
+    file.rows.filter((row) => !row.problems.some((p) => p.key === "priceTooLow")).map((row) => row.id),
+  );
   const live = [...existing.values()].filter((listing) => listing.status === "active");
   const gone = live.filter((listing) => !inFile.has(listing.feed_id));
   const suspicious = gone.length > ALWAYS_REMOVABLE && gone.length > live.length * MAX_REMOVED_SHARE;

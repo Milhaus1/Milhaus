@@ -1170,6 +1170,7 @@
       "tooManyCars": "Höchstens {max} Autos pro Datei. Bitte in kleinere Dateien aufteilen.",
       "missingField": "Fehlt: {field}",
       "badValue": "Ungültig: {field}",
+      "priceTooLow": "Der Preis {price} liegt unter dem Mindestpreis von {min}.",
       "unknownBase": "Unbekannter Stützpunkt: {base}",
       "newCarEnergy": "Neuwagen: Energieangaben (Kraftstoff, Verbrauch, CO₂ und CO₂-Klasse) sind gesetzlich vorgeschrieben.",
       "duplicateId": "Bestandsnummer {id} steht zweimal in der Datei.",

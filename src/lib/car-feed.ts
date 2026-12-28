@@ -96,6 +96,10 @@ function text(value: unknown): string | null {
   return null;
 }
 
+/** Cars below this aren't loaded from a file (Charlie's side, 2026-12-28):
+ * the first dealer file had a car at $1, a placeholder and not a price. */
+export const MIN_FEED_PRICE = 500;
+
 function wholeNumber(value: unknown): number | null {
   const n = typeof value === "string" && value.trim() !== "" ? Number(value) : value;
   return typeof n === "number" && Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
@@ -187,6 +191,7 @@ export function checkFeedCar(input: unknown, position: number): FeedRow {
   const price = wholeNumber(raw.price);
   if (!present(raw.price)) missing("price");
   else if (price === null || price === 0) bad("price");
+  else if (price < MIN_FEED_PRICE) problems.push({ key: "priceTooLow", values: { price: `$${price}`, min: `$${MIN_FEED_PRICE}` } });
 
   const originalPrice = present(raw.original_price) ? wholeNumber(raw.original_price) : null;
   if (present(raw.original_price) && originalPrice === null) bad("original_price");

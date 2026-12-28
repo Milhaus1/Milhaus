@@ -1170,6 +1170,7 @@
       "tooManyCars": "Up to {max} cars per file. Please split it into smaller files.",
       "missingField": "Missing: {field}",
       "badValue": "Not valid: {field}",
+      "priceTooLow": "Price {price} is below the {min} minimum.",
       "unknownBase": "Unknown base: {base}",
       "newCarEnergy": "New car: needs its energy figures (fuel type, consumption, CO₂ and CO₂ class) by German law.",
       "duplicateId": "Stock number {id} is in the file twice.",

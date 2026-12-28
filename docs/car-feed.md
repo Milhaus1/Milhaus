@@ -63,6 +63,8 @@ another (code: `src/lib/dealers.ts`, `src/lib/car-feed-import.ts`).
   archived or marked sold by hand are left alone.
 - Nothing is archived if the file can't be read, is empty, or would take
   down more than half of the live cars.
+- A car priced under $500 is skipped, and its ad comes down until the
+  file has a real price (`MIN_FEED_PRICE` in `src/lib/car-feed.ts`).
 - An ad whose car is still in the file renews itself for another 30 days.
 - A dealer without a link: "Upload a file" on their page opens the normal
   upload, saving to their account. Each upload gives its cars 30 days.
@@ -89,7 +91,7 @@ another (code: `src/lib/dealers.ts`, `src/lib/car-feed-import.ts`).
 | `condition` | yes | `"new"` or `"used"`. |
 | `mileage` | yes | Whole number, in the unit given in `mileage_unit`. |
 | `mileage_unit` | yes | `"mi"` or `"km"`. Cars are listed in **miles** on Milhaus: km is converted to miles, miles are shown exactly as given (the car's page adds km in brackets). |
-| `price` | yes | Asking price, whole US dollars, no symbol: `48990`. |
+| `price` | yes | Asking price, whole US dollars, no symbol: `48990`. Cars under $500 are not loaded. |
 | `original_price` | no | List price before the discount (MSRP). Milhaus shows "Save $X" when it's higher than `price`. Don't send the saving itself. |
 | `out_the_door_price` | no | Everything the buyer pays, fees and registration included. |
 | `packages` | no | List of text, one package each: `["M Sport Package"]`. |
