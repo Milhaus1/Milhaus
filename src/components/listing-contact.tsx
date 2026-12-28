@@ -41,7 +41,7 @@ export function ListingContact({
   const whatsapp = noWhatsapp
     ? null
     : whatsappHref ??
-    profileWhatsappLink(phone, t("whatsappMessage", { title: listingTitle, url: listingUrl ?? "" }).trim());
+    profileWhatsappLink(phone, t("whatsappMessage", { title: listingTitle, url: listingUrl ?? "" }).trim(), seller?.contactWhatsapp);
 
   return (
     <div className="mt-5 flex flex-col gap-2.5">

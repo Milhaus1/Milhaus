@@ -28,7 +28,14 @@ export const WHATSAPP_LOGO_PATH =
  * landline, which can't have WhatsApp — so numbers that are German but
  * not mobile (mobiles start 015, 016 or 017) get no button, only the
  * phone link. Numbers from other countries (e.g. a US cell) get one. */
-export function profileWhatsappLink(phone: string | null | undefined, message?: string): string | null {
+export function profileWhatsappLink(
+  phone: string | null | undefined,
+  message?: string,
+  /** A number entered as WhatsApp wins, and may be a landline (WhatsApp Business). */
+  whatsapp?: string | null,
+): string | null {
+  const own = whatsappLink(whatsapp, message);
+  if (own) return own;
   const link = whatsappLink(phone, message);
   if (!link) return null;
   const digits = link.slice("https://wa.me/".length).split("?")[0];

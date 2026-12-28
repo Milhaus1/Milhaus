@@ -139,6 +139,13 @@ export default async function AdminPage() {
                   </span>
                 )}
               </Link>
+              {/* Dealers whose ads Charlie runs for them (2026-12-28). */}
+              <Link
+                href="/admin/dealers"
+                className="rounded-md border border-canvas-deep px-5 py-2.5 text-sm font-semibold text-ink-soft transition-[transform] hover:-translate-y-px hover:border-ink hover:text-ink"
+              >
+                Dealers
+              </Link>
               <Link
                 href="/admin/users"
                 className="rounded-md border border-canvas-deep px-5 py-2.5 text-sm font-semibold text-ink-soft transition-[transform] hover:-translate-y-px hover:border-ink hover:text-ink"

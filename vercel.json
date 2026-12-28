@@ -4,6 +4,10 @@
     {
       "path": "/api/cron/expire-listings",
       "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/import-cars",
+      "schedule": "*/15 3-5 * * *"
     }
   ]
 }

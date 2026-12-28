@@ -49,9 +49,27 @@ upload page offers as a download.
   export (purchase costs, holds, contracts) is read. A linked export may
   be up to 100 MB; it's converted on the server.
 
-**Not built yet:** fetching the file automatically from a dealer's web
-address, and taking down cars that drop out of it. A car that's sold is
-marked sold from My Listings, as for any other ad.
+## Automatic import (2026-12-27; for several dealers since 2026-12-28)
+
+For dealers set up in **Admin → Dealers**: paste the file's fixed link there
+and switch the nightly import on. `/api/cron/import-cars` runs every 15
+minutes between 03:00 and 06:00 UTC and works through the dealers one after
+another (code: `src/lib/dealers.ts`, `src/lib/car-feed-import.ts`).
+
+- Known stock numbers are updated, new cars go live. Always free, whatever
+  the posting price: these dealers are billed directly.
+- A live ad whose car is no longer in the file is archived. If the car
+  comes back, the ad goes live again with the time it had left. Ads
+  archived or marked sold by hand are left alone.
+- Nothing is archived if the file can't be read, is empty, or would take
+  down more than half of the live cars.
+- A car priced under $500 is skipped, and its ad comes down until the
+  file has a real price (`MIN_FEED_PRICE` in `src/lib/car-feed.ts`).
+- An ad whose car is still in the file renews itself for another 30 days.
+- A dealer without a link: "Upload a file" on their page opens the normal
+  upload, saving to their account. Each upload gives its cars 30 days.
+- Needs the migrations `20261227120000_add_feed_removed_at.sql` and
+  `20261228130000_add_dealers.sql` run first.
 
 ## The file
 
@@ -73,7 +91,7 @@ marked sold from My Listings, as for any other ad.
 | `condition` | yes | `"new"` or `"used"`. |
 | `mileage` | yes | Whole number, in the unit given in `mileage_unit`. |
 | `mileage_unit` | yes | `"mi"` or `"km"`. Cars are listed in **miles** on Milhaus: km is converted to miles, miles are shown exactly as given (the car's page adds km in brackets). |
-| `price` | yes | Asking price, whole US dollars, no symbol: `48990`. |
+| `price` | yes | Asking price, whole US dollars, no symbol: `48990`. Cars under $500 are not loaded. |
 | `original_price` | no | List price before the discount (MSRP). Milhaus shows "Save $X" when it's higher than `price`. Don't send the saving itself. |
 | `out_the_door_price` | no | Everything the buyer pays, fees and registration included. |
 | `packages` | no | List of text, one package each: `["M Sport Package"]`. |
@@ -107,6 +125,5 @@ refused, not listed.
 
 - A lower price per car for big uploads? Today each car pays the normal
   car posting price from Admin → Pricing.
-- Fetching the file automatically (see "Not built yet" above).
 - Whether prices in euros should be accepted (cars on Milhaus are shown in
   US dollars today).

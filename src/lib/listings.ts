@@ -187,6 +187,8 @@ export interface SellerProfile {
   displayName: string | null;
   contactEmail: string | null;
   contactPhone: string | null;
+  /** Only when it isn't the phone number (dealers with a landline, 2026-12-28). */
+  contactWhatsapp: string | null;
   photoUrl: string | null;
   /** Wide banner shown behind the avatar on /sellers/[id] — same
    * relationship as a business's coverImageUrl to its logoUrl. */
@@ -217,7 +219,7 @@ export async function getSellerProfile(ownerId: string): Promise<SellerProfile |
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "display_name, contact_email, contact_phone, photo_url, cover_image_url, bio, website_url, business_logo_url, is_individual_lister, role",
+      "display_name, contact_email, contact_phone, contact_whatsapp, photo_url, cover_image_url, bio, website_url, business_logo_url, is_individual_lister, role",
     )
     .eq("id", ownerId)
     .maybeSingle();
@@ -227,6 +229,7 @@ export async function getSellerProfile(ownerId: string): Promise<SellerProfile |
     displayName: data.display_name as string | null,
     contactEmail: data.contact_email as string | null,
     contactPhone: data.contact_phone as string | null,
+    contactWhatsapp: data.contact_whatsapp as string | null,
     photoUrl: data.photo_url as string | null,
     coverImageUrl: data.cover_image_url as string | null,
     bio: data.bio as string | null,
