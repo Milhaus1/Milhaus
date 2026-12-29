@@ -12,6 +12,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createEvent } from "@/app/admin/events/actions";
 import { EventTimeFields } from "@/app/admin/events/event-time-fields";
+import { KeepForm } from "@/components/keep-form";
 import { BASE_NAMES } from "@/lib/bases";
 import { EVENT_CATEGORIES, EVENT_CATEGORY_ADMIN_LABELS } from "@/lib/events";
 import { isAdminRole } from "@/lib/roles";
@@ -45,7 +46,7 @@ export default async function AdminNewEventPage() {
         <h1 className="mb-2 font-display text-3xl font-semibold text-ink">Add an event</h1>
         <p className="mb-8 text-ink-soft">Shows up on the public Events page right away.</p>
 
-        <form action={createEvent} className="flex flex-col gap-5">
+        <KeepForm action={createEvent} submitLabel="Save event" busyLabel="Saving…">
           <div>
             <label htmlFor="title" className={labelClass}>
               Title
@@ -125,11 +126,18 @@ export default async function AdminNewEventPage() {
               <input
                 id="organizerUrl"
                 name="organizerUrl"
-                type="url"
-                placeholder="https://…"
+                inputMode="url"
+                placeholder="www.example.de"
                 className={inputClass}
               />
             </div>
+          </div>
+
+          <div>
+            <label htmlFor="venue" className={labelClass}>
+              Place (optional)
+            </label>
+            <input id="venue" name="venue" maxLength={200} placeholder="e.g. Haus des Waldes, Königsträßle 74" className={inputClass} />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -182,14 +190,7 @@ export default async function AdminNewEventPage() {
               className="w-full text-sm text-ink-soft file:mr-3 file:rounded-md file:border-0 file:bg-canvas-deep file:px-3 file:py-2 file:text-sm file:font-medium file:text-ink"
             />
           </div>
-
-          <button
-            type="submit"
-            className="mt-2 w-fit rounded-md bg-brass px-5 py-2.5 text-sm font-semibold text-paper transition-[transform,box-shadow] hover:-translate-y-px hover:bg-brass-deep"
-          >
-            Save event
-          </button>
-        </form>
+        </KeepForm>
       </div>
     </main>
   );

@@ -32,12 +32,13 @@ import { FilterCluster } from "@/components/filter-cluster";
 import { ListingCard } from "@/components/listing-card";
 import { PriceRangeFields } from "@/components/price-range-fields";
 import { RadiusChoice } from "@/components/radius-choice";
+import { SaveAlertButton } from "@/components/save-alert-button";
 import { SearchNoResultsAlert } from "@/components/search-no-results-alert";
 import { Link } from "@/i18n/navigation";
 import { AMENITY_KEYS, type AmenityKey } from "@/lib/amenities";
-import { BASE_NAMES, DEFAULT_RADIUS_KM, isNearBase, nearestKm } from "@/lib/bases";
+import { BASE_NAMES, DEFAULT_RADIUS_KM, nearestKm } from "@/lib/bases";
 import { firstPhotoIndices } from "@/lib/priority-indices";
-import { matchesListing } from "@/lib/search-matching";
+import { cleanFilters, matchesFilters, type SearchFilters } from "@/lib/saved-search";
 import type { Listing, OfferType } from "@/lib/types";
 import { AVAILABLE_TO_FILTER_KEYS, type AvailableToFilterKey, useListingFilters } from "@/lib/use-listing-filters";
 
@@ -93,7 +94,7 @@ export function ListingsGrid({
    * homes. Changes where "List your home" links go, hides Available to
    * and Pet friendly for sale, and adds Guests for temporary living. */
   offer?: OfferType;
-  /** null = signed-out visitor (no hearts at all); array (possibly
+  /** null = signed-out visitor (empty hearts that lead to sign-in); array (possibly
    * empty) = signed in, these listing IDs are favorited. */
   favoriteIds: string[] | null;
   /** Carried over from the homepage's unified search bar (?q=) when a
@@ -183,34 +184,24 @@ export function ListingsGrid({
     return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
   }
 
-  const filtered = useMemo(() => {
-    const q = keyword.trim().toLowerCase();
-    return listings.filter((listing) => {
-      if (activeBases.length > 0 && !activeBases.some((base) => isNearBase(listing, base, radiusKm))) return false;
-      if (minBedrooms > 0 && listing.bedrooms != null && listing.bedrooms < minBedrooms) return false;
-      if (minGuests > 0 && listing.maxGuests != null && listing.maxGuests < minGuests) return false;
-      // "I need to move in by this date" — a listing works if it's
-      // already available, or becomes available on/before that date.
-      // A listing with no availableFrom set stays in rather than getting
-      // hidden by missing data.
-      if (moveIn && listing.availableFrom && listing.availableFrom > moveIn) return false;
-      // AND, not OR — "garage + garden" means both, matching how real
-      // estate filters usually read (each additional check narrows the
-      // results further, rather than broadening them).
-      if (activeAmenities.some((key) => !listing.amenities.includes(key))) return false;
-      if (priceMin != null && listing.priceEurMonth < priceMin) return false;
-      if (priceMax != null && listing.priceEurMonth > priceMax) return false;
-      // OR within this group — ticking both badges means "either one",
-      // unlike amenities' AND (a home can only have one of these).
-      if (
-        activeAvailableTo.length > 0 &&
-        !activeAvailableTo.includes(listing.availableTo as AvailableToFilterKey)
-      )
-        return false;
-      if (!q) return true;
-      return matchesListing(listing, q);
-    });
-  }, [listings, keyword, activeBases, radiusKm, minBedrooms, minGuests, moveIn, activeAmenities, priceMin, priceMax, activeAvailableTo]);
+  // The search as it's applied right now: filters the grid and is what
+  // "Email me new matches" saves.
+  const search = useMemo<SearchFilters>(
+    () => ({
+      q: keyword,
+      bases: activeBases,
+      km: radiusKm,
+      bedrooms: minBedrooms,
+      guests: minGuests,
+      moveIn,
+      amenities: activeAmenities,
+      priceMin: priceMin ?? undefined,
+      priceMax: priceMax ?? undefined,
+      availableTo: activeAvailableTo,
+    }),
+    [keyword, activeBases, radiusKm, minBedrooms, minGuests, moveIn, activeAmenities, priceMin, priceMax, activeAvailableTo],
+  );
+  const filtered = useMemo(() => listings.filter((listing) => matchesFilters(listing, search)), [listings, search]);
 
   // Favorited listings first — a stable sort (Array.prototype.sort is
   // stable per spec) so everything else keeps its existing relative
@@ -391,14 +382,22 @@ export function ListingsGrid({
         </FilterCluster>
       </FilterBar>
 
+      {/* key: another search is another alert. */}
+      <SaveAlertButton
+        key={JSON.stringify(cleanFilters(offer, search))}
+        kind={offer}
+        filters={cleanFilters(offer, search)}
+        signedIn={favoriteIds !== null}
+      />
+
       {!noResults && (
-        <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
           {sorted.map((listing, index) => (
             <ListingCard
               key={listing.id}
               listing={listing}
               photoGradient={PHOTO_GRADIENTS[index % PHOTO_GRADIENTS.length]}
-              isFavorited={favoriteIds ? favoriteIdSet.has(listing.id) : undefined}
+              isFavorited={favoriteIdSet.has(listing.id)}
               priority={priorityIndices.has(index)}
             />
           ))}

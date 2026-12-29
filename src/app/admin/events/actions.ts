@@ -1,9 +1,7 @@
 // src/app/admin/events/actions.ts
-// Create/edit/toggle/delete for the Events calendar — Charlie hand-enters
-// every event himself (his ask, via Terry: no self-serve submission, no
-// review queue, modeled on the businesses directory but without its
-// consent-verification system — this is public event info Charlie is
-// choosing to publish, not a third party's private contact details).
+// Create/edit/approve/hide/delete for the Events page. Charlie enters events
+// himself (his ask, 2026-10-14); since 2026-12-29 visitors can also send one
+// in (src/app/[locale]/post-event), which waits here to be approved.
 // Authorization is enforced by the events RLS policies (admin-only
 // writes), not re-checked here — same pattern as the businesses actions.
 
@@ -12,53 +10,10 @@
 import { locateLater } from "@/lib/geocode";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { eventMoment } from "@/lib/event-times";
+import type { FormResult } from "@/components/keep-form";
+import { problemText, readEventInput } from "@/lib/event-input";
 import { isEventCategory } from "@/lib/events";
 import { createClient } from "@/lib/supabase/server";
-
-/** The organizer as shown on the site. Terry's ask, 2026-11-21: Charlie
- * often knows an event's website but not who runs it, so the name may be
- * left empty and the website's address stands in for it —
- * "https://www.punschwald.de/stuttgart/" shows as "punschwald.de". It's
- * saved into organizer_name (a required column), so the event cards, the
- * Organizer filter and search all pick it up with no further changes.
- * Returns null when there's neither a name nor a usable website. */
-function organizerLabel(name: string | null | undefined, url: string | null | undefined): string | null {
-  if (name) return name;
-  if (!url) return null;
-  try {
-    return new URL(url).hostname.replace(/^www\./, "") || null;
-  } catch {
-    return null;
-  }
-}
-
-const ORGANIZER_MISSING = "Enter the organizer's name or their website (or both).";
-
-/** The event's start and end from the form's separate date and time boxes
- * (2026-11-25 — see src/lib/event-times.ts for why they're separate and
- * why times are read as German time). An end time with no end date means
- * the same day ("4 PM to 9 PM"); an end date needs a closing time.
- * Returns an error message for Charlie instead when something's missing. */
-function readEventTimes(formData: FormData): { startsAt: Date; endsAt: Date | null } | string {
-  const text = (name: string) => (formData.get(name) as string | null)?.trim() || null;
-  const startDate = text("startDate");
-  const startTime = text("startTime");
-  const endDate = text("endDate");
-  const endTime = text("endTime");
-  if (!startDate) return "Enter the date the event starts.";
-  if (!startTime) return "Enter the time the event starts.";
-  const startsAt = eventMoment(startDate, startTime);
-  if (!startsAt) return "The start date or time isn't a real date or time.";
-  if (endDate && !endTime) return "Enter the time the event ends on its last day.";
-  let endsAt: Date | null = null;
-  if (endTime) {
-    endsAt = eventMoment(endDate ?? startDate, endTime);
-    if (!endsAt) return "The end date or time isn't a real date or time.";
-    if (endsAt <= startsAt) return "The end has to be after the start.";
-  }
-  return { startsAt, endsAt };
-}
 
 function revalidateEventPaths() {
   revalidatePath("/admin/events");
@@ -84,21 +39,13 @@ async function uploadEventImage(
   return data.publicUrl;
 }
 
-/** Admin → Events → Add an event, with optional cover image and photos. */
-export async function createEvent(formData: FormData) {
-  const title = (formData.get("title") as string | null)?.trim();
-  const organizerUrl = (formData.get("organizerUrl") as string | null)?.trim() || null;
-  const organizerName = organizerLabel((formData.get("organizerName") as string | null)?.trim(), organizerUrl);
-  const city = (formData.get("city") as string | null)?.trim();
-  const times = readEventTimes(formData);
-  if (!title) throw new Error("Title is required.");
-  if (!organizerName) throw new Error(ORGANIZER_MISSING);
-  if (!city) throw new Error("City is required.");
-  if (typeof times === "string") throw new Error(times);
-  // Required for new events (Charlie's categories ask, 2026-11-09), so
-  // every new event shows up under one of the /events "Type" filters.
-  const category = formData.get("category");
-  if (!isEventCategory(category)) throw new Error("Choose a category.");
+/** Admin → Events → Add an event, with optional cover image and photos.
+ * Says what's wrong on the form itself and keeps what was typed (until
+ * 2026-12-29 a mistake led to an error screen, and a saved event gave no
+ * sign that it had been saved). */
+export async function createEvent(_previous: FormResult, formData: FormData): Promise<FormResult> {
+  const input = readEventInput(formData);
+  if (!input.ok) return { error: problemText(input.problem) };
 
   const supabase = await createClient();
   const eventId = crypto.randomUUID();
@@ -115,26 +62,19 @@ export async function createEvent(formData: FormData) {
 
   const { error } = await supabase.from("events").insert({
     id: eventId,
-    title,
-    description: (formData.get("description") as string | null) || null,
+    ...input.row,
     location_details: (formData.get("locationDetails") as string | null)?.trim() || null,
     good_to_know: (formData.get("goodToKnow") as string | null)?.trim() || null,
-    organizer_name: organizerName,
-    organizer_url: organizerUrl,
-    city,
-    base: (formData.get("base") as string | null) || null,
-    category,
-    starts_at: times.startsAt.toISOString(),
-    ends_at: times.endsAt ? times.endsAt.toISOString() : null,
     cover_image_url: coverImageUrl,
     photos,
   });
 
-  if (error) throw new Error(error.message);
+  if (error) return { error: error.message };
 
   // On the map for the Events page's distance filter (2026-11-25).
   locateLater("events", eventId);
   revalidateEventPaths();
+  redirect("/admin/events?done=added");
 }
 
 /** Admin → Events → Edit (/admin/events/[id]). Added 2026-11-21: events
@@ -143,27 +83,14 @@ export async function createEvent(formData: FormData) {
  * the cover photo, remove individual pictures, add more. Removed pictures
  * are only dropped from the event; the files stay in storage (the events
  * storage policy is insert-only, and an orphaned picture costs nothing).
- *
- * Times: read as German time by readEventTimes, the same as createEvent
- * (until 2026-11-25 they were stored "as typed" in UTC — see
- * src/lib/event-times.ts for why that changed). */
+ */
 export async function updateEvent(formData: FormData) {
   const id = formData.get("id") as string;
   const back = `/admin/events/${id}`;
   const fail = (message: string): never => redirect(`${back}?error=${encodeURIComponent(message)}`);
 
-  const title = (formData.get("title") as string | null)?.trim();
-  const organizerUrl = (formData.get("organizerUrl") as string | null)?.trim() || null;
-  const organizerName = organizerLabel((formData.get("organizerName") as string | null)?.trim(), organizerUrl);
-  const city = (formData.get("city") as string | null)?.trim();
-  const times = readEventTimes(formData);
-  const category = formData.get("category");
-  if (!title) fail("Title is required.");
-  if (!organizerName) fail(ORGANIZER_MISSING);
-  if (!city) fail("City is required.");
-  if (typeof times === "string") fail(times as string);
-  if (!isEventCategory(category)) fail("Choose a category.");
-  const { startsAt, endsAt } = times as { startsAt: Date; endsAt: Date | null };
+  const input = readEventInput(formData);
+  if (!input.ok) return fail(problemText(input.problem));
 
   const supabase = await createClient();
   const { data: current } = await supabase.from("events").select("photos, cover_image_url").eq("id", id).maybeSingle();
@@ -190,17 +117,9 @@ export async function updateEvent(formData: FormData) {
   const { data: saved, error } = await supabase
     .from("events")
     .update({
-      title,
-      description: (formData.get("description") as string | null)?.trim() || null,
+      ...input.row,
       location_details: (formData.get("locationDetails") as string | null)?.trim() || null,
       good_to_know: (formData.get("goodToKnow") as string | null)?.trim() || null,
-      organizer_name: organizerName,
-      organizer_url: organizerUrl,
-      city,
-      base: (formData.get("base") as string | null) || null,
-      category,
-      starts_at: startsAt.toISOString(),
-      ends_at: endsAt ? endsAt.toISOString() : null,
       cover_image_url: coverImageUrl,
       photos,
     })
@@ -247,6 +166,35 @@ export async function toggleEventActive(formData: FormData) {
   if (error) throw new Error(error.message);
 
   revalidateEventPaths();
+}
+
+/** Admin → Events → "Approve": puts an event a visitor sent in online. */
+export async function approveEvent(formData: FormData) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("events")
+    .update({ pending: false, is_active: true })
+    .eq("id", formData.get("id") as string)
+    .select("id");
+  if (error) throw new Error(error.message);
+  if (!data?.length) throw new Error("That didn't save — you may need to sign in again.");
+  revalidateEventPaths();
+  redirect("/admin/events?done=approved");
+}
+
+/** Admin → Events → "Approve all": the waiting events shown on the page. */
+export async function approveAllEvents(formData: FormData) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("events")
+    .update({ pending: false, is_active: true })
+    .in("id", formData.getAll("id") as string[])
+    .eq("pending", true)
+    .select("id");
+  if (error) throw new Error(error.message);
+  if (!data?.length) throw new Error("That didn't save — you may need to sign in again.");
+  revalidateEventPaths();
+  redirect("/admin/events?done=approved");
 }
 
 /** Admin → Events → "Delete". */

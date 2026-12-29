@@ -6,7 +6,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { moveCars, saveFeed, setSignIn, takeCarsOffline, updateDealer } from "@/app/admin/dealers/actions";
+import { moveCars, saveFeed, setSignIn, takeCarsOffline, updateDealer, updateSocialNote } from "@/app/admin/dealers/actions";
 import { Avatar } from "@/components/avatar";
 import { adminButtonClass, adminInputClass } from "@/components/dealer-form-styles";
 import { DealerFields } from "@/components/dealer-form";
@@ -281,6 +281,24 @@ export default async function AdminDealerPage({ params, searchParams }: { params
           <p className="mb-4 text-sm text-ink-soft">
             Their OK to publish: {dealer.permissionNote} (noted {dateFormatter.format(new Date(dealer.permissionAt))})
           </p>
+          <form action={updateSocialNote} className="mb-6 flex flex-col gap-2">
+            <input type="hidden" name="id" value={id} />
+            <label htmlFor="socialNote" className="text-sm font-semibold text-ink">
+              Their written OK for photos on Milhaus&apos;s Instagram and Facebook: where is it saved?
+            </label>
+            <div className="flex flex-wrap gap-3">
+              <input
+                id="socialNote"
+                name="socialNote"
+                defaultValue={dealer.socialNote ?? ""}
+                placeholder="Leave empty if they haven't agreed"
+                className={`${adminInputClass} min-w-0 flex-1`}
+              />
+              <button type="submit" className={adminButtonClass}>
+                Save
+              </button>
+            </div>
+          </form>
           {(live ?? 0) > 0 && (
             <form action={takeCarsOffline} className="flex flex-col gap-3">
               <input type="hidden" name="id" value={id} />

@@ -164,10 +164,28 @@ export async function createDealer(_previous: DealerFormState, formData: FormDat
     permission_note: permissionNote,
     permission_at: new Date().toISOString(),
     permission_by: adminId,
+    ...socialNote(formData),
   });
   if (dealerError) return undo(dealerError.message);
 
   back(id, "done", picture && !photoUrl ? "Dealer added, but the picture didn't upload. Try it again below." : "Dealer added. Now add their cars below.");
+}
+
+/** Where the dealer's written OK for Instagram and Facebook is saved
+ * (2026-12-29); empty means they haven't agreed. */
+function socialNote(formData: FormData) {
+  const note = text(formData, "socialNote") || null;
+  return { social_note: note, social_note_at: note ? new Date().toISOString() : null };
+}
+
+export async function updateSocialNote(formData: FormData) {
+  await requireAdmin();
+  const id = text(formData, "id");
+  const values = socialNote(formData);
+  const { error } = await createAdminClient().from("dealers").update(values).eq("id", id);
+  if (error) back(id, "error", error.message);
+  revalidatePath("/admin/social");
+  back(id, "done", values.social_note ? "Saved. Their photos are now under Instagram photos." : "Saved. Their photos may not be used on Instagram or Facebook.");
 }
 
 /** The profile visitors see. */

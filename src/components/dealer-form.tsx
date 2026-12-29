@@ -73,6 +73,18 @@ export function NewDealerForm() {
           placeholder="e.g. Email from Michelle, 28 Dec 2026"
           className={adminInputClass}
         />
+        {/* Asked apart from the rest: publishing the ads doesn't include
+            advertising with them (Terms 12.3). */}
+        <label htmlFor="socialNote" className="mt-3 mb-1 block text-sm font-semibold text-ink">
+          Did they also agree in writing to photos on Milhaus&apos;s Instagram and Facebook? Where is that saved?
+        </label>
+        <input
+          id="socialNote"
+          name="socialNote"
+          defaultValue={state.values.socialNote ?? ""}
+          placeholder="Leave empty if they haven't"
+          className={adminInputClass}
+        />
       </fieldset>
       <label className="flex items-start gap-2.5 text-sm text-charcoal">
         <input type="checkbox" name="useExisting" defaultChecked={state.values.useExisting === "on"} className="mt-1 h-4 w-4" />

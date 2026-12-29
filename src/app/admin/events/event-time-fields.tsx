@@ -4,8 +4,8 @@
 // date-and-time box, and picking a day in Safari filled in the current
 // time, so events showed the time Charlie posted them (Charlie's report,
 // 2026-11-25; the full story is in src/lib/event-times.ts). The time boxes
-// here start empty and the start time must be typed in. Times are German
-// time (readEventTimes in ./actions.ts).
+// here start empty, and since 2026-12-29 may stay empty. Times are German
+// time (readEventInput in src/lib/event-input.ts).
 
 import { eventDay, eventTime } from "@/lib/event-times";
 
@@ -13,7 +13,7 @@ const labelClass = "mb-1 block font-mono text-[0.68rem] uppercase tracking-wider
 const inputClass =
   "w-full rounded-md border border-canvas-deep bg-paper px-3 py-2 text-[0.95rem] text-charcoal placeholder:text-charcoal/40 focus:border-olive focus:outline-none";
 
-export function EventTimeFields({ startsAt, endsAt }: { startsAt?: string | null; endsAt?: string | null }) {
+export function EventTimeFields({ startsAt, endsAt, timeKnown = true }: { startsAt?: string | null; endsAt?: string | null; timeKnown?: boolean }) {
   // Only fill in the end date when it's a different day from the start —
   // a one-day event's end shows as just its time.
   const endDate = endsAt && startsAt && eventDay(endsAt) !== eventDay(startsAt) ? eventDay(endsAt) : "";
@@ -37,14 +37,13 @@ export function EventTimeFields({ startsAt, endsAt }: { startsAt?: string | null
         </div>
         <div>
           <label htmlFor="startTime" className={labelClass}>
-            Starts — time
+            Starts — time (optional)
           </label>
           <input
             id="startTime"
             name="startTime"
             type="time"
-            required
-            defaultValue={startsAt ? eventTime(startsAt) : ""}
+            defaultValue={startsAt && timeKnown ? eventTime(startsAt) : ""}
             className={inputClass}
           />
         </div>
@@ -64,15 +63,16 @@ export function EventTimeFields({ startsAt, endsAt }: { startsAt?: string | null
             id="endTime"
             name="endTime"
             type="time"
-            defaultValue={endsAt ? eventTime(endsAt) : ""}
+            // 23:59 is what's stored when only a last day was given.
+            defaultValue={endsAt && timeKnown && eventTime(endsAt) !== "23:59" ? eventTime(endsAt) : ""}
             className={inputClass}
           />
         </div>
       </div>
       <p className="-mt-2 text-xs text-ink-soft/75">
-        German time. For a one-day event, leave &ldquo;Last day&rdquo; empty and just add the end time. For a
-        market or festival that runs for several days, enter its last day too — it then shows on every day in
-        between on the calendar.
+        German time. Leave the times empty if you don&apos;t know them. For an event over several days, enter its
+        last day too. Anything longer than 7 days shows under &ldquo;Running all season&rdquo; instead of in the
+        daily list.
       </p>
     </fieldset>
   );

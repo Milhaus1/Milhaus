@@ -13,7 +13,7 @@
 // ever reach by browsing shouldn't be crawled/indexed either. Also
 // excluded from sitemap.ts for the same reason.
 
-import { pageMetadata } from "@/lib/seo";
+import { jsonLdHtml, pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -107,7 +107,7 @@ export default async function ServiceDetailPage({ params }: { params: Params }) 
     <main className="flex-1 py-10">
       <TrafficTracker kind="listing" id={listing.id} />
       {/* Static JSON we built above, not user input. */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(jsonLd)} />
       <div className="mx-auto max-w-[860px] px-8">
         <Link href="/services" className="mb-6 inline-block text-sm text-ink-soft hover:text-ink">
           {t("backToServices")}

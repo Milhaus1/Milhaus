@@ -107,6 +107,8 @@ export default async function PostAdPage() {
       priceEur: priceFor(prices.business, false),
       promoFree: promotionCovers(promo, "business"),
     },
+    // Always free, no account needed (2026-12-29).
+    { href: "/post-event", heading: t("eventHeading"), body: t("eventBody"), priceEur: 0, promoFree: false },
   ];
 
   return (

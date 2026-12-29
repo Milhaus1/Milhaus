@@ -16,6 +16,12 @@ type SendEmailInput = {
   /** Where a reply goes instead of the no-reply sender — e.g. an
    * advertiser replying with their artwork. */
   replyTo?: string;
+  /** Plain-text version, for the alert emails (2026-12-29). */
+  text?: string;
+  /** Extra mail headers, e.g. List-Unsubscribe. */
+  headers?: Record<string, string>;
+  /** Resend sends only one email per key within a day. */
+  idempotencyKey?: string;
 };
 
 /** Best-effort: logs and returns false instead of throwing when email
@@ -27,14 +33,15 @@ export async function sendEmail(input: SendEmailInput): Promise<boolean> {
   return (await trySendEmail(input)).ok;
 }
 
-export type SendEmailResult = { ok: true } | { ok: false; reason: string };
+/** `status` is Resend's answer; missing when it was never reached. */
+export type SendEmailResult = { ok: true } | { ok: false; reason: string; status?: number };
 
 /** Same as sendEmail, but says why a send failed, in words Charlie can
  * act on. Split out 2026-11-17 for Admin → Email check: after the
  * handover the site's emails silently stopped, and the only clue was a
  * line in Vercel's logs that nobody could find (the suspect: an API key pasted into EMAIL_FROM,
  * which should be the sender address). */
-export async function trySendEmail({ to, subject, html, replyTo }: SendEmailInput): Promise<SendEmailResult> {
+export async function trySendEmail({ to, subject, html, replyTo, text, headers, idempotencyKey }: SendEmailInput): Promise<SendEmailResult> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
 
@@ -54,8 +61,9 @@ export async function trySendEmail({ to, subject, html, replyTo }: SendEmailInpu
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
+        ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
       },
-      body: JSON.stringify({ from, to, subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
+      body: JSON.stringify({ from, to, subject, html, ...(replyTo ? { reply_to: replyTo } : {}), ...(text ? { text } : {}), ...(headers ? { headers } : {}) }),
     });
 
     if (!response.ok) {
@@ -67,7 +75,7 @@ export async function trySendEmail({ to, subject, html, replyTo }: SendEmailInpu
       } catch {
         // Not JSON — keep the raw text.
       }
-      return { ok: false, reason: `Resend refused it (${response.status}): ${message}` };
+      return { ok: false, reason: `Resend refused it (${response.status}): ${message}`, status: response.status };
     }
     return { ok: true };
   } catch (error) {

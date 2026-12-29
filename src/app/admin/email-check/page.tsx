@@ -10,9 +10,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { sendTestEmail } from "@/app/admin/email-check/actions";
+import { sendSampleAlert, sendTestEmail } from "@/app/admin/email-check/actions";
+import { sampleAlert } from "@/lib/alert-sample";
+import { alertsPerDay } from "@/lib/alerts";
 import { emailSettingsSummary } from "@/lib/email";
+import { eventDay } from "@/lib/event-times";
 import { isAdminRole } from "@/lib/roles";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -47,6 +51,13 @@ export default async function EmailCheckPage({
 
   const { sent, error } = await searchParams;
   const settings = emailSettingsSummary();
+  // Alert emails (2026-12-29): how many go out, and what one looks like.
+  const admin = createAdminClient();
+  const [sample, { count: alertsOn }, { count: sentToday }] = await Promise.all([
+    sampleAlert(),
+    admin.from("saved_searches").select("id", { count: "exact", head: true }).eq("emails", true),
+    admin.from("email_settings").select("user_id", { count: "exact", head: true }).eq("sent_on", eventDay(new Date())),
+  ]);
 
   return (
     <main className="flex-1 py-12">
@@ -102,6 +113,35 @@ export default async function EmailCheckPage({
             Send a test email to info@milhaus.de
           </button>
         </form>
+
+        <h2 className="mb-2 mt-12 font-display text-2xl font-semibold text-ink">Alert emails</h2>
+        <p className="mb-4 max-w-[60ch] text-ink-soft">
+          Visitors get these when something new fits a search they saved, or a saved ad gets cheaper.
+          They go out once a day, around 7:30 in winter and 8:30 in summer.
+        </p>
+        <p className="mb-6 text-ink">
+          <b>{alertsOn ?? 0}</b> saved searches with emails on. <b>{sentToday ?? 0}</b> of at most{" "}
+          <b>{alertsPerDay()}</b> alert emails sent today.
+        </p>
+        {sample ? (
+          <>
+            <p className="mb-2 font-semibold text-ink">This is what one looks like. Subject: {sample.subject}</p>
+            {/* sandbox: a picture of the email; its links go nowhere. */}
+            <iframe
+              title="Sample alert email"
+              srcDoc={sample.html}
+              sandbox=""
+              className="mb-5 h-[900px] w-full rounded-2xl border border-canvas-deep bg-white"
+            />
+            <form action={sendSampleAlert}>
+              <button type="submit" className="min-h-11 rounded-md bg-ink px-5 font-semibold text-paper hover:bg-ink-soft">
+                Send this sample to {user.email}
+              </button>
+            </form>
+          </>
+        ) : (
+          <p className="text-ink-soft">There are no live ads to show a sample with.</p>
+        )}
       </div>
     </main>
   );

@@ -12,11 +12,14 @@ import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { MyBasePicker } from "@/components/my-base-picker";
 import { ProductsGrid } from "@/components/products-grid";
 import { SponsorBannerCarousel } from "@/components/sponsor-banner-carousel";
 import { Link } from "@/i18n/navigation";
 import { getFavoriteListingIds } from "@/lib/favorites-queries";
 import { getActiveListings } from "@/lib/listings";
+import { getMyBase, nearFirst } from "@/lib/my-base";
+import { parseSearchParam } from "@/lib/saved-search";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,21 +32,22 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-type SearchParams = Promise<{ q?: string; base?: string }>;
+type SearchParams = Promise<{ q?: string; base?: string; search?: string }>;
 
 export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
   const t = await getTranslations("ProductsPage");
-  const { q, base } = await searchParams;
+  const { q, base, search } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const myBase = await getMyBase();
   const [listings, favoriteIds] = await Promise.all([getActiveListings("product"), getFavoriteListingIds(user?.id)]);
 
   return (
     <main className="flex-1">
       <SponsorBannerCarousel />
-      <div className="mx-auto max-w-[1600px] px-8 py-8 sm:py-11 lg:py-14">
+      <div className="mx-auto max-w-[1600px] px-5 sm:px-8 py-8 sm:py-11 lg:py-14">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
           <div>
             <h1 className="font-display text-[clamp(1.5rem,7.5vw,2rem)] font-semibold text-ink">{t("heading")}</h1>
@@ -57,11 +61,16 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
           </Link>
         </div>
 
+        <MyBasePicker base={myBase} className="mb-6" />
+
+
         <Suspense fallback={null}>
           <ProductsGrid
-            listings={listings}
+            key={search}
+            listings={nearFirst(listings, myBase)}
             initialQuery={q}
             initialBase={base}
+            initialSearch={parseSearchParam("product", search)}
             favoriteIds={user ? Array.from(favoriteIds) : null}
           />
         </Suspense>

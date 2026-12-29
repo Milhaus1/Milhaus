@@ -5,6 +5,7 @@
 // "use client" component (businesses-grid.tsx) ends up importing it
 // transitively.
 
+import { shuffled } from "@/lib/mix-sellers";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Business, BusinessCategoryKey, BusinessTagKey } from "@/lib/businesses";
@@ -70,10 +71,10 @@ export async function getActiveBusinesses(): Promise<Business[]> {
   return (data ?? []).map(mapRow);
 }
 
-/** Featured active businesses for the homepage's Featured Businesses row. */
+/** Active businesses for the homepage's Services row, others on every
+ * visit (the owner's side, 2026-12-29). */
 export async function getFeaturedBusinesses(limit = 4): Promise<Business[]> {
-  const all = await getActiveBusinesses();
-  return all.slice(0, limit);
+  return shuffled(await getActiveBusinesses()).slice(0, limit);
 }
 
 /** Every business regardless of active state — the admin list. */

@@ -73,6 +73,8 @@ export async function saveBulkCar(
   rightsConfirmed: boolean,
   photosToFollow = false,
   dealerId?: string,
+  /** Their answer to the social media note (Terms 12.3). */
+  socialOk = false,
 ): Promise<BulkCarResult> {
   const userId = await targetAccount(dealerId);
   if (!userId) return { outcome: "failed", reason: "signedOut" };
@@ -84,6 +86,9 @@ export async function saveBulkCar(
   // Shared with the daily automatic import (2026-12-27).
   const admin = createAdminClient();
   const saved = await saveFeedCar(admin, userId, car, { photosToFollow, free: Boolean(dealerId) });
+  if (!dealerId && saved.outcome !== "failed") {
+    await admin.from("listings").update({ social_ok: socialOk, social_ok_at: new Date().toISOString() }).eq("id", saved.listingId);
+  }
   // A dealer without a link has no nightly import to renew their cars, so
   // each upload gives the cars in it 30 days.
   if (dealerId && saved.outcome === "updated") {

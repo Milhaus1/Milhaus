@@ -21,8 +21,9 @@ import { FilterCluster } from "@/components/filter-cluster";
 import { PriceRangeFields } from "@/components/price-range-fields";
 import { RadiusChoice } from "@/components/radius-choice";
 import { ProductListingCard } from "@/components/product-listing-card";
+import { SaveAlertButton } from "@/components/save-alert-button";
 import { SearchNoResultsAlert } from "@/components/search-no-results-alert";
-import { BASE_NAMES, DEFAULT_RADIUS_KM, isNearBase, nearestKm } from "@/lib/bases";
+import { BASE_NAMES, DEFAULT_RADIUS_KM, nearestKm } from "@/lib/bases";
 import {
   CONDITION_KEYS,
   CONDITION_LABELS,
@@ -31,7 +32,7 @@ import {
   type ConditionKey,
 } from "@/lib/product-categories";
 import { firstPhotoIndices } from "@/lib/priority-indices";
-import { matchesListing } from "@/lib/search-matching";
+import { cleanFilters, matchesFilters, type SearchFilters } from "@/lib/saved-search";
 import type { Listing } from "@/lib/types";
 
 const PHOTO_GRADIENTS = [
@@ -61,6 +62,7 @@ export function ProductsGrid({
   listings,
   initialQuery = "",
   initialBase = "",
+  initialSearch,
   favoriteIds,
 }: {
   listings: Listing[];
@@ -68,13 +70,15 @@ export function ProductsGrid({
   /** Carried over from the homepage's unified search bar (?base=) — see
    * cars-grid.tsx's own prop comment. */
   initialBase?: string;
-  /** null = signed-out visitor (no hearts at all); array (possibly
+  /** A saved search opened from an alert email or My Milhaus (?search=). */
+  initialSearch?: SearchFilters | null;
+  /** null = signed-out visitor (empty hearts that lead to sign-in); array (possibly
    * empty) = signed in, these listing IDs are favorited. */
   favoriteIds: string[] | null;
 }) {
   const t = useTranslations("ProductsPage");
   const tFilter = useTranslations("FilterModal");
-  const [query, setQuery] = useState(initialQuery);
+  const [query, setQuery] = useState(initialSearch?.q ?? initialQuery);
   const [alertDismissed, setAlertDismissed] = useState(false);
   const favoriteIdSet = useMemo(() => new Set(favoriteIds ?? []), [favoriteIds]);
 
@@ -83,9 +87,19 @@ export function ProductsGrid({
     setAlertDismissed(false);
   }
 
-  const initialApplied = useMemo(
-    () => (initialBase ? { ...EMPTY_APPLIED, base: [initialBase] } : EMPTY_APPLIED),
-    [initialBase],
+  const [initialApplied] = useState<Applied>(() =>
+    initialSearch
+      ? {
+          base: initialSearch.bases ?? [],
+          radiusKm: initialSearch.km ?? DEFAULT_RADIUS_KM,
+          category: initialSearch.categories ?? [],
+          condition: initialSearch.conditions ?? [],
+          priceMin: initialSearch.priceMin ?? null,
+          priceMax: initialSearch.priceMax ?? null,
+        }
+      : initialBase
+        ? { ...EMPTY_APPLIED, base: [initialBase] }
+        : EMPTY_APPLIED,
   );
   const [applied, setApplied] = useState<Applied>(initialApplied);
   const [pending, setPending] = useState<Applied>(initialApplied);
@@ -109,22 +123,21 @@ export function ProductsGrid({
     setAlertDismissed(false);
   }
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return listings.filter((listing) => {
-      // Within 30 / 50 km of a picked base, or listed under it — same
-      // rule as Homes, Cars, Services and Events (2026-11-25).
-      if (applied.base.length > 0 && !applied.base.some((b) => isNearBase(listing, b, applied.radiusKm))) return false;
-      if (applied.category.length > 0 && (!listing.productCategory || !applied.category.includes(listing.productCategory)))
-        return false;
-      if (applied.condition.length > 0 && (!listing.condition || !applied.condition.includes(listing.condition)))
-        return false;
-      if (applied.priceMin != null && listing.priceEurMonth < applied.priceMin) return false;
-      if (applied.priceMax != null && listing.priceEurMonth > applied.priceMax) return false;
-      if (!q) return true;
-      return matchesListing(listing, q);
-    });
-  }, [listings, query, applied]);
+  // The search as it's applied right now: filters the grid and is what
+  // "Email me new matches" saves.
+  const search = useMemo<SearchFilters>(
+    () => ({
+      q: query,
+      bases: applied.base,
+      km: applied.radiusKm,
+      categories: applied.category,
+      conditions: applied.condition,
+      priceMin: applied.priceMin ?? undefined,
+      priceMax: applied.priceMax ?? undefined,
+    }),
+    [query, applied],
+  );
+  const filtered = useMemo(() => listings.filter((listing) => matchesFilters(listing, search)), [listings, search]);
 
   // Favorited listings first — stable sort, so everything else keeps
   // its existing relative order — then, with a base picked, nearest first.
@@ -204,6 +217,14 @@ export function ProductsGrid({
         </FilterCluster>
       </FilterBar>
 
+      {/* key: another search is another alert. */}
+      <SaveAlertButton
+        key={JSON.stringify(cleanFilters("product", search))}
+        kind="product"
+        filters={cleanFilters("product", search)}
+        signedIn={favoriteIds !== null}
+      />
+
       {noInventory ? (
         <p className="text-ink-soft">{t("emptyNone")}</p>
       ) : (
@@ -211,14 +232,14 @@ export function ProductsGrid({
           // 3 columns + 4:3, the same grid, card size and fonts as Homes
           // and Cars (Terry, 2026-12-12) — before its 2026-10-26
           // retirement it had 4 smaller square cards.
-          <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
             {sorted.map((listing, index) => (
               <ProductListingCard
                 key={listing.id}
                 listing={listing}
                 photoGradient={PHOTO_GRADIENTS[index % PHOTO_GRADIENTS.length]}
-                aspectClassName="aspect-[4/3]"
-                isFavorited={favoriteIds ? favoriteIdSet.has(listing.id) : undefined}
+                aspectClassName="aspect-[3/2]"
+                isFavorited={favoriteIdSet.has(listing.id)}
                 priority={priorityIndices.has(index)}
               />
             ))}

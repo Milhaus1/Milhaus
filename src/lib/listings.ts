@@ -12,7 +12,7 @@ import type { Listing, ListingType, OfferType } from "@/lib/types";
 // product_details(*), service_details(*)" — PostgREST embeds each as a
 // nested object (null when the row isn't that type, since listing_id is
 // that table's PK/FK).
-const LISTING_SELECT = "*, rental_details(*), car_details(*), product_details(*), service_details(*)";
+export const LISTING_SELECT = "*, rental_details(*), car_details(*), product_details(*), service_details(*)";
 
 // Supabase returns snake_case columns; the app's Listing type is camelCase.
 // The type-specific fields now live on a joined details row rather than
@@ -99,6 +99,7 @@ export function mapRow(row: Record<string, unknown>): Listing {
     status: row.status as Listing["status"],
     isFeatured: Boolean(row.is_featured),
     viewCount: Number(row.view_count) || 0,
+    socialOk: (row.social_ok as boolean | null | undefined) ?? null,
     ownerId: row.owner_id as string,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
@@ -128,14 +129,22 @@ export async function getActiveListings(type: ListingType = "rental"): Promise<L
   return (data ?? []).map(mapRow);
 }
 
-/** Homepage hero's per-category featured fan — admin-featured active
- * listings first (most recently featured/added among them), backfilled
- * with the most recent active listings of that type so there are always
- * up to `limit` cards even before an admin has featured anything for
- * that category. Defaults to rentals for the original single-category
- * caller; the homepage's Featured rows pass each type explicitly. `offer`
- * narrows homes to for rent or for sale — the homepage's Featured Homes
- * row is rentals only, or the newest homes for sale crowd them out. */
+/** The live ones among these ids, in no particular order (My favorites). */
+export async function getActiveListingsByIds(ids: string[]): Promise<Listing[]> {
+  if (ids.length === 0) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("listings").select(LISTING_SELECT).eq("status", "active").in("id", ids);
+  if (error) {
+    console.error("getActiveListingsByIds failed:", error.message);
+    return [];
+  }
+  return (data ?? []).map(mapRow);
+}
+
+/** What the homepage's rows are dealt from: the active ads of a type,
+ * starred ones (Admin) first, then newest. The page mixes them, so the
+ * order only decides who's left out beyond `limit`. `offer` narrows homes
+ * to for rent, for sale or temporary living. */
 export async function getFeaturedListings(
   type: ListingType = "rental",
   limit = 3,

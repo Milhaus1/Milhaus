@@ -9,12 +9,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { sampleAlert } from "@/lib/alert-sample";
 import { trySendEmail } from "@/lib/email";
 import { isAdminRole } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { TRADER } from "@/lib/withdrawal-notice";
 
-export async function sendTestEmail() {
+async function requireAdmin() {
   const supabase = await createClient();
   const {
     data: { user },
@@ -22,6 +23,24 @@ export async function sendTestEmail() {
   if (!user) redirect("/sign-in?next=/admin/email-check");
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   if (!isAdminRole(profile?.role)) redirect("/");
+  return user;
+}
+
+/** The alert email from the preview, to the admin who pressed the button. */
+export async function sendSampleAlert() {
+  const user = await requireAdmin();
+  const sample = await sampleAlert();
+  if (!sample || !user.email) redirect("/admin/email-check");
+  const result = await trySendEmail({ to: user.email, ...sample });
+  redirect(
+    result.ok
+      ? `/admin/email-check?sent=${encodeURIComponent(user.email)}`
+      : `/admin/email-check?error=${encodeURIComponent(result.reason)}`,
+  );
+}
+
+export async function sendTestEmail() {
+  await requireAdmin();
 
   const sentAt = new Intl.DateTimeFormat("en-GB", {
     dateStyle: "medium",

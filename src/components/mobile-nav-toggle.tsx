@@ -92,7 +92,10 @@ export function MobileNavToggle({
             <Link href="/events" className={navLinkClass} onClick={close}>
               {t("events")}
             </Link>
-            {/* Charlie, 2026-11-09 — same as the desktop header. */}
+            <Link href="/favorites" className={navLinkClass} onClick={close}>
+              {t("favorites")}
+            </Link>
+            {/* Charlie, 2026-11-09. Only here and in the footer since 2026-12-29. */}
             <Link href="/contact" className={navLinkClass} onClick={close}>
               {t("contact")}
             </Link>

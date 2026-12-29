@@ -2,7 +2,7 @@
 // Car listing detail page — mirrors src/app/[locale]/listings/[id]/page.tsx
 // (same photo gallery, same public SellerCard), swapped to car fields.
 
-import { pageMetadata } from "@/lib/seo";
+import { jsonLdHtml, pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -150,8 +150,8 @@ export default async function CarDetailPage({ params }: { params: Params }) {
     <main className="flex-1 py-10">
       <TrafficTracker kind="listing" id={listing.id} />
       {/* Static JSON we built above, not user input. */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(jsonLd)} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(breadcrumbJsonLd)} />
       {/* Charlie's mockup layout (2026-12-14): title and boxed facts on
           the left, a contact box on the right (straight after the title
           on a phone), sections below. See src/components/detail-layout.tsx. */}

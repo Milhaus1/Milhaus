@@ -72,6 +72,7 @@ export default async function AdminPage() {
     { count: openWithdrawals },
     { count: openContactMessages },
     { count: openServiceRequests },
+    { count: waitingEvents },
   ] = await Promise.all([
     getPendingListings(),
     getLiveListings(),
@@ -85,6 +86,8 @@ export default async function AdminPage() {
     supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "open"),
     // Milhaus Service pop-up requests (2026-11-09) share the Messages button.
     supabase.from("service_requests").select("id", { count: "exact", head: true }).eq("status", "open"),
+    // Events visitors sent in, waiting to be approved (2026-12-29).
+    supabase.from("events").select("id", { count: "exact", head: true }).eq("pending", true),
   ]);
   const openMessages = (openContactMessages ?? 0) + (openServiceRequests ?? 0);
   // Charlie: "who posted this" under the city/base line, both tables —
@@ -160,6 +163,12 @@ export default async function AdminPage() {
                 Traffic
               </Link>
               <Link
+                href="/admin/social"
+                className="rounded-md border border-canvas-deep px-5 py-2.5 text-sm font-semibold text-ink-soft transition-[transform] hover:-translate-y-px hover:border-ink hover:text-ink"
+              >
+                Instagram photos
+              </Link>
+              <Link
                 href="/admin/pricing"
                 className="rounded-md border border-canvas-deep px-5 py-2.5 text-sm font-semibold text-ink-soft transition-[transform] hover:-translate-y-px hover:border-ink hover:text-ink"
               >
@@ -195,6 +204,11 @@ export default async function AdminPage() {
                 className="rounded-md border border-canvas-deep px-5 py-2.5 text-sm font-semibold text-ink-soft transition-[transform] hover:-translate-y-px hover:border-ink hover:text-ink"
               >
                 Events
+                {(waitingEvents ?? 0) > 0 && (
+                  <span className="ml-1.5 rounded-full bg-rust px-2 py-0.5 align-middle font-mono text-xs font-semibold text-paper">
+                    {waitingEvents}
+                  </span>
+                )}
               </Link>
               {/* Checks the site's email settings and sends a test (2026-11-17). */}
               <Link

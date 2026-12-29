@@ -7,7 +7,7 @@
 // 2026-12-12). Now that /products browses items again, a live item is
 // indexed and in the sitemap, the same as a car (/cars/[id]).
 
-import { pageMetadata } from "@/lib/seo";
+import { jsonLdHtml, pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -115,8 +115,8 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
     <main className="flex-1 py-10">
       <TrafficTracker kind="listing" id={listing.id} />
       {/* Static JSON we built above, not user input. */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(jsonLd)} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(breadcrumbJsonLd)} />
       {/* Same layout as homes and cars (Charlie's mockups, 2026-12-14):
           title and boxed facts left, contact box right, then About this
           item | Details | Good to know. */}

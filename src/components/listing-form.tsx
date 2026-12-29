@@ -37,6 +37,7 @@ import { BASE_NAMES } from "@/lib/bases";
 import { CAR_BODY_TYPE_KEYS, CAR_BODY_TYPE_LABELS } from "@/lib/car-body-types";
 import { classifyFormError } from "@/lib/friendly-error";
 import { inUnit, toKm } from "@/lib/mileage";
+import { SocialPhotoNote } from "@/components/social-photo-note";
 import { CHIP_CLASS, CHIP_GAP_PX, NARROWEST_CHIP_ROW_PX } from "@/components/card-chip-row";
 import { createListingPhotoUploads, deleteRemovedListingPhotos } from "@/lib/listing-edit";
 import { updateListingLocation } from "@/lib/listing-location";
@@ -266,6 +267,13 @@ export function ListingForm({
     void updateListingLocation(listingId).catch(() => undefined);
   }
 
+  /** The answer to the social media note, with the time as proof. An admin
+   * posting or editing for someone isn't asked, so nothing changes. */
+  function socialAnswer(formData: FormData): { social_ok?: boolean; social_ok_at?: string } {
+    if (isAdminAdd) return {};
+    return { social_ok: !formData.has("noSocialMedia"), social_ok_at: new Date().toISOString() };
+  }
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     // React nulls out event.currentTarget once the synchronous dispatch of
@@ -307,6 +315,7 @@ export function ListingForm({
       source,
       status: "draft",
       owner_id: user.id,
+      ...socialAnswer(formData),
     };
 
     const { data: created, error: insertError } = await supabase
@@ -463,6 +472,7 @@ export function ListingForm({
         distance_to_base: formData.get("distanceToBase") || null,
         price_eur_month: Number(formData.get("priceEurMonth")),
         photos: [...keptPhotos, ...newPhotoUrls],
+        ...socialAnswer(formData),
         ...sourceUpdate,
       })
       .eq("id", listing.id);
@@ -1463,6 +1473,8 @@ export function ListingForm({
           className="w-full text-sm text-ink-soft file:mr-3 file:rounded-md file:border-0 file:bg-canvas-deep file:px-3 file:py-2 file:text-sm file:font-medium file:text-ink"
         />
       </div>
+
+      {!isAdminAdd && <SocialPhotoNote defaultDeclined={existing?.socialOk === false} />}
 
       {!isAdminAdd && (
         // Same reasoning as post-business's owner-confirmation checkbox

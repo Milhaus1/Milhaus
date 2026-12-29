@@ -23,6 +23,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { CarListingCard } from "@/components/car-listing-card";
 import { FilterBar } from "@/components/filter-bar";
@@ -30,11 +31,13 @@ import { FilterCheckboxList } from "@/components/filter-checkbox-list";
 import { FilterCluster } from "@/components/filter-cluster";
 import { RadiusChoice } from "@/components/radius-choice";
 import { PriceRangeFields } from "@/components/price-range-fields";
+import { SaveAlertButton } from "@/components/save-alert-button";
 import { SearchNoResultsAlert } from "@/components/search-no-results-alert";
-import { BASE_NAMES, DEFAULT_RADIUS_KM, isNearBase, nearestKm } from "@/lib/bases";
+import { BASE_NAMES, DEFAULT_RADIUS_KM, nearestKm } from "@/lib/bases";
 import { CAR_BODY_TYPE_KEYS, CAR_BODY_TYPE_LABELS } from "@/lib/car-body-types";
 import { firstPhotoIndices } from "@/lib/priority-indices";
-import { matchesListing } from "@/lib/search-matching";
+import { cleanFilters, matchesFilters, type SearchFilters } from "@/lib/saved-search";
+import { CAR_SORTS, isCarSort, sortCars } from "@/lib/sort-cars";
 import type { Listing } from "@/lib/types";
 
 const PHOTO_GRADIENTS = [
@@ -77,6 +80,7 @@ export function CarsGrid({
   listings,
   initialQuery = "",
   initialBase = "",
+  initialSearch,
   favoriteIds,
 }: {
   listings: Listing[];
@@ -85,13 +89,15 @@ export function CarsGrid({
    * visitor picks "Cars" and a location and hits Search there — see
    * search/page.tsx's redirect. */
   initialBase?: string;
-  /** null = signed-out visitor (no hearts at all); array (possibly
+  /** A saved search opened from an alert email or My Milhaus (?search=). */
+  initialSearch?: SearchFilters | null;
+  /** null = signed-out visitor (empty hearts that lead to sign-in); array (possibly
    * empty) = signed in, these listing IDs are favorited. */
   favoriteIds: string[] | null;
 }) {
   const t = useTranslations("CarsPage");
   const tFilter = useTranslations("FilterModal");
-  const [query, setQuery] = useState(initialQuery);
+  const [query, setQuery] = useState(initialSearch?.q ?? initialQuery);
   const [alertDismissed, setAlertDismissed] = useState(false);
   const favoriteIdSet = useMemo(() => new Set(favoriteIds ?? []), [favoriteIds]);
 
@@ -100,9 +106,22 @@ export function CarsGrid({
     setAlertDismissed(false);
   }
 
-  const initialApplied = useMemo(
-    () => (initialBase ? { ...EMPTY_APPLIED, base: [initialBase] } : EMPTY_APPLIED),
-    [initialBase],
+  const [initialApplied] = useState<Applied>(() =>
+    initialSearch
+      ? {
+          base: initialSearch.bases ?? [],
+          radiusKm: initialSearch.km ?? DEFAULT_RADIUS_KM,
+          make: initialSearch.makes ?? [],
+          year: initialSearch.years ?? [],
+          bodyType: initialSearch.bodyTypes ?? [],
+          transmission: initialSearch.transmissions ?? [],
+          spec: initialSearch.specs ?? [],
+          priceMin: initialSearch.priceMin ?? null,
+          priceMax: initialSearch.priceMax ?? null,
+        }
+      : initialBase
+        ? { ...EMPTY_APPLIED, base: [initialBase] }
+        : EMPTY_APPLIED,
   );
   const [applied, setApplied] = useState<Applied>(initialApplied);
   const [pending, setPending] = useState<Applied>(initialApplied);
@@ -150,38 +169,49 @@ export function CarsGrid({
     [listings, firstOrder],
   );
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return ordered.filter((listing) => {
-      // Within 30 / 50 km of a picked base, or listed under it — a dealer
-      // serving several bases shows at each (Terry, 2026-11-25).
-      if (applied.base.length > 0 && !applied.base.some((b) => isNearBase(listing, b, applied.radiusKm))) return false;
-      if (applied.make.length > 0 && (!listing.make || !applied.make.includes(listing.make))) return false;
-      if (applied.year.length > 0 && (listing.year == null || !applied.year.includes(String(listing.year)))) return false;
-      if (applied.bodyType.length > 0 && (!listing.bodyType || !applied.bodyType.includes(listing.bodyType))) return false;
-      if (applied.transmission.length > 0 && (!listing.transmission || !applied.transmission.includes(listing.transmission)))
-        return false;
-      if (applied.spec.length > 0) {
-        const listingSpec = listing.usSpec === true ? "us" : listing.usSpec === false ? "eu" : null;
-        if (!listingSpec || !applied.spec.includes(listingSpec)) return false;
-      }
-      if (applied.priceMin != null && listing.priceEurMonth < applied.priceMin) return false;
-      if (applied.priceMax != null && listing.priceEurMonth > applied.priceMax) return false;
-      if (!q) return true;
-      return matchesListing(listing, q);
-    });
-  }, [ordered, query, applied]);
+  // The search as it's applied right now: filters the grid and is what
+  // "Email me new matches" saves.
+  const search = useMemo<SearchFilters>(
+    () => ({
+      q: query,
+      bases: applied.base,
+      km: applied.radiusKm,
+      makes: applied.make,
+      years: applied.year,
+      bodyTypes: applied.bodyType,
+      transmissions: applied.transmission,
+      specs: applied.spec,
+      priceMin: applied.priceMin ?? undefined,
+      priceMax: applied.priceMax ?? undefined,
+    }),
+    [query, applied],
+  );
+  const filtered = useMemo(() => ordered.filter((listing) => matchesFilters(listing, search)), [ordered, search]);
 
   // Favorited listings first — stable sort, so everything else keeps
   // its existing relative order — then, with a base picked, nearest first.
+  // Sorting (the owner's ask, 2026-12-29). Kept in the address (?sort=),
+  // so it's still set when someone comes back from a car.
+  const sortParam = useSearchParams().get("sort");
+  const sort = isCarSort(sortParam) ? sortParam : null;
+  function handleSort(value: string) {
+    const params = new URLSearchParams(window.location.search);
+    if (value) params.set("sort", value);
+    else params.delete("sort");
+    window.history.replaceState(null, "", `${window.location.pathname}${params.size > 0 ? `?${params}` : ""}`);
+  }
+
   const sorted = useMemo(
     () =>
-      [...filtered].sort(
-        (a, b) =>
-          Number(favoriteIdSet.has(b.id)) - Number(favoriteIdSet.has(a.id)) ||
-          (applied.base.length > 0 ? nearestKm(a, applied.base) - nearestKm(b, applied.base) || 0 : 0),
-      ),
-    [filtered, favoriteIdSet, applied.base],
+      sort
+        ? // A picked order is followed to the letter: no favorites first.
+          sortCars(filtered, sort)
+        : [...filtered].sort(
+            (a, b) =>
+              Number(favoriteIdSet.has(b.id)) - Number(favoriteIdSet.has(a.id)) ||
+              (applied.base.length > 0 ? nearestKm(a, applied.base) - nearestKm(b, applied.base) || 0 : 0),
+          ),
+    [filtered, favoriteIdSet, applied.base, sort],
   );
 
   // Zero inventory (nothing posted yet) stays a plain line of text in
@@ -325,24 +355,54 @@ export function CarsGrid({
         </FilterCluster>
       </FilterBar>
 
+      {/* key: another search is another alert. */}
+      <SaveAlertButton
+        key={JSON.stringify(cleanFilters("car", search))}
+        kind="car"
+        filters={cleanFilters("car", search)}
+        signedIn={favoriteIds !== null}
+      />
+
       {noInventory ? (
         <p className="text-ink-soft">{t("emptyNone")}</p>
       ) : (
         !noResults && (
-          // 3 columns + 4:3, matching Homes exactly — Charlie's call,
-          // reversing the earlier "Cars reads smaller, 4 columns" choice.
-          <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2 lg:grid-cols-3">
-            {sorted.map((listing, index) => (
-              <CarListingCard
-                key={listing.id}
-                listing={listing}
-                photoGradient={PHOTO_GRADIENTS[index % PHOTO_GRADIENTS.length]}
-                aspectClassName="aspect-[4/3]"
-                isFavorited={favoriteIds ? favoriteIdSet.has(listing.id) : undefined}
-                priority={priorityIndices.has(index)}
-              />
-            ))}
-          </div>
+          <>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+              <p className="text-ink-soft" role="status">
+                {t("count", { count: sorted.length })}
+              </p>
+              <label className="flex items-center gap-3 font-medium text-ink">
+                {t("sort")}
+                <select
+                  value={sort ?? ""}
+                  onChange={(event) => handleSort(event.target.value)}
+                  className="h-11 min-w-0 rounded-full border border-canvas-deep bg-white px-4 pr-2 text-base text-ink focus:border-ink focus:outline-2 focus:outline-ink"
+                >
+                  <option value="">{t("sort_none")}</option>
+                  {CAR_SORTS.map((option) => (
+                    <option key={option} value={option}>
+                      {t(`sort_${option}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            {/* 3 columns, matching Homes exactly — Charlie's call, reversing
+                the earlier "Cars reads smaller, 4 columns" choice. */}
+            <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+              {sorted.map((listing, index) => (
+                <CarListingCard
+                  key={listing.id}
+                  listing={listing}
+                  photoGradient={PHOTO_GRADIENTS[index % PHOTO_GRADIENTS.length]}
+                  aspectClassName="aspect-[3/2]"
+                  isFavorited={favoriteIdSet.has(listing.id)}
+                  priority={priorityIndices.has(index)}
+                />
+              ))}
+            </div>
+          </>
         )
       )}
     </>

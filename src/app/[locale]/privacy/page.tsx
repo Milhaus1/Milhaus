@@ -27,6 +27,10 @@
 //     needs Charlie's sign-off or a professional translation, not a
 //     generated guess.
 
+// 2026-12-29: 2.9 (Google map on event pages), 2.8 (photos on Instagram and Facebook), 2.7, 9.4 and wording in 3.1, 4.4, 6.1, 8.1, 9.2 and 9.3 were
+// added for email alerts, saved searches and the "my base" cookie. Drafted
+// by Claude; the owner was told to have it checked before it goes live.
+
 import { getLocale } from "next-intl/server";
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
@@ -69,6 +73,9 @@ const SECTIONS: Section[] = [
       "2.4. Payment data: if you pay for a listing or subscription, payment is handled directly by Stripe, our payment processor — Milhaus does not receive or store your full card details.",
       "2.5. Communications: if you report a listing, contact us, or request your rights under this policy, we keep the content of that communication and the email address you sent it from.",
       "2.6. Technical and usage data: your IP address is processed transiently by our hosting infrastructure (standard for any website) and, separately, by error-monitoring software when something breaks (see section 5). Aggregated, privacy-focused analytics (page views, not individual tracking) only run if you accept the cookie banner shown on your first visit.",
+      "2.7. Saved ads and email alerts: if you are signed in, we store the ads you mark with the heart, the searches you ask us to email you about, when you asked, the language for the emails, which ads we have already told you about, and the date of the last email.",
+      "2.8. Social media: unless you decline when posting, we may show the photos, title, price and town of your listing on Milhaus's own Instagram and Facebook pages to advertise it and Milhaus (see section 12 of the Terms). We store your answer and when you gave it. What we post there is also processed by Meta Platforms Ireland Ltd. under its own privacy policy. The legal bases are the permission you give under the Terms (Art. 6(1)(b)) and our legitimate interest in advertising (Art. 6(1)(f)). You can object at any time by editing your listing or emailing info@milhaus.de; we then delete our posts.",
+      "2.9. Maps: an event's page can show a map from Google Maps. It loads only when you click \"Show map\"; by clicking you agree (Art. 6(1)(a)) that your IP address and technical details of your browser are sent to Google Ireland Ltd., which may also process them in the USA under its own privacy policy. We don't store your click, so you are asked again on the next page.",
     ],
   },
   {
@@ -79,7 +86,7 @@ const SECTIONS: Section[] = [
         lead: "3.1. We rely on the following legal bases under Article 6 GDPR, depending on the processing:",
         items: [
           "Performance of a contract (Art. 6(1)(b)): creating your account, publishing your listings, processing a paid order.",
-          "Consent (Art. 6(1)(a)): the business consent-verification process itself, and optional analytics cookies — both can be withdrawn at any time, with no effect on anything already done while consent was in place.",
+          "Consent (Art. 6(1)(a)): the business consent-verification process itself, optional analytics cookies, and email alerts you switch on (new ads for a saved search, or a saved ad that gets cheaper or is no longer available) — all of these can be withdrawn at any time, with no effect on anything already done while consent was in place.",
           "Legitimate interests (Art. 6(1)(f)): keeping the site secure and working (error monitoring, fraud prevention, enforcing our Terms), communicating about reported listings.",
           "Legal obligation (Art. 6(1)(c)): keeping records required by German commercial or tax law, and responding to lawful requests from authorities.",
         ],
@@ -93,7 +100,7 @@ const SECTIONS: Section[] = [
       "4.1. Milhaus shows a cookie consent banner on your first visit. Until you accept it, no analytics cookies are set and no analytics tracking runs.",
       "4.2. If you accept, we use Vercel Analytics, a privacy-focused analytics service that measures aggregate page views and traffic patterns without building an individual profile of you or using cross-site tracking identifiers.",
       "4.3. Declining the banner does not affect your ability to use Milhaus — accounts, listings, browsing, and payments all work the same either way.",
-      "4.4. Essential, strictly-necessary cookies (for example, keeping you signed in) are used regardless of this choice, since the site cannot function as a marketplace without them.",
+      "4.4. Essential, strictly-necessary cookies (for example, keeping you signed in, or remembering the base you picked) are used regardless of this choice, since the site cannot function as a marketplace without them.",
     ],
   },
   {
@@ -114,7 +121,7 @@ const SECTIONS: Section[] = [
         items: [
           "Supabase — hosts our database, authentication, and file storage (listing photos, business logos, consent documents).",
           "Stripe — processes payments for paid listings and subscriptions.",
-          "Resend — sends transactional emails (business consent confirmations, account notifications). Milhaus does not operate a marketing or newsletter mailing list.",
+          "Resend — sends transactional emails (business consent confirmations, account notifications) and the email alerts you switch on yourself. Milhaus does not operate a marketing or newsletter mailing list.",
           "Vercel — hosts the website itself, and (only once you accept the cookie banner) runs the privacy-focused analytics described in section 4.",
           "Sentry — receives error reports as described in section 5.",
         ],
@@ -135,7 +142,7 @@ const SECTIONS: Section[] = [
     num: 8,
     heading: "How long we keep data",
     clauses: [
-      "8.1. Account and profile data is kept for as long as your account exists, and deleted when you delete your account (see section 9).",
+      "8.1. Account and profile data is kept for as long as your account exists, and deleted when you delete your account (see section 9). Saved ads, saved searches and alert settings are kept until you delete them or your account.",
       "8.2. Listings are kept while active, and for a limited period after being marked rented/sold or archived, to support your own records and any dispute handling — after which they're removed in the ordinary course of account or content cleanup.",
       "8.3. Business consent verification records (section 2.3) are kept even after the related business listing or account is deleted, specifically to preserve evidence that consent was properly obtained — this is a deliberate exception to immediate deletion, made to protect both the business owner and Milhaus in the event of a later dispute about whether a listing was authorized.",
       "8.4. Payment records are kept by Stripe for as long as required by applicable financial and tax law.",
@@ -157,9 +164,10 @@ const SECTIONS: Section[] = [
           "Lodge a complaint with a data protection supervisory authority — in Germany, the authority for the state where Milhaus is based.",
         ],
       },
-      "9.2. You can download a copy of everything Milhaus holds about you at any time from your profile page (My Listings → Download your data) — your profile, listings, favorites, business profiles, reports you've filed, and cart items, as a single file.",
-      "9.3. You can delete your own account at any time from the same page (My Listings → Danger zone) — this permanently removes your profile, listings, favorites, and business profiles, with the one exception described in section 8.3.",
-      "9.4. For anything else — correcting something you can't edit yourself, or any other request under section 9.1 — email info@milhaus.de. We will respond within one month, as required by the GDPR.",
+      "9.2. You can download a copy of everything Milhaus holds about you at any time from your profile page (My Listings → Download your data) — your profile, listings, favorites, business profiles, reports you've filed, cart items, saved searches, and email alert settings, as a single file.",
+      "9.3. You can delete your own account at any time from the same page (My Listings → Danger zone) — this permanently removes your profile, listings, favorites, saved searches, alert settings, and business profiles, with the one exception described in section 8.3.",
+      "9.4. You can stop email alerts at any time without signing in, with the unsubscribe link in every alert email, or on the My Milhaus page, where you can also delete your saved ads and searches.",
+      "9.5. For anything else — correcting something you can't edit yourself, or any other request under section 9.1 — email info@milhaus.de. We will respond within one month, as required by the GDPR.",
     ],
   },
   {
@@ -193,7 +201,7 @@ export default function PrivacyPage() {
       <div className="mx-auto max-w-[760px] px-8">
         <h1 className="mb-1 font-display text-3xl font-semibold text-ink">Privacy Policy</h1>
         <p className="mb-8 text-sm text-ink-soft">
-          Effective date: 1 November 2026 · Website: https://www.milhaus.de
+          Effective date: 29 December 2026 · Website: https://www.milhaus.de
         </p>
 
         {SECTIONS.map((section) => (

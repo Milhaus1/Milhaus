@@ -6,9 +6,8 @@
 // readable, and this way the working rental card is untouched.
 
 import { useTranslations } from "next-intl";
-import Image from "next/image";
+import { CardPhoto } from "@/components/card-photo";
 import { FavoriteButton } from "@/components/favorite-button";
-import { NoPhotoPlaceholder } from "@/components/no-photo-placeholder";
 import { Link } from "@/i18n/navigation";
 import { formatMileage } from "@/lib/mileage";
 import type { Listing } from "@/lib/types";
@@ -49,103 +48,57 @@ export function CarListingCard({
       ? listing.originalPrice - listing.priceEurMonth
       : null;
   const isNew = listing.condition === "new";
+  // One label on the photo at most, the most useful one (2026-12-29, see
+  // card-photo.tsx). "Available" isn't shown any more: nearly every card had it.
+  const label = isSold
+    ? t("sold")
+    : listing.isFeatured
+      ? t("featuredBadge")
+      : saving != null
+        ? t("save", { amount: currencyFormatter.format(saving) })
+        : isNew
+          ? t("new")
+          : listing.lowMileage
+            ? t("lowMileage")
+            : null;
+  const facts = [
+    ...(listing.mileageKm != null ? [formatMileage(listing.mileageKm)] : []),
+    ...(listing.transmission === "automatic" ? [t("automatic")] : listing.transmission === "manual" ? [t("manual")] : []),
+    ...(listing.usSpec === true ? [t("usSpec")] : listing.usSpec === false ? [t("euSpec")] : []),
+  ];
 
   return (
     // h-full on both: fills its grid row, so cards with more spec badges
     // don't stand taller than their neighbours (same as ListingCard).
     <div className="group relative h-full">
       {isFavorited !== undefined && <FavoriteButton listingId={listing.id} isFavorited={isFavorited} />}
-      <Link
-        href={`/cars/${listing.id}`}
-        className="block h-full overflow-hidden rounded-md border border-canvas-deep bg-paper transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(27,42,58,0.12)]"
-      >
-      <div className={`relative ${aspectClassName}`}>
-        {listing.photos[0] ? (
-          <Image
-            src={listing.photos[0]}
-            alt={`${listing.year} ${listing.make} ${listing.model}`}
-            fill
-            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-            className="object-cover"
-            priority={priority}
-          />
-        ) : (
-          <NoPhotoPlaceholder gradient={photoGradient} label={t("noPhotoYet")} />
-        )}
-        {/* "★ Featured" on anything Charlie has featured in Admin (Terry's
-            ask, 2026-11-10: featured items showed nothing to say so). */}
-        {listing.isFeatured && (
-          <span className="absolute left-2.5 top-2.5 rounded-[3px] bg-brass px-2 py-0.5 font-body text-[0.64rem] font-semibold uppercase tracking-wider text-paper">★ {t("featuredBadge")}</span>
-        )}
-      </div>
-      <div className="px-4 pb-4 pt-3.5">
-        <div className="mb-1 flex items-start justify-between">
-          <span className="font-body text-[1.08rem] font-semibold text-ink">
+      <Link href={`/cars/${listing.id}`} className="block h-full rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink">
+        <CardPhoto
+          src={listing.photos[0]}
+          alt={`${listing.year} ${listing.make} ${listing.model}`}
+          label={label}
+          gradient={photoGradient}
+          noPhotoLabel={t("noPhotoYet")}
+          aspectClassName={aspectClassName}
+          priority={priority}
+          faded={isSold}
+        />
+        <div className="px-0.5 pt-3.5 font-body">
+          <p className="text-[1.15rem] font-bold leading-snug text-ink">
             {currencyFormatter.format(listing.priceEurMonth)}
             {saving != null && (
-              <s className="ml-1.5 text-[0.78rem] font-normal text-ink-soft">
-                {currencyFormatter.format(listing.originalPrice!)}
-              </s>
+              <s className="ml-2 text-[0.92rem] font-normal text-ink-soft">{currencyFormatter.format(listing.originalPrice!)}</s>
             )}
-          </span>
-          <span
-            className={`rounded-[3px] px-2 py-0.5 font-body text-[0.66rem] font-semibold uppercase tracking-wider ${
-              isSold ? "bg-rust/10 text-rust line-through" : "bg-olive/15 text-olive-deep"
-            }`}
-          >
-            {isSold ? t("sold") : t("available")}
-          </span>
+          </p>
+          <p className="mt-0.5 truncate font-medium text-ink">
+            {listing.year} {listing.make} {listing.model}
+          </p>
+          <p className="mt-0.5 text-[0.92rem] text-ink-soft">{facts.join(" · ")}</p>
+          <p className="truncate text-[0.92rem] text-ink-soft">
+            {listing.city}
+            {listing.distanceToBase ? ` · ${listing.distanceToBase}` : ""}
+          </p>
         </div>
-
-        <p className="mb-2 truncate text-[0.95rem] font-medium text-charcoal">
-          {listing.year} {listing.make} {listing.model}
-        </p>
-
-        <div className="mb-2 flex flex-wrap gap-3 font-body text-[0.76rem] text-charcoal/80">
-          {listing.mileageKm != null && <span>{formatMileage(listing.mileageKm)}</span>}
-          <span>{listing.city}{listing.distanceToBase ? ` · ${listing.distanceToBase}` : ""}</span>
-        </div>
-
-        {(listing.usSpec != null || listing.transmission || listing.lowMileage || isNew || saving != null) && (
-          <div className="flex flex-wrap gap-1.5">
-            {saving != null && (
-              <span className="rounded-[3px] bg-brass px-2 py-0.5 font-body text-[0.64rem] font-semibold uppercase tracking-wider text-paper">
-                {t("save", { amount: currencyFormatter.format(saving) })}
-              </span>
-            )}
-            {isNew && (
-              <span className="rounded-[3px] bg-olive px-2 py-0.5 font-body text-[0.64rem] font-semibold uppercase tracking-wider text-paper">
-                {t("new")}
-              </span>
-            )}
-            {listing.lowMileage && (
-              <span className="rounded-[3px] bg-brass px-2 py-0.5 font-body text-[0.64rem] font-semibold uppercase tracking-wider text-paper">
-                {t("lowMileage")}
-              </span>
-            )}
-            {listing.usSpec === true && (
-              <span className="rounded-[3px] bg-ink px-2 py-0.5 font-body text-[0.64rem] font-semibold uppercase tracking-wider text-paper">
-                {t("usSpec")}
-              </span>
-            )}
-            {listing.usSpec === false && (
-              <span className="rounded-[3px] bg-canvas-deep px-2 py-0.5 font-body text-[0.64rem] font-semibold uppercase tracking-wider text-ink-soft">
-                {t("euSpec")}
-              </span>
-            )}
-            {listing.transmission === "automatic" && (
-              <span className="rounded-[3px] bg-canvas-deep px-2 py-0.5 font-body text-[0.64rem] font-semibold uppercase tracking-wider text-ink-soft">
-                {t("automatic")}
-              </span>
-            )}
-            {listing.transmission === "manual" && (
-              <span className="rounded-[3px] bg-canvas-deep px-2 py-0.5 font-body text-[0.64rem] font-semibold uppercase tracking-wider text-ink-soft">
-                {t("manual")}
-              </span>
-            )}
-          </div>
-        )}
-      </div>
       </Link>
     </div>
   );

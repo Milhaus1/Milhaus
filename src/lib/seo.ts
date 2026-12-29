@@ -89,3 +89,11 @@ export function pageMetadata({
     },
   };
 }
+
+/** Structured data for a <script> tag. Titles and descriptions are typed by
+ * visitors, and plain JSON.stringify leaves "<" as it is, so a title could
+ * have ended the script and started its own (found 2026-12-29). Always use
+ * this for JSON-LD. */
+export function jsonLdHtml(data: unknown): { __html: string } {
+  return { __html: JSON.stringify(data).replace(/</g, "\\u003c") };
+}

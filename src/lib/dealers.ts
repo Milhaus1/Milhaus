@@ -21,6 +21,8 @@ export type Dealer = {
   importOn: boolean;
   canSignIn: boolean;
   permissionNote: string;
+  /** Where their OK for Instagram and Facebook is saved; null: not agreed. */
+  socialNote: string | null;
   permissionAt: string;
   importRunning: boolean;
   importTriedAt: string | null;
@@ -29,7 +31,7 @@ export type Dealer = {
 };
 
 const SELECT =
-  "id, feed_url, import_on, can_sign_in, permission_note, permission_at, import_running_until, import_tried_at, import_ok_at, import_result, profile:profiles!dealers_id_fkey(display_name, photo_url, contact_email, contact_phone, contact_whatsapp, website_url, bio)";
+  "id, feed_url, import_on, can_sign_in, permission_note, social_note, permission_at, import_running_until, import_tried_at, import_ok_at, import_result, profile:profiles!dealers_id_fkey(display_name, photo_url, contact_email, contact_phone, contact_whatsapp, website_url, bio)";
 
 function mapDealer(row: Record<string, unknown>): Dealer {
   const profile = (row.profile ?? {}) as Record<string, string | null>;
@@ -47,6 +49,7 @@ function mapDealer(row: Record<string, unknown>): Dealer {
     importOn: Boolean(row.import_on),
     canSignIn: Boolean(row.can_sign_in),
     permissionNote: row.permission_note as string,
+    socialNote: (row.social_note as string | null | undefined) ?? null,
     permissionAt: row.permission_at as string,
     importRunning: until !== null && new Date(until).getTime() > Date.now(),
     importTriedAt: row.import_tried_at as string | null,
