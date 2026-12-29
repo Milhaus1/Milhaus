@@ -4,7 +4,7 @@
 // with the on-base Housing Office (2026-11-04): nothing on the site may
 // suggest the Housing Office listed or approved a home.
 
-import { metaDescription, pageMetadata } from "@/lib/seo";
+import { jsonLdHtml, metaDescription, pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -175,8 +175,8 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
     <main className="flex-1 py-10">
       <TrafficTracker kind="listing" id={listing.id} />
       {/* Static JSON we built above, not user input. */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(jsonLd)} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(breadcrumbJsonLd)} />
       {/* Charlie's mockup layout (2026-12-14): title and boxed facts on
           the left, a contact box on the right (straight after the title
           on a phone), sections below. See src/components/detail-layout.tsx. */}

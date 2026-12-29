@@ -4,7 +4,7 @@
 // hero with the live listings grid, matching the mockup's single-page
 // structure. Listing data is read live from Supabase.
 
-import { pageMetadata } from "@/lib/seo";
+import { jsonLdHtml, pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
@@ -162,7 +162,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
   return (
     <main className="flex-1">
       {/* Static JSON we built above, not user input. */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(jsonLd)} />
 
       {/* ---------- PHOTO HERO + SEARCH ---------- */}
       {/* The new look the owner's side chose on 2026-12-29: one headline,

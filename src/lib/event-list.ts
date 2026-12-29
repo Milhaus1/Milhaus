@@ -10,7 +10,7 @@
 //
 // No database imports: the page's browser component uses this.
 
-import { addDays, eventDay } from "@/lib/event-times";
+import { addDays, eventDay, eventTime } from "@/lib/event-times";
 import type { Event } from "@/lib/events";
 
 export const SEASON_AFTER_DAYS = 7;
@@ -85,4 +85,12 @@ export function seasonEvents(events: Event[], from: string, to: string | null): 
   return events
     .filter((event) => isSeason(event) && runsBetween(event, from, to))
     .sort((a, b) => lastDay(a).localeCompare(lastDay(b)) || a.title.localeCompare(b.title));
+}
+
+/** "19:30–21:30", "19:30", or null without a time. 23:59 is what's stored
+ * when only a last day was given, not a real closing time. */
+export function eventHours(event: Event): string | null {
+  if (!event.timeKnown) return null;
+  const closing = event.endsAt && eventTime(event.endsAt) !== "23:59" ? eventTime(event.endsAt) : null;
+  return `${eventTime(event.startsAt)}${closing ? `–${closing}` : ""}`;
 }

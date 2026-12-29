@@ -20,15 +20,15 @@ export type EventCategory = (typeof EVENT_CATEGORIES)[number];
  * Events page offers them only while an event uses them. */
 export const EVENT_TYPES = ["festival", "family", "culture", "community", "sports"] as const satisfies readonly EventCategory[];
 
-/** The dot in front of each type, in the list and the strip of days. */
-export const EVENT_COLORS: Record<EventCategory, string> = {
-  festival: "#B3202E",
-  family: "#E07B39",
-  culture: "#101842",
-  community: "#3B6FB5",
-  sports: "#3F7D4F",
-  food: "#8A5A9E",
-  other: "#7A7F92",
+/** An outline icon per type, 24×24, for an event's page without a photo. */
+export const EVENT_ICONS: Record<EventCategory, string> = {
+  festival: "M4 10 12 4l8 6M5 10v10h14V10M4 10h16M10 20v-5h4v5",
+  family: "M12 14.5a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11Zm0 0-1 2h2l-1-2Zm0 2c0 1.5 1.5 1.5 1.5 3S12 21 12 21",
+  culture: "M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Zm10-2a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z",
+  community: "M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m16 0v-1.5a3.5 3.5 0 0 0-2.5-3.35M15 4.15a3.5 3.5 0 0 1 0 6.7M13.5 7.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z",
+  sports: "m3 19 6-11 4 7 2-3 6 7H3Z",
+  food: "M7 3v7a2 2 0 0 0 4 0V3M9 12v9M17 3c-2 1-3 3.5-3 6v3h3m0-9v18",
+  other: "M5 6h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Zm-1 5h16M8 4v4m8-4v4",
 };
 
 export function isEventCategory(value: unknown): value is EventCategory {

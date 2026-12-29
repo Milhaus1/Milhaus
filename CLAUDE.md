@@ -61,6 +61,8 @@ may hire someone else to change it.
    public; Terry's copy (TerryL1971/Milhaus) was made private on 2026-12-11.
    Treat every commit as public either way: anything pushed to Charlie's
    copy can be read by anyone.
+6. **Structured data goes through `jsonLdHtml`** (`src/lib/seo.ts`), never
+   plain `JSON.stringify` in a `<script>`: it contains what visitors typed.
 
 ## How the site works (decisions to respect)
 
@@ -173,7 +175,9 @@ may hire someone else to change it.
 - **Events page** (the owner's side, 2026-12-29): a list by day, no pictures.
   Longer than 7 days = "Running all season", not in the daily list; a shorter
   one is listed once, on its first day. Time of day is optional
-  (`time_known`). Rules: `src/lib/event-list.ts`. "Add your event"
+  (`time_known`). Rules: `src/lib/event-list.ts`. Kept calm on purpose: one
+  bar with search and three lists, one color, one dot on days with events.
+  An event's page must look right with only title, date, place and link. "Add your event"
   (`/post-event`) is free, needs no account, and waits in Admin → Events
   (`pending`) until approved.
 - **Card highlights:** a lister stars up to **3** features / what's-nearby

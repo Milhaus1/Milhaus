@@ -6,7 +6,7 @@
 // no sign-in wall, same as /sellers/[id] and every listing detail page.
 
 import { getLocale, getTranslations } from "next-intl/server";
-import { pageMetadata } from "@/lib/seo";
+import { jsonLdHtml, pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -93,8 +93,8 @@ export default async function BusinessProfilePage({ params }: { params: Params }
     <main className="flex-1 pb-14">
       <TrafficTracker kind="business" id={business.id} />
       {/* Static JSON we built above, not user input. */}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(jsonLd)} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(breadcrumbJsonLd)} />
       {business.coverImageUrl ? (
         <div className="relative h-56 w-full sm:h-72">
           <Image src={business.coverImageUrl} alt="" fill sizes="100vw" className="object-cover" priority />

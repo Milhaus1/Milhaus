@@ -36,7 +36,6 @@ export default async function EventsPage() {
       <div className="mx-auto max-w-[1200px] px-5 py-7 sm:px-8 lg:py-10">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div>
-            <p className="mb-1 text-[0.85rem] font-bold uppercase tracking-wider text-brass">{t("eyebrow")}</p>
             <h1 className="font-display text-[clamp(1.8rem,8vw,2.5rem)] font-bold leading-tight tracking-tight text-ink">{t("heading")}</h1>
             <p className="mt-1.5 max-w-[56ch] text-lg text-ink-soft">{t("subhead")}</p>
           </div>
