@@ -122,7 +122,7 @@ export async function renewMyListing(formData: FormData) {
 // pass in — mirrors deleteUser from auth.users, not profiles, since
 // `profiles.id references auth.users(id) on delete cascade` and every
 // other table that matters (listings, businesses, favorites,
-// cart_items, listing_reports as reporter) cascades from `profiles.id`
+// cart_items, saved_searches, email_settings, listing_reports as reporter) cascades from `profiles.id`
 // in turn, so this one call unwinds all of it. Deleting a user account
 // is an Admin-API-only operation in Supabase (no self-delete endpoint
 // exists on the regular client, even for your own account), so the
@@ -165,13 +165,16 @@ export async function exportMyData() {
 
   const admin = createAdminClient();
 
-  const [profileRes, listingsRes, favoritesRes, reportsRes, businessesRes, cartRes] = await Promise.all([
+  const [profileRes, listingsRes, favoritesRes, reportsRes, businessesRes, cartRes, searchesRes, emailRes] = await Promise.all([
     admin.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     admin.from("listings").select("*").eq("owner_id", user.id),
     admin.from("favorites").select("*").eq("user_id", user.id),
     admin.from("listing_reports").select("*").eq("reporter_id", user.id),
     admin.from("businesses").select("*").eq("owner_id", user.id),
     admin.from("cart_items").select("*").eq("user_id", user.id),
+    admin.from("saved_searches").select("kind, filters, emails, emails_at, created_at").eq("user_id", user.id),
+    // Not the unsubscribe secret: a downloaded file gets passed around.
+    admin.from("email_settings").select("favorite_updates, favorite_updates_at, language, sent_on").eq("user_id", user.id).maybeSingle(),
   ]);
 
   const businessIds = (businessesRes.data ?? []).map((business) => business.id as string);
@@ -189,5 +192,7 @@ export async function exportMyData() {
     businesses: businessesRes.data ?? [],
     businessConsentLog: consentLogRes.data ?? [],
     cartItems: cartRes.data ?? [],
+    savedSearches: searchesRes.data ?? [],
+    emailSettings: emailRes.data,
   };
 }

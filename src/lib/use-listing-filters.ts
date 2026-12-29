@@ -14,10 +14,11 @@ import { useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AMENITY_KEYS, type AmenityKey } from "@/lib/amenities";
 import { DEFAULT_RADIUS_KM, RADIUS_OPTIONS_KM } from "@/lib/bases";
+import { AVAILABLE_TO_FILTER_KEYS } from "@/lib/saved-search";
 
 // The two "Available to" values that show a badge — "everyone" is the
 // unrestricted default with no badge, so there's nothing to filter to.
-export const AVAILABLE_TO_FILTER_KEYS = ["military_only", "military_and_expats"] as const;
+export { AVAILABLE_TO_FILTER_KEYS };
 export type AvailableToFilterKey = (typeof AVAILABLE_TO_FILTER_KEYS)[number];
 
 export interface ListingFiltersUpdate {

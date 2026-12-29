@@ -45,7 +45,7 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "buySell": "Buy & Sell",
-    "favorites": "My favorites"
+    "favorites": "My Milhaus: saved ads and alerts"
   },
   "SiteFooter": {
     "forRentersHeading": "For renters",
@@ -1272,10 +1272,29 @@
     "copied": "Link copied"
   },
   "FavoritesPage": {
-    "heading": "My favorites",
+    "heading": "My Milhaus",
     "empty": "Nothing saved yet. Tap the heart on a home, car or item and you'll find it here.",
-    "signedOut": "Log in to save homes, cars and items with the heart, and find them again here.",
-    "gone": "{count, plural, one {# saved ad is no longer online.} other {# saved ads are no longer online.}}"
+    "signedOut": "Log in to save homes, cars and items with the heart, and to get an email when something new fits your search.",
+    "gone": "{count, plural, one {# saved ad is no longer online.} other {# saved ads are no longer online.}}",
+    "alertsHeading": "Email alerts",
+    "alertsBody": "We email {email}, once a day at most, when something new fits.",
+    "alertsEmpty": "No alerts yet. Search for a home, car or item and tap “Email me new matches”.",
+    "emails": "Emails",
+    "emailsOn": "Emails on",
+    "emailsOff": "Emails off",
+    "seeMatches": "See matches",
+    "delete": "Delete",
+    "savedHeading": "Saved ads",
+    "updatesLabel": "Email me when a saved ad gets cheaper or is gone",
+    "removeGone": "Remove from my list",
+    "dataHeading": "Emails and my data",
+    "dataBody": "Only you can see this page. Delete what's on it whenever you like.",
+    "stopAll": "Stop all emails",
+    "accountLink": "Download my data or delete my account",
+    "deleteAll": "Delete all saved ads and alerts",
+    "deleteAllBody": "This deletes every saved ad and alert on this page for good and stops the emails. Your account and your own ads stay.",
+    "deleteAllConfirm": "Yes, delete them all",
+    "deletedAll": "All your saved ads and alerts are deleted."
   },
   "PostEventPage": {
     "heading": "Add your event",
@@ -1309,5 +1328,70 @@
     "problem_link": "Please enter a web address, like www.example.de.",
     "problem_organizer": "Please enter a web address, like www.example.de.",
     "problem_full": "That didn't work. Please email the event to {email}."
+  },
+  "SavedSearch": {
+    "kind_rent": "Homes for rent",
+    "kind_sale": "Homes for sale",
+    "kind_temporary": "Temporary living",
+    "kind_car": "Cars",
+    "kind_product": "Buy & Sell",
+    "or": "or",
+    "automatic": "Automatic",
+    "manual": "Manual",
+    "spec_us": "US spec",
+    "spec_eu": "EU spec",
+    "bedrooms": "{count}+ bedrooms",
+    "guests": "sleeps {count}+",
+    "moveIn": "free by {date}",
+    "military_only": "US Military only",
+    "military_and_expats": "US Military & Expats",
+    "upTo": "up to {price}",
+    "from": "from {price}",
+    "near": "within {km} km of {base}"
+  },
+  "SaveAlert": {
+    "button": "Email me new matches",
+    "saving": "Saving…",
+    "hint": "One email a day at most, only when something new fits. Stop any time.",
+    "done": "Done.",
+    "doneBody": "We'll email {email} when something new fits this search.",
+    "manage": "See my alerts",
+    "tooMany": "You already have 10 alerts. Delete one to add another.",
+    "failed": "That didn't work. Please try again.",
+    "pageHeading": "Get an email when something new fits",
+    "seeMatches": "See what matches now"
+  },
+  "UnsubscribePage": {
+    "heading": "Stop these emails?",
+    "bodyOne": "This is the alert for: {search}",
+    "bodyAll": "You'll get no more alert emails from Milhaus.",
+    "stopOne": "Stop this alert",
+    "stopAll": "Stop all alert emails",
+    "doneHeading": "You're unsubscribed",
+    "doneOne": "No more emails for this search. It's still saved in My Milhaus.",
+    "doneAll": "No more alert emails. Your saved ads and searches are still in My Milhaus.",
+    "invalid": "This link doesn't work any more. Log in and you can stop emails in My Milhaus.",
+    "manage": "Go to My Milhaus"
+  },
+  "AlertEmail": {
+    "subjectOneNew": "New: {title}, {price}",
+    "subjectNew": "{count} new matches: {search}",
+    "subjectNewSeveral": "{count} new matches for your searches",
+    "subjectDrop": "Price now {price}: {title}",
+    "subjectDrops": "{count} of your saved ads got cheaper",
+    "subjectGone": "No longer available: {title}",
+    "subjectGoneSeveral": "{count} of your saved ads are no longer available",
+    "preview": "The alert you set up on Milhaus.",
+    "newHeading": "{count, plural, one {# new match} other {# new matches}}",
+    "seeAll": "See all on Milhaus",
+    "seeAllCount": "See all {count} on Milhaus",
+    "stopThis": "Stop emails for this search",
+    "dropHeading": "Saved ads that got cheaper",
+    "goneHeading": "No longer available",
+    "was": "was {price}",
+    "why": "You're getting this because you asked Milhaus to email you about it. One email a day at most.",
+    "unsubscribe": "Unsubscribe",
+    "manage": "Change my alerts",
+    "privacy": "Privacy"
   }
 }

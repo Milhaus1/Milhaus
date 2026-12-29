@@ -142,8 +142,19 @@ may hire someone else to change it.
   (`src/components/category-links.tsx`) and rows that swipe sideways on a
   phone (`src/components/home-row.tsx`). Homes posted at €0 or €1 say
   "Price on request" (`src/lib/home-price.ts`).
-- **My favorites** (2026-12-29): `/favorites` lists what a visitor tapped
-  the heart on. Signed out, a heart leads to sign-in.
+- **My Milhaus** (2026-12-29): `/favorites`, the visitor's own page: saved
+  ads (the heart), email alerts, stop all emails, delete it all. Signed
+  out, a heart leads to sign-in.
+- **Email alerts** (2026-12-29): "Email me new matches" on Homes, Cars and
+  Buy & Sell saves the search as filtered; saved ads can report a lower
+  price or that they're gone. Always switched on by the person, never by
+  default (German law). One email a day at most, only when something is
+  new (`src/lib/alerts.ts`, cron `/api/cron/email-alerts`), to the
+  confirmed sign-in address only. Every email can be stopped without
+  signing in (`/unsubscribe`, and Gmail's own button via
+  `/api/unsubscribe`). At most 80 a day so Resend's free 100 isn't used
+  up; raise `ALERT_EMAILS_PER_DAY` on a paid plan. The filter pages and
+  alerts share `src/lib/saved-search.ts`. Preview in Admin → Email check.
 - **My base** (2026-12-29): picked once, kept in a cookie; what's near it
   comes first on the homepage, Homes, Cars and Buy & Sell. Order only,
   nothing is hidden (`src/lib/my-base.ts`).

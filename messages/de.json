@@ -45,7 +45,7 @@
     "openMenu": "Menü öffnen",
     "closeMenu": "Menü schließen",
     "buySell": "Kaufen & Verkaufen",
-    "favorites": "Meine Favoriten"
+    "favorites": "Mein Milhaus: gemerkte Anzeigen und Suchaufträge"
   },
   "SiteFooter": {
     "forRentersHeading": "Für Mieter",
@@ -1272,10 +1272,29 @@
     "copied": "Link kopiert"
   },
   "FavoritesPage": {
-    "heading": "Meine Favoriten",
+    "heading": "Mein Milhaus",
     "empty": "Noch nichts gespeichert. Tippe bei einer Wohnung, einem Auto oder Artikel auf das Herz, dann findest du es hier wieder.",
-    "signedOut": "Melde dich an, um Wohnungen, Autos und Artikel mit dem Herz zu speichern und hier wiederzufinden.",
-    "gone": "{count, plural, one {# gespeicherte Anzeige ist nicht mehr online.} other {# gespeicherte Anzeigen sind nicht mehr online.}}"
+    "signedOut": "Melden Sie sich an, um Wohnungen, Autos und Artikel mit dem Herz zu merken und bei neuen Treffern eine E-Mail zu bekommen.",
+    "gone": "{count, plural, one {# gespeicherte Anzeige ist nicht mehr online.} other {# gespeicherte Anzeigen sind nicht mehr online.}}",
+    "alertsHeading": "Suchaufträge",
+    "alertsBody": "Wir schreiben höchstens einmal am Tag an {email}, wenn etwas Neues passt.",
+    "alertsEmpty": "Noch keine Suchaufträge. Suchen Sie nach einer Wohnung, einem Auto oder Artikel und tippen Sie auf „Neue Treffer per E-Mail“.",
+    "emails": "E-Mails",
+    "emailsOn": "E-Mails an",
+    "emailsOff": "E-Mails aus",
+    "seeMatches": "Treffer ansehen",
+    "delete": "Löschen",
+    "savedHeading": "Gemerkte Anzeigen",
+    "updatesLabel": "E-Mail, wenn eine gemerkte Anzeige günstiger wird oder weg ist",
+    "removeGone": "Aus der Liste entfernen",
+    "dataHeading": "E-Mails und meine Daten",
+    "dataBody": "Nur Sie können diese Seite sehen. Sie können hier jederzeit alles löschen.",
+    "stopAll": "Alle E-Mails abbestellen",
+    "accountLink": "Meine Daten herunterladen oder Konto löschen",
+    "deleteAll": "Alle gemerkten Anzeigen und Suchaufträge löschen",
+    "deleteAllBody": "Das löscht alle gemerkten Anzeigen und Suchaufträge auf dieser Seite endgültig und beendet die E-Mails. Ihr Konto und Ihre eigenen Anzeigen bleiben.",
+    "deleteAllConfirm": "Ja, alles löschen",
+    "deletedAll": "Alle gemerkten Anzeigen und Suchaufträge sind gelöscht."
   },
   "PostEventPage": {
     "heading": "Veranstaltung eintragen",
@@ -1309,5 +1328,70 @@
     "problem_link": "Bitte geben Sie eine Internetadresse ein, z. B. www.beispiel.de.",
     "problem_organizer": "Bitte geben Sie eine Internetadresse ein, z. B. www.beispiel.de.",
     "problem_full": "Das hat nicht geklappt. Bitte schicken Sie die Veranstaltung an {email}."
+  },
+  "SavedSearch": {
+    "kind_rent": "Mietwohnungen und -häuser",
+    "kind_sale": "Häuser und Wohnungen zum Kauf",
+    "kind_temporary": "Wohnen auf Zeit",
+    "kind_car": "Autos",
+    "kind_product": "Kaufen & Verkaufen",
+    "or": "oder",
+    "automatic": "Automatik",
+    "manual": "Schaltgetriebe",
+    "spec_us": "US-Ausführung",
+    "spec_eu": "EU-Ausführung",
+    "bedrooms": "ab {count} Schlafzimmern",
+    "guests": "ab {count} Gästen",
+    "moveIn": "frei bis {date}",
+    "military_only": "Nur US-Militär",
+    "military_and_expats": "US-Militär & Expats",
+    "upTo": "bis {price}",
+    "from": "ab {price}",
+    "near": "im Umkreis von {km} km um {base}"
+  },
+  "SaveAlert": {
+    "button": "Neue Treffer per E-Mail",
+    "saving": "Wird gespeichert…",
+    "hint": "Höchstens eine E-Mail am Tag, nur bei neuen Treffern. Jederzeit abbestellbar.",
+    "done": "Gespeichert.",
+    "doneBody": "Wir schreiben an {email}, sobald etwas Neues zu dieser Suche passt.",
+    "manage": "Meine Suchaufträge",
+    "tooMany": "Sie haben schon 10 Suchaufträge. Löschen Sie einen, um einen neuen anzulegen.",
+    "failed": "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.",
+    "pageHeading": "E-Mail bei neuen Treffern",
+    "seeMatches": "Aktuelle Treffer ansehen"
+  },
+  "UnsubscribePage": {
+    "heading": "Diese E-Mails abbestellen?",
+    "bodyOne": "Das ist der Suchauftrag: {search}",
+    "bodyAll": "Sie bekommen dann keine Suchauftrag-E-Mails mehr von Milhaus.",
+    "stopOne": "Diesen Suchauftrag beenden",
+    "stopAll": "Alle diese E-Mails abbestellen",
+    "doneHeading": "Abbestellt",
+    "doneOne": "Keine E-Mails mehr zu dieser Suche. Sie bleibt in Mein Milhaus gespeichert.",
+    "doneAll": "Keine Suchauftrag-E-Mails mehr. Ihre gemerkten Anzeigen und Suchen bleiben in Mein Milhaus.",
+    "invalid": "Dieser Link funktioniert nicht mehr. Melden Sie sich an, um E-Mails in Mein Milhaus abzubestellen.",
+    "manage": "Zu Mein Milhaus"
+  },
+  "AlertEmail": {
+    "subjectOneNew": "Neu: {title}, {price}",
+    "subjectNew": "{count} neue Treffer: {search}",
+    "subjectNewSeveral": "{count} neue Treffer für Ihre Suchaufträge",
+    "subjectDrop": "Jetzt {price}: {title}",
+    "subjectDrops": "{count} gemerkte Anzeigen sind günstiger geworden",
+    "subjectGone": "Nicht mehr verfügbar: {title}",
+    "subjectGoneSeveral": "{count} gemerkte Anzeigen sind nicht mehr verfügbar",
+    "preview": "Ihr Suchauftrag bei Milhaus.",
+    "newHeading": "{count, plural, one {# neuer Treffer} other {# neue Treffer}}",
+    "seeAll": "Alle auf Milhaus ansehen",
+    "seeAllCount": "Alle {count} auf Milhaus ansehen",
+    "stopThis": "E-Mails zu dieser Suche beenden",
+    "dropHeading": "Gemerkte Anzeigen, die günstiger wurden",
+    "goneHeading": "Nicht mehr verfügbar",
+    "was": "vorher {price}",
+    "why": "Sie bekommen diese E-Mail, weil Sie Milhaus darum gebeten haben. Höchstens eine am Tag.",
+    "unsubscribe": "Abbestellen",
+    "manage": "Suchaufträge ändern",
+    "privacy": "Datenschutz"
   }
 }

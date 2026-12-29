@@ -19,6 +19,7 @@ import { Link } from "@/i18n/navigation";
 import { getFavoriteListingIds } from "@/lib/favorites-queries";
 import { getActiveListings } from "@/lib/listings";
 import { getMyBase, nearFirst } from "@/lib/my-base";
+import { parseSearchParam } from "@/lib/saved-search";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -31,11 +32,11 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-type SearchParams = Promise<{ q?: string; base?: string }>;
+type SearchParams = Promise<{ q?: string; base?: string; search?: string }>;
 
 export default async function ProductsPage({ searchParams }: { searchParams: SearchParams }) {
   const t = await getTranslations("ProductsPage");
-  const { q, base } = await searchParams;
+  const { q, base, search } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -65,9 +66,11 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
         <Suspense fallback={null}>
           <ProductsGrid
+            key={search}
             listings={nearFirst(listings, myBase)}
             initialQuery={q}
             initialBase={base}
+            initialSearch={parseSearchParam("product", search)}
             favoriteIds={user ? Array.from(favoriteIds) : null}
           />
         </Suspense>

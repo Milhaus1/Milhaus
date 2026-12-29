@@ -12,7 +12,7 @@ import type { Listing, ListingType, OfferType } from "@/lib/types";
 // product_details(*), service_details(*)" — PostgREST embeds each as a
 // nested object (null when the row isn't that type, since listing_id is
 // that table's PK/FK).
-const LISTING_SELECT = "*, rental_details(*), car_details(*), product_details(*), service_details(*)";
+export const LISTING_SELECT = "*, rental_details(*), car_details(*), product_details(*), service_details(*)";
 
 // Supabase returns snake_case columns; the app's Listing type is camelCase.
 // The type-specific fields now live on a joined details row rather than

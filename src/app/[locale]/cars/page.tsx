@@ -20,6 +20,7 @@ import { getFavoriteListingIds } from "@/lib/favorites-queries";
 import { getActiveListings } from "@/lib/listings";
 import { mixSellers } from "@/lib/mix-sellers";
 import { getMyBase, nearFirst } from "@/lib/my-base";
+import { parseSearchParam } from "@/lib/saved-search";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,11 +33,11 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-type SearchParams = Promise<{ q?: string; base?: string }>;
+type SearchParams = Promise<{ q?: string; base?: string; search?: string }>;
 
 export default async function CarsPage({ searchParams }: { searchParams: SearchParams }) {
   const t = await getTranslations("CarsPage");
-  const { q, base } = await searchParams;
+  const { q, base, search } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -76,10 +77,11 @@ export default async function CarsPage({ searchParams }: { searchParams: SearchP
             <Suspense fallback={null}>
               <CarsGrid
                 // A new base starts the grid afresh, or it would keep its first order.
-                key={myBase ?? ""}
+                key={`${myBase}${search}`}
                 listings={mixed}
                 initialQuery={q}
                 initialBase={base}
+                initialSearch={parseSearchParam("car", search)}
                 favoriteIds={user ? Array.from(favoriteIds) : null}
               />
             </Suspense>
