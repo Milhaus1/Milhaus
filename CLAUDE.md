@@ -135,8 +135,10 @@ may hire someone else to change it.
   show an "Also advertised at" box of bases; businesses show "More
   military-friendly businesses near {base}". Shared pieces live in
   `src/components/detail-layout.tsx` and `src/components/listing-contact.tsx`.
-- **Temporary Living has its own homepage row** (2026-12-14), between
-  Featured Homes and Featured Cars.
+- **One homepage row for all homes** (the owner's side, 2026-12-29):
+  "Homes & Temporary Living", taken in turns, up to 8 cards. Temporary
+  living had its own row from 2026-12-14. The navy button still says
+  "Homes". The businesses row is headed "Services", like its button.
 - **New look** (the owner's side, 2026-12-29): calm cards everywhere — photo
   with at most one white label (`src/components/card-photo.tsx`), price,
   name and facts as plain text; no "Available" badge. The homepage has one
@@ -170,7 +172,7 @@ may hire someone else to change it.
 - **Card highlights:** a lister stars up to **3** features / what's-nearby
   items, and only as many as fit one line on the narrowest card. The form
   enforces it; cards never show half a label.
-- **Homepage rows** show 4 cards (`CARDS_PER_ROW`, Terry 2026-11-10 — was 3); Featured Homes is 3 for rent and 1 for sale. Every row (Homes, Cars, Buy & Sell, Businesses, Special Offers) fills empty spots with "Your … could be here" cards, never demo listings.
+- **Homepage rows** show 4 cards (`CARDS_PER_ROW`, Terry 2026-11-10 — was 3); Homes & Temporary Living is up to two lines: 3 for rent, 1 for sale and 4 temporary. Every row (Homes, Cars, Buy & Sell, Businesses, Special Offers) fills empty spots with "Your … could be here" cards, never demo listings.
 - **Ads:** businesses buy spots on `/advertise` (cart + Stripe Checkout), or
   Charlie emails an itemized Stripe invoice from Admin → Ad orders. A bought
   spot's time starts when it first goes live with artwork.

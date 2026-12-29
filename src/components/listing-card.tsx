@@ -59,17 +59,14 @@ export function ListingCard({
   // One label on the photo at most, the most useful one (2026-12-29, see
   // card-photo.tsx). "Available" isn't shown any more: nearly every card had it.
   // Off the market says so first; For rent isn't labelled, the "/ mo" says it.
+  // What kind of home it is comes with "Featured" or "New" in the same
+  // label ("Short stay · New"), because the homepage shows rentals, homes
+  // for sale and short stays in one row (2026-12-29).
+  const kind = isForSale ? t("forSaleBadge") : isTemporary ? t("temporaryBadge") : null;
+  const highlight = listing.isFeatured ? t("featuredBadge") : listing.isNew ? t("newBadge") : null;
   const label = isRented
     ? isForSale ? t("sold") : t("rented")
-    : listing.isFeatured
-      ? t("featuredBadge")
-      : listing.isNew
-        ? t("newBadge")
-        : isForSale
-          ? t("forSaleBadge")
-          : isTemporary
-            ? t("temporaryBadge")
-            : null;
+    : [kind, highlight].filter(Boolean).join(" · ") || null;
   const facts = [
     `${listing.bedrooms} ${t("bed")}`,
     `${listing.bathrooms} ${t("bath")}`,

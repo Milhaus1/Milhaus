@@ -110,10 +110,17 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
     ...homesForRent.slice(0, CARDS_PER_ROW - Math.min(homesForSale.length, 1)),
     ...homesForSale,
   ].slice(0, CARDS_PER_ROW);
+  // Temporary living is in the same row since 2026-12-29 (the owner's
+  // side); it had its own from Charlie's email of 2026-12-14. Taken in
+  // turns, so both kinds are among the first cards on a phone too.
+  const allHomes = Array.from({ length: CARDS_PER_ROW }, (_, index) => [featuredRentals[index], temporaryHomes[index]])
+    .flat()
+    .filter((home) => home !== undefined);
+  // One line of cards, or two when there are enough homes.
+  const homeSpots = allHomes.length > CARDS_PER_ROW ? CARDS_PER_ROW * 2 : CARDS_PER_ROW;
 
   // Which cards are above the fold and should load first.
-  const rentalPriorityIndices = firstPhotoIndices(featuredRentals, (listing) => listing.photos.length > 0, CARDS_PER_ROW);
-  const temporaryPriorityIndices = firstPhotoIndices(temporaryHomes, (listing) => listing.photos.length > 0, CARDS_PER_ROW);
+  const homePriorityIndices = firstPhotoIndices(allHomes, (listing) => listing.photos.length > 0, CARDS_PER_ROW);
   const carPriorityIndices = firstPhotoIndices(featuredCars, (listing) => listing.photos.length > 0, CARDS_PER_ROW);
   const itemPriorityIndices = firstPhotoIndices(featuredItems, (listing) => listing.photos.length > 0, CARDS_PER_ROW);
 
@@ -263,23 +270,14 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           Terry, 2026-11-14), never demo listings. All on the same cream
           background since 2026-12-29: the cream / beige stripes made the
           page look busier. */}
+      {/* Temporary living is never labelled "TLA approved" — CLAUDE.md
+          rule 1. */}
       <HomeRow heading={t("featuredHomesHeading")} viewAll={{ href: "/listings", label: t("featuredHomesViewAll") }}>
-        {featuredRentals.map((listing, index) => (
-          <ListingCard key={listing.id} listing={listing} photoGradient={RENTAL_PHOTO_GRADIENTS[index % RENTAL_PHOTO_GRADIENTS.length]} aspectClassName={FEATURED_CARD_ASPECT} isFavorited={favoriteIds.has(listing.id)} priority={rentalPriorityIndices.has(index)} />
+        {allHomes.map((listing, index) => (
+          <ListingCard key={listing.id} listing={listing} photoGradient={RENTAL_PHOTO_GRADIENTS[index % RENTAL_PHOTO_GRADIENTS.length]} aspectClassName={FEATURED_CARD_ASPECT} isFavorited={favoriteIds.has(listing.id)} priority={homePriorityIndices.has(index)} />
         ))}
-        {placeholderSpots(featuredRentals.length, CARDS_PER_ROW).map((spot, index) => (
+        {placeholderSpots(allHomes.length, homeSpots).map((spot, index) => (
           <PlaceholderCard key={`empty-${index}`} kind="home" href="/post" heading={t("placeholderHomeHeading")} body={t("placeholderHomeBody")} cta={t("placeholderHomeCta")} aspectClassName={FEATURED_CARD_ASPECT} className={spot} />
-        ))}
-      </HomeRow>
-
-      {/* Its own row (Charlie's email, 2026-12-14). Never labelled "TLA
-          approved" — CLAUDE.md rule 1. */}
-      <HomeRow heading={t("featuredTemporaryHeading")} viewAll={{ href: "/listings?for=temporary", label: t("featuredTemporaryViewAll") }}>
-        {temporaryHomes.map((listing, index) => (
-          <ListingCard key={listing.id} listing={listing} photoGradient={RENTAL_PHOTO_GRADIENTS[index % RENTAL_PHOTO_GRADIENTS.length]} aspectClassName={FEATURED_CARD_ASPECT} isFavorited={favoriteIds.has(listing.id)} priority={temporaryPriorityIndices.has(index)} />
-        ))}
-        {placeholderSpots(temporaryHomes.length, CARDS_PER_ROW).map((spot, index) => (
-          <PlaceholderCard key={`empty-${index}`} kind="home" href="/post?for=temporary" heading={t("placeholderTemporaryHeading")} body={t("placeholderTemporaryBody")} cta={t("placeholderTemporaryCta")} aspectClassName={FEATURED_CARD_ASPECT} className={spot} />
         ))}
       </HomeRow>
 
