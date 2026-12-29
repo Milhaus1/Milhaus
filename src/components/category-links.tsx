@@ -27,11 +27,14 @@ export async function CategoryLinks() {
       aria-label={tHome("categoriesLabel")}
       className="relative mx-auto -mt-[42px] grid max-w-[1600px] grid-cols-3 gap-2 px-5 sm:-mt-11 sm:gap-3 sm:px-8 lg:-mt-12 lg:grid-cols-6 lg:gap-4"
     >
+      {/* Under the mouse, or picked with the keyboard, a tile grows a little
+          and gets brighter (the owner's side, 2026-12-29); a tap on a phone
+          presses it in. No movement for people who switched that off. */}
       {CATEGORIES.map(({ key, href, icon }) => (
         <Link
           key={key}
           href={href}
-          className="flex min-w-0 flex-col items-center gap-2 rounded-2xl bg-ink px-1 py-4 shadow-[0_6px_18px_rgba(8,12,36,0.35)] ring-1 ring-white/20 text-center text-[0.82rem] font-semibold leading-tight text-white transition-colors hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:text-base lg:py-5"
+          className="flex min-w-0 flex-col items-center gap-2 rounded-2xl bg-ink px-1 py-4 shadow-[0_6px_18px_rgba(8,12,36,0.35)] ring-1 ring-white/20 text-center text-[0.82rem] font-semibold leading-tight text-white transition duration-200 ease-out hover:z-10 motion-safe:hover:scale-105 hover:bg-[#24368C] focus-visible:z-10 motion-safe:focus-visible:scale-105 focus-visible:bg-[#24368C] motion-safe:active:scale-[0.97] active:bg-[#24368C] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:text-base lg:py-5"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7" aria-hidden="true">
             <path d={icon} />
