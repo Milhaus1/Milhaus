@@ -140,14 +140,10 @@ export async function getActiveListingsByIds(ids: string[]): Promise<Listing[]> 
   return (data ?? []).map(mapRow);
 }
 
-/** Homepage hero's per-category featured fan — admin-featured active
- * listings first (most recently featured/added among them), backfilled
- * with the most recent active listings of that type so there are always
- * up to `limit` cards even before an admin has featured anything for
- * that category. Defaults to rentals for the original single-category
- * caller; the homepage's Featured rows pass each type explicitly. `offer`
- * narrows homes to for rent or for sale — the homepage's Featured Homes
- * row is rentals only, or the newest homes for sale crowd them out. */
+/** What the homepage's rows are dealt from: the active ads of a type,
+ * starred ones (Admin) first, then newest. The page mixes them, so the
+ * order only decides who's left out beyond `limit`. `offer` narrows homes
+ * to for rent, for sale or temporary living. */
 export async function getFeaturedListings(
   type: ListingType = "rental",
   limit = 3,

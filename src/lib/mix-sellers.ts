@@ -1,5 +1,6 @@
 // src/lib/mix-sellers.ts
-// The order of the Cars page (Charlie's side, 2026-12-28). It used to be
+// The order of the Cars page (Charlie's side, 2026-12-28), and since
+// 2026-12-29 which ads the homepage's rows show on a visit. It used to be
 // newest first, so a dealer's bulk upload sat at the top as one block: 94
 // of the 122 cars on the live site were one dealer's, all before anyone
 // else's. With more dealers joining, no one should own the first row.
@@ -13,7 +14,7 @@
 
 import type { Listing } from "@/lib/types";
 
-function shuffled<T>(items: T[]): T[] {
+export function shuffled<T>(items: T[]): T[] {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));

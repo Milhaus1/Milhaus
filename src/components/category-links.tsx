@@ -30,12 +30,13 @@ export async function CategoryLinks() {
       {/* Under the mouse, clicked, tapped or picked with the keyboard, a tile
           grows and gets brighter (the owner's side, 2026-12-29; 5% was too
           little to notice). For people who switched animations off it
-          changes at once instead of gliding. */}
+          changes at once instead of gliding. "transform", not Tailwind's
+          scale-*, which browsers from before 2022 ignore. */}
       {CATEGORIES.map(({ key, href, icon }) => (
         <Link
           key={key}
           href={href}
-          className="flex min-w-0 flex-col items-center gap-2 rounded-2xl bg-ink px-1 py-4 shadow-[0_6px_18px_rgba(8,12,36,0.35)] ring-1 ring-white/20 text-center text-[0.82rem] font-semibold leading-tight text-white transition duration-200 ease-out hover:z-10 hover:scale-[1.09] hover:bg-[#24368C] focus-visible:z-10 focus-visible:scale-[1.09] focus-visible:bg-[#24368C] active:z-10 active:scale-[1.09] active:bg-[#24368C] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:text-base lg:py-5"
+          className="flex min-w-0 flex-col items-center gap-2 rounded-2xl bg-ink px-1 py-4 shadow-[0_6px_18px_rgba(8,12,36,0.35)] ring-1 ring-white/20 text-center text-[0.82rem] font-semibold leading-tight text-white transition duration-200 ease-out hover:z-10 hover:[transform:scale(1.12)] hover:bg-[#24368C] focus-visible:z-10 focus-visible:[transform:scale(1.12)] focus-visible:bg-[#24368C] active:z-10 active:[transform:scale(1.12)] active:bg-[#24368C] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:text-base lg:py-5"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7" aria-hidden="true">
             <path d={icon} />

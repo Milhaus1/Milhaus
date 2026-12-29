@@ -25,9 +25,11 @@ import { BASE_NAMES } from "@/lib/bases";
 import { getFeaturedBusinesses } from "@/lib/businesses-queries";
 import { getFavoriteListingIds } from "@/lib/favorites-queries";
 import { getFeaturedListings } from "@/lib/listings";
+import { mixSellers, shuffled } from "@/lib/mix-sellers";
 import { getMyBase, nearFirst } from "@/lib/my-base";
 import { firstPhotoIndices } from "@/lib/priority-indices";
 import { SITE_URL } from "@/lib/site-url";
+import type { Listing } from "@/lib/types";
 import { createClient } from "@/lib/supabase/server";
 
 // The layout's own generateMetadata already supplies the homepage's
@@ -49,6 +51,8 @@ export async function generateMetadata(): Promise<Metadata> {
 // go back. The grids go 1 → 2 (2×2) → 4 wide; 3 columns is skipped so a
 // row of 4 never leaves one card alone on a second line.
 const CARDS_PER_ROW = 4;
+// How many ads a row is dealt from; the oldest beyond that aren't shown.
+const ROW_POOL = 300;
 
 // Same fallback-when-no-photo treatment as ListingsGrid/CarsGrid, just a
 // local copy (cycled with %, so it doesn't need one per card).
@@ -80,44 +84,32 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  // With "my base" picked (my-base.ts), look further than the first few so
-  // there's something near it to put first.
+  // Every row shows other ads on every visit (the owner's side,
+  // 2026-12-29); it used to be the starred and newest ones, the same few
+  // for everybody. Sellers take turns (mix-sellers.ts), or a dealer with
+  // most of the cars would fill the row. With "my base" picked, what's
+  // near it still comes first (my-base.ts).
   const myBase = await getMyBase();
-  const pool = (count: number) => (myBase ? 100 : count);
-  const row = <T extends Parameters<typeof nearFirst>[0][number]>(items: T[], count: number) => nearFirst(items, myBase).slice(0, count);
+  const pick = (ads: Listing[], count: number) => nearFirst(mixSellers(ads), myBase).slice(0, count);
   const [rentPool, salePool, temporaryPool, carPool, itemPool, featuredBusinesses, specialOffers, favoriteIds] = await Promise.all([
-    getFeaturedListings("rental", pool(CARDS_PER_ROW), "rent"),
-    getFeaturedListings("rental", pool(1), "sale"),
-    getFeaturedListings("rental", pool(CARDS_PER_ROW), "temporary"),
-    getFeaturedListings("car", pool(CARDS_PER_ROW)),
-    getFeaturedListings("product", pool(CARDS_PER_ROW)),
+    getFeaturedListings("rental", ROW_POOL, "rent"),
+    getFeaturedListings("rental", ROW_POOL, "sale"),
+    getFeaturedListings("rental", ROW_POOL, "temporary"),
+    getFeaturedListings("car", ROW_POOL),
+    getFeaturedListings("product", ROW_POOL),
     getFeaturedBusinesses(CARDS_PER_ROW),
     getActiveAdSlots("special_offers"),
     getFavoriteListingIds(user?.id),
   ]);
-  const homesForRent = row(rentPool, CARDS_PER_ROW);
-  const homesForSale = row(salePool, 1);
-  const temporaryHomes = row(temporaryPool, CARDS_PER_ROW);
-  const featuredCars = row(carPool, CARDS_PER_ROW);
-  const featuredItems = row(itemPool, CARDS_PER_ROW);
+  const featuredCars = pick(carPool, CARDS_PER_ROW);
+  const featuredItems = pick(itemPool, CARDS_PER_ROW);
 
-  // Featured Homes: one for sale and the rest for rent (Charlie,
-  // 2026-11-04: two for rent and one for sale when the row was 3 wide;
-  // with 4 per row it's three for rent and one for sale), topped up from
-  // whichever kind there's more of so the row stays full while one side
-  // is thin.
-  const featuredRentals = [
-    ...homesForRent.slice(0, CARDS_PER_ROW - Math.min(homesForSale.length, 1)),
-    ...homesForSale,
-  ].slice(0, CARDS_PER_ROW);
-  // Temporary living is in the same row since 2026-12-29 (the owner's
-  // side); it had its own from Charlie's email of 2026-12-14. Taken in
-  // turns, so both kinds are among the first cards on a phone too.
-  const allHomes = Array.from({ length: CARDS_PER_ROW }, (_, index) => [featuredRentals[index], temporaryHomes[index]])
-    .flat()
-    .filter((home) => home !== undefined);
-  // One line of cards, or two when there are enough homes.
-  const homeSpots = allHomes.length > CARDS_PER_ROW ? CARDS_PER_ROW * 2 : CARDS_PER_ROW;
+  // Homes & Temporary Living: one line, like Cars (the owner's side,
+  // 2026-12-29). At least one for rent, one short stay and one for sale
+  // while there are any; the other spots go to whichever comes up.
+  const oneOfEach = [rentPool, temporaryPool, salePool].flatMap((ads) => pick(ads, 1));
+  const otherHomes = [...rentPool, ...temporaryPool, ...salePool].filter((home) => !oneOfEach.includes(home));
+  const allHomes = nearFirst(shuffled([...oneOfEach, ...pick(otherHomes, CARDS_PER_ROW - oneOfEach.length)]), myBase);
 
   // Which cards are above the fold and should load first.
   const homePriorityIndices = firstPhotoIndices(allHomes, (listing) => listing.photos.length > 0, CARDS_PER_ROW);
@@ -276,7 +268,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
         {allHomes.map((listing, index) => (
           <ListingCard key={listing.id} listing={listing} photoGradient={RENTAL_PHOTO_GRADIENTS[index % RENTAL_PHOTO_GRADIENTS.length]} aspectClassName={FEATURED_CARD_ASPECT} isFavorited={favoriteIds.has(listing.id)} priority={homePriorityIndices.has(index)} />
         ))}
-        {placeholderSpots(allHomes.length, homeSpots).map((spot, index) => (
+        {placeholderSpots(allHomes.length, CARDS_PER_ROW).map((spot, index) => (
           <PlaceholderCard key={`empty-${index}`} kind="home" href="/post" heading={t("placeholderHomeHeading")} body={t("placeholderHomeBody")} cta={t("placeholderHomeCta")} aspectClassName={FEATURED_CARD_ASPECT} className={spot} />
         ))}
       </HomeRow>
@@ -313,7 +305,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           banner ads; he manages them at /admin/ads (placement:
           special_offers). Up to CARDS_PER_ROW, no rotation. */}
       <HomeRow heading={t("specialOffersHeading")} note={t("adsNote")}>
-        {specialOffers.slice(0, CARDS_PER_ROW).map((offer) => (
+        {shuffled(specialOffers).slice(0, CARDS_PER_ROW).map((offer) => (
           <SpecialOfferCard key={offer.id} offer={offer} compact />
         ))}
         {placeholderSpots(Math.min(specialOffers.length, CARDS_PER_ROW), CARDS_PER_ROW).map((spot, index) => (
