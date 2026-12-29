@@ -1,6 +1,18 @@
 /* src/app/globals.css */
 @import "tailwindcss";
 
+/* Mouse-over effects whenever any mouse or touchpad is there. Tailwind's own
+   "hover:" asks only about the main input, so on many touchscreen laptops
+   nothing on the site reacted to the mouse (found 2026-12-29). Phones still
+   get none, or a tapped button would stay highlighted. */
+@custom-variant hover {
+  @media (any-hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
 /*
  * Design tokens — colors from Charlie's spec (fonts: see --font-* below)
  * (Milaus_Layout-Frontpage.pdf, 2026-10-08): creme #F8F7F2, red #7B101A,
