@@ -21,7 +21,8 @@ civilians, their families and expats. It has six sections:
   2026-10-26 and brought back beside it on 2026-12-12 at the boss's
   request.
 - **Special Offers** — paid promotion cards from local businesses.
-- **Events** — a calendar curated by the owner.
+- **Events** — what's on, by day. The owner adds events; anyone can send one
+  in for free, and it appears once he approves it.
 
 The site earns money from posting fees, 30-day renewals and ad spots (banner,
 Cars sidebar, Special Offers), all priced by the owner in Admin → Pricing.
@@ -146,6 +147,12 @@ may hire someone else to change it.
 - **My base** (2026-12-29): picked once, kept in a cookie; what's near it
   comes first on the homepage, Homes, Cars and Buy & Sell. Order only,
   nothing is hidden (`src/lib/my-base.ts`).
+- **Events page** (the owner's side, 2026-12-29): a list by day, no pictures.
+  Longer than 7 days = "Running all season", not in the daily list; a shorter
+  one is listed once, on its first day. Time of day is optional
+  (`time_known`). Rules: `src/lib/event-list.ts`. "Add your event"
+  (`/post-event`) is free, needs no account, and waits in Admin → Events
+  (`pending`) until approved.
 - **Card highlights:** a lister stars up to **3** features / what's-nearby
   items, and only as many as fit one line on the narrowest card. The form
   enforces it; cards never show half a label.

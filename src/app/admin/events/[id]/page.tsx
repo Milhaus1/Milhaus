@@ -58,7 +58,7 @@ export default async function AdminEditEventPage({
         </Link>
         <h1 className="mb-2 font-display text-3xl font-semibold text-ink">Edit event</h1>
         <p className="mb-6 text-ink-soft">
-          Change anything below and press Save changes. {event.isActive ? "It stays on the Events page." : "It's hidden at the moment — use Unhide on the Events list to show it."}
+          Change anything below and press Save changes. {event.isActive ? "It stays on the Events page." : event.pending ? "A visitor sent this in. After saving, approve it on the Events list to put it online." : "It's hidden at the moment — use Unhide on the Events list to show it."}
         </p>
 
         {saved && !error && (
@@ -170,12 +170,19 @@ export default async function AdminEditEventPage({
               <input
                 id="organizerUrl"
                 name="organizerUrl"
-                type="url"
+                inputMode="url"
                 defaultValue={event.organizerUrl ?? ""}
                 placeholder="https://…"
                 className={inputClass}
               />
             </div>
+          </div>
+
+          <div>
+            <label htmlFor="venue" className={labelClass}>
+              Place (optional)
+            </label>
+            <input id="venue" name="venue" maxLength={200} placeholder="e.g. Haus des Waldes" defaultValue={event.venue ?? ""} className={inputClass} />
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -200,7 +207,7 @@ export default async function AdminEditEventPage({
             </div>
           </div>
 
-          <EventTimeFields startsAt={event.startsAt} endsAt={event.endsAt} />
+          <EventTimeFields startsAt={event.startsAt} endsAt={event.endsAt} timeKnown={event.timeKnown} />
 
           <div>
             <label htmlFor="coverImage" className={labelClass}>

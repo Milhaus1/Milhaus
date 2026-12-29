@@ -12,23 +12,11 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ContactLink, DetailColumns, DetailIconSvg, SidebarBox, SidebarRows } from "@/components/detail-layout";
 import { PostSections } from "@/components/post-sections";
 import { Link } from "@/i18n/navigation";
-import { EVENT_TIME_ZONE, isMultiDay } from "@/lib/event-times";
+import { ShareButton } from "@/components/share-button";
+import { dayCount, firstDay, lastDay } from "@/lib/event-list";
+import { eventTime } from "@/lib/event-times";
 import { getEvent } from "@/lib/events-queries";
 import { SITE_URL } from "@/lib/site-url";
-
-const COVER_GRADIENT = "linear-gradient(135deg,#B9C4A3,#6B7353)";
-
-// Always German time, wherever the server or the visitor is (Charlie's
-// report, 2026-11-25 — see src/lib/event-times.ts).
-const dateTimeFormatter = new Intl.DateTimeFormat("en-US", {
-  weekday: "long",
-  month: "long",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  timeZone: EVENT_TIME_ZONE,
-});
-const timeFormatter = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone: EVENT_TIME_ZONE });
 
 type Params = Promise<{ id: string }>;
 
@@ -55,9 +43,6 @@ export default async function EventDetailPage({ params }: { params: Params }) {
   const event = await getEvent(id);
   if (!event) notFound();
 
-  const startsAt = new Date(event.startsAt);
-  const endsAt = event.endsAt ? new Date(event.endsAt) : null;
-
   // Structured data for search/AI answer engines — same reasoning as
   // every other detail page's own JSON-LD block.
   const jsonLd = {
@@ -66,13 +51,13 @@ export default async function EventDetailPage({ params }: { params: Params }) {
     name: event.title,
     description: event.description || undefined,
     url: `${SITE_URL}/events/${event.id}`,
-    startDate: event.startsAt,
-    endDate: event.endsAt || undefined,
+    startDate: event.timeKnown ? event.startsAt : firstDay(event),
+    endDate: event.timeKnown ? event.endsAt || undefined : lastDay(event),
     image: event.coverImageUrl || (event.photos.length > 0 ? event.photos : undefined),
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     location: {
       "@type": "Place",
-      name: event.base || event.city,
+      name: event.venue || event.city,
       address: { "@type": "PostalAddress", addressLocality: event.city, addressCountry: "DE" },
     },
     organizer: {
@@ -94,11 +79,15 @@ export default async function EventDetailPage({ params }: { params: Params }) {
 
   // Cover first, then the gallery — all of them open in the full-screen
   // viewer, where a flyer's small print or QR code can be zoomed into.
-  const when = `${dateTimeFormatter.format(startsAt)}${
-    // A one-day event repeats only the end time: "…, 4:00 PM – 9:00 PM".
-    endsAt ? ` – ${(isMultiDay(event.startsAt, event.endsAt) ? dateTimeFormatter : timeFormatter).format(endsAt)}` : ""
-  }`;
-  const where = `${event.city}${event.base ? ` · ${t("near", { base: event.base })}` : ""}`;
+  // Always German time (Charlie's report, 2026-11-25, see event-times.ts).
+  const language = (await getLocale()) === "de" ? "de-DE" : "en-US";
+  const longDay = (day: string) =>
+    new Intl.DateTimeFormat(language, { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
+  const dates = dayCount(event) > 1 ? `${longDay(firstDay(event))} – ${longDay(lastDay(event))}` : longDay(firstDay(event));
+  // 23:59 is what's stored when only a last day was given, not a real time.
+  const closing = event.endsAt && eventTime(event.endsAt) !== "23:59" ? eventTime(event.endsAt) : null;
+  const time = event.timeKnown ? `${eventTime(event.startsAt)}${closing ? `–${closing}` : ""}` : null;
+  const where = [event.venue, event.city].filter(Boolean).join(", ");
 
   const allPhotos = [...(event.coverImageUrl ? [event.coverImageUrl] : []), ...event.photos];
   const photoOffset = event.coverImageUrl ? 1 : 0;
@@ -124,29 +113,31 @@ export default async function EventDetailPage({ params }: { params: Params }) {
         >
           <Image src={event.coverImageUrl} alt={event.title} fill sizes="100vw" className="object-contain" priority />
         </LightboxTrigger>
-      ) : (
-        <div className="h-56 w-full sm:h-72" style={{ background: COVER_GRADIENT }} />
-      )}
+      ) : null}
 
       {/* Same layout as the other detail pages (Charlie's mockups,
           2026-12-14; events added by Terry the same day): title left,
           a box with when / where / organiser on the right (straight after
           the title on a phone), then About the event | Location | Good to
           know and the photos. */}
-      <div className="mx-auto max-w-[1120px] px-8">
+      <div className="mx-auto max-w-[1120px] px-5 sm:px-8">
+        <Link href="/events" className="mt-7 inline-block text-ink-soft hover:text-ink">
+          {t("backToEvents")}
+        </Link>
         <DetailColumns
           header={
             <div>
               {/* Category chip — Charlie's ask, 2026-11-09. */}
               {event.category && (
-                <span className="inline-block rounded-[3px] bg-olive/15 px-2 py-0.5 font-mono text-[0.66rem] font-semibold uppercase tracking-wider text-olive-deep">
+                <span className="inline-block rounded-full bg-canvas-deep/70 px-3 py-1 text-sm font-semibold text-ink">
                   {tCategory(event.category)}
                 </span>
               )}
               <h1 className={`${event.category ? "mt-2" : ""} font-display text-2xl font-semibold text-ink sm:text-3xl`}>{event.title}</h1>
               <p className="mt-2 flex items-center gap-1.5 font-semibold text-ink">
                 <DetailIconSvg icon="calendar" className="h-4 w-4 text-ink-soft" />
-                {when}
+                {dates}
+                {time && <span className="font-normal text-ink-soft">{time}</span>}
               </p>
               <p className="mt-1 flex items-center gap-1.5 text-ink-soft">
                 <DetailIconSvg icon="pin" className="h-4 w-4" />
@@ -158,8 +149,10 @@ export default async function EventDetailPage({ params }: { params: Params }) {
             <SidebarBox>
               <SidebarRows
                 rows={[
-                  [t("when"), when],
+                  [t("when"), dates],
+                  [t("time"), time],
                   [t("where"), where],
+                  [t("nearestBase"), event.base],
                   [t("organizedBy"), event.organizerName],
                 ]}
               />
@@ -170,6 +163,9 @@ export default async function EventDetailPage({ params }: { params: Params }) {
                   </ContactLink>
                 </div>
               )}
+              <div className="mt-2">
+                <ShareButton title={event.title} url={`${SITE_URL}/events/${event.id}`} />
+              </div>
             </SidebarBox>
           }
         >
@@ -198,9 +194,6 @@ export default async function EventDetailPage({ params }: { params: Params }) {
             </div>
           )}
 
-          <Link href="/events" className="mt-8 inline-block text-sm text-ink-soft hover:text-ink">
-            {t("backToEvents")}
-          </Link>
         </DetailColumns>
       </div>
     </main>

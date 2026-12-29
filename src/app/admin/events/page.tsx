@@ -1,8 +1,6 @@
 // src/app/admin/events/page.tsx
-// Admin's Events page — the calendar the public /events page shows.
-// Charlie adds every entry himself, same pattern as /admin/businesses
-// minus the review queue and consent system (public event info he's
-// choosing to publish, not a third party's private details).
+// Admin's Events page. Charlie adds events himself; ones that visitors send
+// in (since 2026-12-29) wait at the top until he approves them.
 // Category column (2026-11-09): a picker + Save on every row, because
 // events have no edit page and older events start without a category.
 // It says "✓ Saved" when done (src/components/event-category-form.tsx).
@@ -14,12 +12,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { deleteEvent, setEventCategory, toggleEventActive } from "@/app/admin/events/actions";
+import { approveEvent, deleteEvent, setEventCategory, toggleEventActive } from "@/app/admin/events/actions";
 import { EventCategoryForm } from "@/components/event-category-form";
+import { firstDay, lastDay } from "@/lib/event-list";
+import { EVENT_CATEGORY_ADMIN_LABELS } from "@/lib/events";
 import { getAllEvents } from "@/lib/events-queries";
 import { EVENT_TIME_ZONE } from "@/lib/event-times";
 import { isAdminRole } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
+
+const dayFormatter = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: EVENT_TIME_ZONE });
 
 export const metadata: Metadata = {
   title: "Events",
@@ -34,7 +36,10 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
   timeZone: EVENT_TIME_ZONE,
 });
 
-export default async function AdminEventsPage() {
+const DONE = { added: "Event saved. It's on the Events page now.", approved: "Approved. It's on the Events page now." };
+
+export default async function AdminEventsPage({ searchParams }: { searchParams: Promise<{ done?: string }> }) {
+  const { done } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -44,7 +49,11 @@ export default async function AdminEventsPage() {
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   if (!isAdminRole(profile?.role)) redirect("/");
 
-  const events = await getAllEvents();
+  const all = await getAllEvents();
+  const waiting = all.filter((event) => event.pending);
+  const events = all.filter((event) => !event.pending);
+  const when = (event: (typeof all)[number]) =>
+    (event.timeKnown ? dateFormatter : dayFormatter).format(new Date(event.startsAt));
 
   return (
     <main className="flex-1 py-12">
@@ -56,7 +65,7 @@ export default async function AdminEventsPage() {
             </Link>
             <h1 className="mb-1 font-display text-3xl font-semibold text-ink">Events</h1>
             <p className="max-w-[60ch] text-ink-soft">
-              What the public Events page and calendar show. Hide one without losing its details, or
+              What the public Events page shows. Hide one without losing its details, or
               delete it for good.
             </p>
           </div>
@@ -67,6 +76,64 @@ export default async function AdminEventsPage() {
             Add an event
           </Link>
         </div>
+
+        {done && done in DONE && (
+          <p role="status" className="mb-6 rounded-md bg-olive/10 px-4 py-3 text-olive-deep">
+            {DONE[done as keyof typeof DONE]}
+          </p>
+        )}
+
+        {/* Sent in with "Add your event" (2026-12-29). Nothing here is
+            online yet. */}
+        {waiting.length > 0 && (
+          <section className="mb-10">
+            <h2 className="mb-3 font-display text-xl font-semibold text-ink">
+              Waiting for your OK ({waiting.length})
+            </h2>
+            <ul className="flex flex-col gap-3">
+              {waiting.map((event) => (
+                <li key={event.id} className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-brass/40 bg-paper p-5">
+                  <div className="min-w-0 max-w-[60ch]">
+                    <p className="text-lg font-semibold text-ink">{event.title}</p>
+                    <p className="text-ink-soft">
+                      {[
+                        event.category ? EVENT_CATEGORY_ADMIN_LABELS[event.category] : null,
+                        when(event) + (event.endsAt && lastDay(event) !== firstDay(event) ? ` to ${dayFormatter.format(new Date(event.endsAt))}` : ""),
+                        event.venue,
+                        event.city,
+                        event.base,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </p>
+                    {event.organizerUrl && (
+                      <a href={event.organizerUrl} target="_blank" rel="noopener noreferrer nofollow" className="break-all font-semibold text-brass underline">
+                        {event.organizerUrl}
+                      </a>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <form action={approveEvent}>
+                      <input type="hidden" name="id" value={event.id} />
+                      <button type="submit" className="min-h-11 rounded-md bg-brass px-5 font-semibold text-paper hover:bg-brass-deep">
+                        Approve
+                      </button>
+                    </form>
+                    <Link href={`/admin/events/${event.id}`} className="inline-flex min-h-11 items-center rounded-md border border-canvas-deep px-4 font-semibold text-ink-soft hover:border-ink hover:text-ink">
+                      Edit
+                    </Link>
+                    <form action={deleteEvent}>
+                      <input type="hidden" name="id" value={event.id} />
+                      <button type="submit" className="min-h-11 rounded-md border border-canvas-deep px-4 font-semibold text-ink-soft hover:border-rust hover:text-rust">
+                        Delete
+                      </button>
+                    </form>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {events.length === 0 ? (
           <p className="text-ink-soft">None added yet.</p>
@@ -101,7 +168,7 @@ export default async function AdminEventsPage() {
                       {event.city}
                       {event.base ? ` · ${event.base}` : ""}
                     </td>
-                    <td className="px-4 py-3 text-ink-soft">{dateFormatter.format(new Date(event.startsAt))}</td>
+                    <td className="px-4 py-3 text-ink-soft">{when(event)}</td>
                     <td className="px-4 py-3">
                       <span
                         className={`rounded-[3px] px-2 py-0.5 font-mono text-[0.66rem] font-semibold uppercase tracking-wider ${
