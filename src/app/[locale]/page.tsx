@@ -123,7 +123,11 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
     { num: "03", heading: t("how3Heading"), body: t("how3Body") },
   ];
 
-  const heroImageUrl = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/listing-photos/_site/hero-home-2026-10-31.jpg`;
+  // Made from Charlie's photo (hero-home-2026-10-31.jpg in our storage) on
+  // 2026-12-29, as the owner's side asked: the pickup truck on the right is
+  // replaced by more of the hillside and wall, and the picture ends above
+  // the handwritten "Germany Feels Like Home".
+  const heroImageUrl = "/brand/hero-home.jpg";
   const searchAction = getPathname({ href: "/search", locale });
 
   // Organization + WebSite structured data — the entity schema Google/AI
@@ -164,29 +168,19 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           sections as buttons. One search box across all categories; it goes
           to /search, which looks everywhere unless a category is picked.
           The photo has to be seen (the owner's side, 2026-12-29: a dark
-          layer over all of it and the search box in its middle left
-          nothing to look at). So text and search sit at the top, over the
-          sky, where only the sky is darkened, and the house, flag and city
-          below stay clear. The picture ends just above "Germany Feels
-          Like Home", which is written into its bottom right corner: the
-          photo box always has the photo's own shape or is taller, and is
-          pushed 22% of its height below the section's edge, so exactly
-          that part is cut off at every width. When there's too much
-          photo, sky is cut off at the top. On phones and tablets it's a
-          strip at the bottom that fades into the navy above it, starting
-          from the house and flag. The category buttons overlap it by half
-          their height (category-links.tsx). */}
-      <section className="relative overflow-hidden bg-ink lg:min-h-[min(33vw,520px)]">
-        <div className="absolute inset-x-0 bottom-0 aspect-[1584/672] min-h-[300px] translate-y-[22%] sm:min-h-[360px] lg:min-h-[128.3%]">
-          <Image src={heroImageUrl} alt="" fill sizes="(min-width: 1024px) 100vw, 850px" className="object-cover object-left-bottom brightness-[1.15] lg:object-bottom lg:brightness-125" priority />
-          <div className="absolute inset-x-0 -top-0.5 bottom-0 bg-gradient-to-b from-ink from-1% via-ink/25 via-30% to-transparent to-50% lg:hidden" />
-        </div>
-        <div className="absolute inset-0 hidden bg-gradient-to-b from-ink/75 via-ink/35 via-45% to-transparent to-80% lg:block" />
-        <div className="relative mx-auto max-w-[1120px] px-5 pb-[175px] pt-8 sm:px-8 sm:pb-[220px] sm:pt-12 lg:pb-32 lg:pt-[clamp(1.75rem,3vw,3rem)] lg:text-center">
-          <h1 className="font-display text-[clamp(1.95rem,8.4vw,2.6rem)] font-bold leading-[1.12] tracking-tight text-white [text-wrap:balance] lg:text-[3.1rem]">
+          layer over all of it left nothing to look at), so it's darkened
+          only as much as the white text needs, and hardly at the bottom.
+          Headline and search sit in the middle of what's visible: the
+          category buttons (category-links.tsx) cover the lowest 42 to 48px,
+          which is why the bottom padding is that much bigger. */}
+      <section className="relative overflow-hidden bg-ink">
+        <Image src={heroImageUrl} alt="" fill sizes="(min-width: 1024px) 100vw, 1300px" className="object-cover object-[7%_100%] brightness-110 sm:object-left-bottom lg:object-bottom lg:brightness-125" priority />
+        <div className="absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/35 via-55% to-ink/0" />
+        <div className="relative mx-auto flex min-h-[400px] max-w-[1120px] flex-col justify-center px-5 pb-[74px] pt-8 text-center sm:min-h-[440px] sm:px-8 sm:pb-[76px] lg:min-h-[min(33vw,520px)] lg:pb-20">
+          <h1 className="font-display text-[clamp(1.95rem,8.4vw,2.6rem)] font-bold leading-[1.12] tracking-tight text-white [text-wrap:balance] [text-shadow:0_2px_14px_rgba(8,12,36,0.55)] lg:text-[3.1rem]">
             {t("headlineLine1")} {t("headlineLine2")}
           </h1>
-          <p className="mb-6 mt-3 text-base font-medium text-white sm:text-lg lg:mb-9 lg:mt-4 lg:text-xl">{t("subheadAudience")}</p>
+          <p className="mb-6 mt-3 text-base font-medium text-white [text-shadow:0_1px_10px_rgba(8,12,36,0.7)] sm:text-lg lg:mb-9 lg:mt-4 lg:text-xl">{t("subheadAudience")}</p>
 
           {/* search/page.tsx redirects here with ?searchFailed=<query>
               when nothing matched in any category. */}
@@ -198,7 +192,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
               knows the bases. */}
           <form
             action={searchAction}
-            className="mx-auto flex max-w-[920px] items-center gap-1 rounded-[1.25rem] bg-white p-1.5 text-left shadow-[0_18px_48px_rgba(8,12,36,0.32)] sm:p-2.5"
+            className="mx-auto flex w-full max-w-[920px] items-center gap-1 rounded-[1.25rem] bg-white p-1.5 text-left shadow-[0_18px_48px_rgba(8,12,36,0.32)] sm:p-2.5"
           >
             <input
               type="search"
