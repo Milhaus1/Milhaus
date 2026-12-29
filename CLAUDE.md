@@ -108,6 +108,8 @@ may hire someone else to change it.
   visit, one car per seller per round, so no dealer owns the first row
   (`src/lib/mix-sellers.ts`). A visitor's favorites still come first, and
   picking a base still sorts nearest first.
+  A visitor can also sort by price, newest ad, year or mileage
+  (2026-12-29, `src/lib/sort-cars.ts`); then that order alone counts.
 - **Traffic counter** (2026-12-28): every seller sees views and contact
   clicks (WhatsApp, Email, Phone, Website) on their live ads in My
   listings, admins per seller in Admin → Traffic. Daily counts only, in

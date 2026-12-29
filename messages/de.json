@@ -540,7 +540,15 @@
     "specOptEu": "EU-/deutsche Ausführung",
     "filtersLabel": "Filter",
     "emptyNone": "Gerade keine Autos gelistet — schauen Sie bald wieder vorbei, oder seien Sie die/der Erste.",
-    "emptyNoMatch": "Keine Autos passen zu dieser Suche."
+    "emptyNoMatch": "Keine Autos passen zu dieser Suche.",
+    "count": "{count, plural, one {# Auto} other {# Autos}}",
+    "sort": "Sortieren",
+    "sort_none": "Gemischt",
+    "sort_price_low": "Preis: aufsteigend",
+    "sort_price_high": "Preis: absteigend",
+    "sort_newest": "Neueste Anzeigen",
+    "sort_year_new": "Baujahr: neueste zuerst",
+    "sort_mileage_low": "Wenigste Meilen zuerst"
   },
   "CarCard": {
     "available": "Verfügbar",

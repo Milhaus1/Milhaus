@@ -540,7 +540,15 @@
     "specOptEu": "EU/German spec",
     "filtersLabel": "Filters",
     "emptyNone": "No cars listed right now — check back soon, or be the first.",
-    "emptyNoMatch": "No cars match that search."
+    "emptyNoMatch": "No cars match that search.",
+    "count": "{count, plural, one {# car} other {# cars}}",
+    "sort": "Sort by",
+    "sort_none": "Mixed",
+    "sort_price_low": "Price: low to high",
+    "sort_price_high": "Price: high to low",
+    "sort_newest": "Newest ads",
+    "sort_year_new": "Year: newest first",
+    "sort_mileage_low": "Mileage: lowest first"
   },
   "CarCard": {
     "available": "Available",

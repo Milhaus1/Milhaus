@@ -23,6 +23,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { CarListingCard } from "@/components/car-listing-card";
 import { FilterBar } from "@/components/filter-bar";
@@ -36,6 +37,7 @@ import { BASE_NAMES, DEFAULT_RADIUS_KM, nearestKm } from "@/lib/bases";
 import { CAR_BODY_TYPE_KEYS, CAR_BODY_TYPE_LABELS } from "@/lib/car-body-types";
 import { firstPhotoIndices } from "@/lib/priority-indices";
 import { cleanFilters, matchesFilters, type SearchFilters } from "@/lib/saved-search";
+import { CAR_SORTS, isCarSort, sortCars } from "@/lib/sort-cars";
 import type { Listing } from "@/lib/types";
 
 const PHOTO_GRADIENTS = [
@@ -188,14 +190,28 @@ export function CarsGrid({
 
   // Favorited listings first — stable sort, so everything else keeps
   // its existing relative order — then, with a base picked, nearest first.
+  // Sorting (the owner's ask, 2026-12-29). Kept in the address (?sort=),
+  // so it's still set when someone comes back from a car.
+  const sortParam = useSearchParams().get("sort");
+  const sort = isCarSort(sortParam) ? sortParam : null;
+  function handleSort(value: string) {
+    const params = new URLSearchParams(window.location.search);
+    if (value) params.set("sort", value);
+    else params.delete("sort");
+    window.history.replaceState(null, "", `${window.location.pathname}${params.size > 0 ? `?${params}` : ""}`);
+  }
+
   const sorted = useMemo(
     () =>
-      [...filtered].sort(
-        (a, b) =>
-          Number(favoriteIdSet.has(b.id)) - Number(favoriteIdSet.has(a.id)) ||
-          (applied.base.length > 0 ? nearestKm(a, applied.base) - nearestKm(b, applied.base) || 0 : 0),
-      ),
-    [filtered, favoriteIdSet, applied.base],
+      sort
+        ? // A picked order is followed to the letter: no favorites first.
+          sortCars(filtered, sort)
+        : [...filtered].sort(
+            (a, b) =>
+              Number(favoriteIdSet.has(b.id)) - Number(favoriteIdSet.has(a.id)) ||
+              (applied.base.length > 0 ? nearestKm(a, applied.base) - nearestKm(b, applied.base) || 0 : 0),
+          ),
+    [filtered, favoriteIdSet, applied.base, sort],
   );
 
   // Zero inventory (nothing posted yet) stays a plain line of text in
@@ -351,20 +367,42 @@ export function CarsGrid({
         <p className="text-ink-soft">{t("emptyNone")}</p>
       ) : (
         !noResults && (
-          // 3 columns + 4:3, matching Homes exactly — Charlie's call,
-          // reversing the earlier "Cars reads smaller, 4 columns" choice.
-          <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-            {sorted.map((listing, index) => (
-              <CarListingCard
-                key={listing.id}
-                listing={listing}
-                photoGradient={PHOTO_GRADIENTS[index % PHOTO_GRADIENTS.length]}
-                aspectClassName="aspect-[3/2]"
-                isFavorited={favoriteIdSet.has(listing.id)}
-                priority={priorityIndices.has(index)}
-              />
-            ))}
-          </div>
+          <>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+              <p className="text-ink-soft" role="status">
+                {t("count", { count: sorted.length })}
+              </p>
+              <label className="flex items-center gap-3 font-medium text-ink">
+                {t("sort")}
+                <select
+                  value={sort ?? ""}
+                  onChange={(event) => handleSort(event.target.value)}
+                  className="h-11 min-w-0 rounded-full border border-canvas-deep bg-white px-4 pr-2 text-base text-ink focus:border-ink focus:outline-2 focus:outline-ink"
+                >
+                  <option value="">{t("sort_none")}</option>
+                  {CAR_SORTS.map((option) => (
+                    <option key={option} value={option}>
+                      {t(`sort_${option}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            {/* 3 columns, matching Homes exactly — Charlie's call, reversing
+                the earlier "Cars reads smaller, 4 columns" choice. */}
+            <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+              {sorted.map((listing, index) => (
+                <CarListingCard
+                  key={listing.id}
+                  listing={listing}
+                  photoGradient={PHOTO_GRADIENTS[index % PHOTO_GRADIENTS.length]}
+                  aspectClassName="aspect-[3/2]"
+                  isFavorited={favoriteIdSet.has(listing.id)}
+                  priority={priorityIndices.has(index)}
+                />
+              ))}
+            </div>
+          </>
         )
       )}
     </>
