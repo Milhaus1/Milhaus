@@ -166,17 +166,23 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           The photo has to be seen (the owner's side, 2026-12-29: a dark
           layer over all of it and the search box in its middle left
           nothing to look at). So text and search sit at the top, over the
-          sky, where only the sky is darkened, and the house, flag, city
-          and truck below stay clear. On a computer nearly the whole photo
-          shows; when it's too tall, sky is cut off (object-bottom). On
-          phones and tablets the photo is a strip at the bottom that fades
-          into the navy above it, starting from the house and flag. */}
-      <section className="relative overflow-hidden bg-ink lg:min-h-[min(42vw,680px)]">
-        <div className="absolute inset-x-0 bottom-0 h-[270px] sm:h-[360px] lg:h-full">
+          sky, where only the sky is darkened, and the house, flag and city
+          below stay clear. The picture ends just above "Germany Feels
+          Like Home", which is written into its bottom right corner: the
+          photo box always has the photo's own shape or is taller, and is
+          pushed 22% of its height below the section's edge, so exactly
+          that part is cut off at every width. When there's too much
+          photo, sky is cut off at the top. On phones and tablets it's a
+          strip at the bottom that fades into the navy above it, starting
+          from the house and flag. The category buttons overlap it by half
+          their height (category-links.tsx). */}
+      <section className="relative overflow-hidden bg-ink lg:min-h-[min(33vw,520px)]">
+        <div className="absolute inset-x-0 bottom-0 aspect-[1584/672] min-h-[300px] translate-y-[22%] sm:min-h-[360px] lg:min-h-[128.3%]">
           <Image src={heroImageUrl} alt="" fill sizes="(min-width: 1024px) 100vw, 850px" className="object-cover object-left-bottom brightness-[1.15] lg:object-bottom lg:brightness-125" priority />
-          <div className="absolute inset-0 bg-gradient-to-b from-ink via-ink/25 via-35% to-transparent to-60% lg:from-ink/75 lg:via-ink/35 lg:via-35% lg:to-60%" />
+          <div className="absolute inset-x-0 -top-0.5 bottom-0 bg-gradient-to-b from-ink from-1% via-ink/25 via-30% to-transparent to-50% lg:hidden" />
         </div>
-        <div className="relative mx-auto max-w-[1120px] px-5 pb-[205px] pt-9 sm:px-8 sm:pb-[270px] sm:pt-12 lg:pb-24 lg:pt-[clamp(2rem,3.6vw,3.75rem)] lg:text-center">
+        <div className="absolute inset-0 hidden bg-gradient-to-b from-ink/75 via-ink/35 via-45% to-transparent to-80% lg:block" />
+        <div className="relative mx-auto max-w-[1120px] px-5 pb-[175px] pt-8 sm:px-8 sm:pb-[220px] sm:pt-12 lg:pb-32 lg:pt-[clamp(1.75rem,3vw,3rem)] lg:text-center">
           <h1 className="font-display text-[clamp(1.95rem,8.4vw,2.6rem)] font-bold leading-[1.12] tracking-tight text-white [text-wrap:balance] lg:text-[3.1rem]">
             {t("headlineLine1")} {t("headlineLine2")}
           </h1>

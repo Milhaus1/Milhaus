@@ -1,9 +1,9 @@
 // src/components/category-links.tsx
 // The six sections as big buttons with icons, right under the homepage's
 // search (the 2026-12-29 new look). On phones and tablets they used to be
-// reachable only through the menu button. Navy instead of white, and below
-// the photo instead of over its edge, since later that day (the owner's
-// side). On the homepage they replace the links in the header
+// reachable only through the menu button. Navy instead of white since later
+// that day, with the first row half over the photo (the owner's side). The
+// thin light ring keeps their edge visible against the dark photo. On the homepage they replace the links in the header
 // (header-links.tsx).
 
 import { getTranslations } from "next-intl/server";
@@ -25,13 +25,13 @@ export async function CategoryLinks() {
   return (
     <nav
       aria-label={tHome("categoriesLabel")}
-      className="mx-auto mt-4 grid max-w-[1600px] grid-cols-3 gap-2 px-5 sm:gap-3 sm:px-8 lg:mt-5 lg:grid-cols-6 lg:gap-4"
+      className="relative mx-auto -mt-[42px] grid max-w-[1600px] grid-cols-3 gap-2 px-5 sm:-mt-11 sm:gap-3 sm:px-8 lg:-mt-12 lg:grid-cols-6 lg:gap-4"
     >
       {CATEGORIES.map(({ key, href, icon }) => (
         <Link
           key={key}
           href={href}
-          className="flex min-w-0 flex-col items-center gap-2 rounded-2xl bg-ink px-1 py-4 text-center text-[0.82rem] font-semibold leading-tight text-white transition-colors hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:text-base lg:py-5"
+          className="flex min-w-0 flex-col items-center gap-2 rounded-2xl bg-ink px-1 py-4 shadow-[0_6px_18px_rgba(8,12,36,0.35)] ring-1 ring-white/20 text-center text-[0.82rem] font-semibold leading-tight text-white transition-colors hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:text-base lg:py-5"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7" aria-hidden="true">
             <path d={icon} />
