@@ -8,6 +8,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
 import NextLink from "next/link";
 import { Avatar } from "@/components/avatar";
+import { HeaderLinks } from "@/components/header-links";
 import { HomeLink } from "@/components/home-link";
 import { LanguageToggle } from "@/components/language-toggle";
 import { MobileNavToggle } from "@/components/mobile-nav-toggle";
@@ -92,65 +93,31 @@ export async function SiteHeader({
           />
         </HomeLink>
 
-        {/* Trimmed from 6 items to 4 — "List your home" and "For
-            landlords" moved to the footer only. Fewer, clearer choices is
-            itself a discoverability win, on top of the hero's unified
-            search being the primary way to find something now. Events
-            added back as a 5th per Charlie's ideas slide (2026-10-14). */}
-        {/* xl, not md: logo + 5 links + DE/Post An Ad/Log In need ~1200px.
+        {/* xl, not md: logo + links + DE/Post An Ad/Log In need ~1200px.
             Switching at md pushed the right-side buttons off-screen (and
             gave the page a horizontal scrollbar) on every tablet and small
             laptop between 768 and ~1200px; those get the hamburger now. */}
-        <nav
+        <HeaderLinks
           className={fit(
             `hidden gap-6 whitespace-nowrap text-[0.92rem] font-medium ${wide}`,
             "xl:gap-4 xl:text-[0.86rem] 2xl:gap-6 2xl:text-[0.92rem]",
             "xl:gap-2.5 xl:text-[0.78rem]",
           )}
-        >
-          <Link
-            href="/listings"
-            className="opacity-85 transition-opacity hover:opacity-100"
-          >
-            {t("homes")}
-          </Link>
-          <Link
-            href="/cars"
-            className="opacity-85 transition-opacity hover:opacity-100"
-          >
-            {t("cars")}
-          </Link>
-          {/* Buy & Sell back after Cars (Terry, 2026-12-12, the boss's
-              request) — it was retired for Special Offers on 2026-10-26;
-              both stay now. */}
-          <Link
-            href="/products"
-            className="opacity-85 transition-opacity hover:opacity-100"
-          >
-            {t("buySell")}
-          </Link>
-          <Link
-            href="/offers"
-            className="opacity-85 transition-opacity hover:opacity-100"
-          >
-            {t("specialOffers")}
-          </Link>
-          <Link
-            href="/services"
-            className="opacity-85 transition-opacity hover:opacity-100"
-          >
-            {t("services")}
-          </Link>
-          <Link
-            href="/events"
-            className="opacity-85 transition-opacity hover:opacity-100"
-          >
-            {t("events")}
-          </Link>
-          {/* Contact was a 7th link here from 2026-11-09 (Charlie). Moved
-              out for the calmer header the owner's side chose on
-              2026-12-29; it's in the menu on phones and in the footer. */}
-        </nav>
+          links={[
+            { href: "/listings", label: t("homes") },
+            { href: "/cars", label: t("cars") },
+            // Buy & Sell back after Cars (Terry, 2026-12-12, the boss's
+            // request): it was retired for Special Offers on 2026-10-26;
+            // both stay now.
+            { href: "/products", label: t("buySell") },
+            { href: "/offers", label: t("specialOffers") },
+            { href: "/services", label: t("services") },
+            { href: "/events", label: t("events") },
+            // Contact was a 7th link here from 2026-11-09 (Charlie). Moved
+            // out for the calmer header the owner's side chose on
+            // 2026-12-29; it's in the menu on phones and in the footer.
+          ]}
+        />
 
         <div
           className={fit(

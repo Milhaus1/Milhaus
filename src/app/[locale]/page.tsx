@@ -163,16 +163,20 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           one line of text and a big search box over the photo, then the six
           sections as buttons. One search box across all categories; it goes
           to /search, which looks everywhere unless a category is picked.
-          The photo box is taller than the section (h-[132%], from the top),
-          so its bottom is always cut off: "Germany Feels Like Home" is
-          written into the photo's bottom right corner, and one slogan is
-          enough. The house and flag on its left stay in view. */}
-      <section className="relative overflow-hidden bg-ink">
-        <div className="absolute inset-x-0 top-0 h-[132%]">
-          <Image src={heroImageUrl} alt="" fill sizes="100vw" className="object-cover object-left-top" priority />
+          The photo has to be seen (the owner's side, 2026-12-29: a dark
+          layer over all of it and the search box in its middle left
+          nothing to look at). So text and search sit at the top, over the
+          sky, where only the sky is darkened, and the house, flag, city
+          and truck below stay clear. On a computer nearly the whole photo
+          shows; when it's too tall, sky is cut off (object-bottom). On
+          phones and tablets the photo is a strip at the bottom that fades
+          into the navy above it, starting from the house and flag. */}
+      <section className="relative overflow-hidden bg-ink lg:min-h-[min(42vw,680px)]">
+        <div className="absolute inset-x-0 bottom-0 h-[270px] sm:h-[360px] lg:h-full">
+          <Image src={heroImageUrl} alt="" fill sizes="(min-width: 1024px) 100vw, 850px" className="object-cover object-left-bottom brightness-[1.15] lg:object-bottom lg:brightness-125" priority />
+          <div className="absolute inset-0 bg-gradient-to-b from-ink via-ink/25 via-35% to-transparent to-60% lg:from-ink/75 lg:via-ink/35 lg:via-35% lg:to-60%" />
         </div>
-        <div className="absolute inset-0 bg-ink/45" />
-        <div className="relative mx-auto max-w-[1120px] px-5 pb-20 pt-12 sm:px-8 sm:pt-16 lg:pb-32 lg:pt-24 lg:text-center">
+        <div className="relative mx-auto max-w-[1120px] px-5 pb-[205px] pt-9 sm:px-8 sm:pb-[270px] sm:pt-12 lg:pb-24 lg:pt-[clamp(2rem,3.6vw,3.75rem)] lg:text-center">
           <h1 className="font-display text-[clamp(1.95rem,8.4vw,2.6rem)] font-bold leading-[1.12] tracking-tight text-white [text-wrap:balance] lg:text-[3.1rem]">
             {t("headlineLine1")} {t("headlineLine2")}
           </h1>

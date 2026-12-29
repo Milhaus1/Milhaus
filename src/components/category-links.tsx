@@ -1,7 +1,10 @@
 // src/components/category-links.tsx
 // The six sections as big buttons with icons, right under the homepage's
 // search (the 2026-12-29 new look). On phones and tablets they used to be
-// reachable only through the menu button.
+// reachable only through the menu button. Navy instead of white, and below
+// the photo instead of over its edge, since later that day (the owner's
+// side). On the homepage they replace the links in the header
+// (header-links.tsx).
 
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
@@ -20,24 +23,22 @@ export async function CategoryLinks() {
   const t = await getTranslations("SiteHeader");
   const tHome = await getTranslations("HomePage");
   return (
-    <div className="relative mx-auto -mt-10 max-w-[1600px] px-5 sm:px-8 lg:-mt-12">
     <nav
       aria-label={tHome("categoriesLabel")}
-      className="grid grid-cols-3 rounded-2xl bg-white py-2 shadow-[0_6px_22px_rgba(16,24,66,0.10)] lg:grid-cols-6 lg:gap-4 lg:rounded-none lg:bg-transparent lg:py-0 lg:shadow-none"
+      className="mx-auto mt-4 grid max-w-[1600px] grid-cols-3 gap-2 px-5 sm:gap-3 sm:px-8 lg:mt-5 lg:grid-cols-6 lg:gap-4"
     >
       {CATEGORIES.map(({ key, href, icon }) => (
         <Link
           key={key}
           href={href}
-          className="flex min-w-0 flex-col items-center gap-2 rounded-2xl px-1 py-3.5 text-center text-[0.82rem] font-semibold leading-tight text-ink transition-shadow hover:text-brass sm:text-base lg:bg-white lg:py-5 lg:shadow-[0_6px_22px_rgba(16,24,66,0.10)] lg:hover:shadow-[0_10px_30px_rgba(16,24,66,0.18)]"
+          className="flex min-w-0 flex-col items-center gap-2 rounded-2xl bg-ink px-1 py-4 text-center text-[0.82rem] font-semibold leading-tight text-white transition-colors hover:bg-ink-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:text-base lg:py-5"
         >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7 text-brass" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7" aria-hidden="true">
             <path d={icon} />
           </svg>
           <span className="max-w-full hyphens-auto break-words">{t(key)}</span>
         </Link>
       ))}
     </nav>
-    </div>
   );
 }

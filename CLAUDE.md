@@ -140,8 +140,9 @@ may hire someone else to change it.
 - **New look** (the owner's side, 2026-12-29): calm cards everywhere — photo
   with at most one white label (`src/components/card-photo.tsx`), price,
   name and facts as plain text; no "Available" badge. The homepage has one
-  headline, one search box, six category buttons
-  (`src/components/category-links.tsx`) and rows that swipe sideways on a
+  headline, one search box, six navy category buttons
+  (`src/components/category-links.tsx`; the header's own section links are
+  left out on the homepage only, `src/components/header-links.tsx`) and rows that swipe sideways on a
   phone (`src/components/home-row.tsx`). Homes posted at €0 or €1 say
   "Price on request" (`src/lib/home-price.ts`).
 - **My Milhaus** (2026-12-29): `/favorites`, the visitor's own page: saved
