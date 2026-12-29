@@ -126,8 +126,11 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
   // Made from Charlie's photo (hero-home-2026-10-31.jpg in our storage) on
   // 2026-12-29, as the owner's side asked: the pickup truck on the right is
   // replaced by more of the hillside and wall, and the picture ends above
-  // the handwritten "Germany Feels Like Home".
-  const heroImageUrl = "/brand/hero-home.jpg";
+  // the handwritten "Germany Feels Like Home". Also enlarged from 1584 to
+  // 2400px and sharpened, because it looked soft on big screens. A changed
+  // photo needs a new file name: resized copies are kept for 31 days
+  // (next.config.ts).
+  const heroImageUrl = "/brand/hero-home-2.jpg";
   const searchAction = getPathname({ href: "/search", locale });
 
   // Organization + WebSite structured data — the entity schema Google/AI
