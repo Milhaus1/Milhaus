@@ -1396,5 +1396,9 @@
     "unsubscribe": "Unsubscribe",
     "manage": "Change my alerts",
     "privacy": "Privacy"
+  },
+  "SocialPhotoNote": {
+    "note": "We may show your photos, title, price and town on Milhaus's Instagram and Facebook to advertise your ad and Milhaus. Only upload photos you took or may share this way, without recognizable people who haven't agreed. By posting, you agree to our <terms>Terms</terms>.",
+    "decline": "Don't use my photos on social media"
   }
 }

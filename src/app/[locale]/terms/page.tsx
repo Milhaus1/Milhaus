@@ -9,6 +9,11 @@
 // section numbers here are renumbered 2–23 to match what the clause
 // numbers already imply. No wording was changed.
 //
+// 2026-12-29: clause 12.3 (photos on Milhaus's Instagram and Facebook) was
+// added at the owner's request, and the old 12.3 to 12.6 moved down one.
+// Drafted by Claude; the owner was told to have it checked by a lawyer.
+// The forms show the same thing next to the photos (social-photo-note.tsx).
+//
 // English only, on purpose, regardless of locale — this is operative
 // legal text, not UI copy; translating it (even via next-intl) risks a
 // mistranslation in a document that's meant to be legally binding.
@@ -206,10 +211,11 @@ const SECTIONS: Section[] = [
     clauses: [
       "12.1. Advertisers retain ownership of content they lawfully own and submit to Milhaus.",
       "12.2. By submitting content, advertisers grant Milhaus a non-exclusive, worldwide, royalty-free licence to host, store, reproduce, format, display and distribute that content as reasonably necessary to operate, provide and promote the relevant Milhaus services.",
-      "12.3. Any broader use of advertiser content outside the reasonably expected operation and promotion of the service must have an appropriate legal basis or authorisation.",
-      "12.4. Advertisers confirm that they have the necessary rights to submit their content and grant the licence described above.",
-      "12.5. Milhaus may remove content where required by law, where it infringes third-party rights or where it breaches these Terms.",
-      "12.6. Milhaus retains its rights in its branding, website design, software, original content and other intellectual property.",
+      "12.3. Advertisers also allow Milhaus, free of charge, to use the photos, title, price and town of their listing to advertise Milhaus and the listing on Milhaus's own social media, such as Instagram and Facebook, including in paid ads. Milhaus may crop the photos, add text or its logo, and grant the platforms the rights their terms require. Advertisers can decline this when posting or editing a listing, or object at any time by emailing info@milhaus.de. Milhaus will then stop using the content and delete its own posts containing it. Advertisers confirm that they took the photos or may pass on these rights, and that anyone recognisable in them has agreed.",
+      "12.4. Any broader use of advertiser content outside the reasonably expected operation and promotion of the service must have an appropriate legal basis or authorisation.",
+      "12.5. Advertisers confirm that they have the necessary rights to submit their content and grant the licence described above.",
+      "12.6. Milhaus may remove content where required by law, where it infringes third-party rights or where it breaches these Terms.",
+      "12.7. Milhaus retains its rights in its branding, website design, software, original content and other intellectual property.",
     ],
   },
   {
@@ -338,7 +344,7 @@ export default function TermsPage() {
         </p>
 
         {SECTIONS.map((section) => (
-          <section key={section.num} className="mb-9">
+          <section key={section.num} id={`section-${section.num}`} className="mb-9 scroll-mt-24">
             <h2 className="mb-3 font-display text-xl font-semibold text-ink">
               {section.num}. {section.heading}
             </h2>

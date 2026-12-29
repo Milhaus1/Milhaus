@@ -26,6 +26,7 @@
 import { useTranslations } from "next-intl";
 import NextLink from "next/link";
 import { useEffect, useState } from "react";
+import { SocialPhotoNote } from "@/components/social-photo-note";
 import { attachBulkPhotos, fetchFeedLink, saveBulkCar, type BulkCarResult } from "@/app/[locale]/post-car/bulk/actions";
 import { Link } from "@/i18n/navigation";
 import { MAX_FEED_PHOTOS, checkFeedFile, type FeedFile, type FeedProblem, type FeedRow } from "@/lib/car-feed";
@@ -75,6 +76,7 @@ export function BulkCarUpload({ priceEur, dealerId }: { priceEur: number | null;
   const [photos, setPhotos] = useState<Record<number, File[]>>({});
   const [photoNote, setPhotoNote] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState(false);
+  const [noSocial, setNoSocial] = useState(false);
   const [phase, setPhase] = useState<Phase>("choose");
   const [progress, setProgress] = useState(0);
   const [results, setResults] = useState<Record<number, RowResult>>({});
@@ -208,7 +210,7 @@ export function BulkCarUpload({ priceEur, dealerId }: { priceEur: number | null;
       try {
         // The original entry, not the checked one: the server checks it
         // itself rather than trusting the browser's version.
-        result = await saveBulkCar(row.raw, confirmed, own.length > 0, dealerId);
+        result = await saveBulkCar(row.raw, confirmed, own.length > 0, dealerId, !noSocial);
         if (result.outcome !== "failed" && own.length > 0) {
           result = { ...result, ownPhotosFailed: await uploadOwnPhotos(result.listingId, own) };
         }
@@ -448,6 +450,13 @@ export function BulkCarUpload({ priceEur, dealerId }: { priceEur: number | null;
 
       {feed && !feed.fileProblem && ready.length > 0 && phase !== "done" && (
         <section className="rounded-md border border-canvas-deep bg-paper p-5">
+          {/* A dealer's own answer; for a dealer run by the admin it's
+              noted in Admin → Dealers instead. */}
+          {!dealerId && (
+            <div className="mt-5">
+              <SocialPhotoNote declined={noSocial} onChange={setNoSocial} disabled={busy} />
+            </div>
+          )}
           <label className="flex items-start gap-2 text-sm text-charcoal">
             <input
               type="checkbox"

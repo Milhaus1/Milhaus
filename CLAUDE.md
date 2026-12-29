@@ -161,6 +161,12 @@ may hire someone else to change it.
   `/api/unsubscribe`). At most 80 a day so Resend's free 100 isn't used
   up; raise `ALERT_EMAILS_PER_DAY` on a paid plan. The filter pages and
   alerts share `src/lib/saved-search.ts`. Preview in Admin → Email check.
+- **Photos on Instagram / Facebook** (the owner's side, 2026-12-29): Terms
+  12.3 lets Milhaus advertise with an ad's photos unless the poster ticks
+  "Don't use my photos" (`src/components/social-photo-note.tsx`, saved as
+  `listings.social_ok`). Null means never asked: not allowed. A dealer's
+  written OK is noted in Admin → Dealers (`dealers.social_note`). Only ads in
+  Admin → Instagram photos may be used.
 - **My base** (2026-12-29): picked once, kept in a cookie; what's near it
   comes first on the homepage, Homes, Cars and Buy & Sell. Order only,
   nothing is hidden (`src/lib/my-base.ts`).

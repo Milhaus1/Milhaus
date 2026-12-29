@@ -1396,5 +1396,9 @@
     "unsubscribe": "Abbestellen",
     "manage": "Suchaufträge ändern",
     "privacy": "Datenschutz"
+  },
+  "SocialPhotoNote": {
+    "note": "Wir dürfen Ihre Fotos, den Titel, den Preis und den Ort auf Instagram und Facebook von Milhaus zeigen, um für Ihre Anzeige und Milhaus zu werben. Laden Sie nur Fotos hoch, die Sie selbst gemacht haben oder so weitergeben dürfen, ohne erkennbare Personen, die nicht zugestimmt haben. Mit dem Einstellen stimmen Sie unseren <terms>Nutzungsbedingungen</terms> zu.",
+    "decline": "Meine Fotos nicht in sozialen Medien verwenden"
   }
 }

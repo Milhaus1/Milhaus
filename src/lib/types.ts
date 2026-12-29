@@ -199,6 +199,9 @@ export interface Listing {
    * the owner's own views. Owner-facing only (/my-listings, the detail
    * page when the viewer is the owner), never shown publicly. */
   viewCount: number;
+  /** May Milhaus show it on its own Instagram and Facebook? Null: never
+   * asked (2026-12-29, Terms 12.3). */
+  socialOk: boolean | null;
   ownerId: string;
   createdAt: string;
   updatedAt: string;

@@ -163,6 +163,12 @@ export default async function AdminPage() {
                 Traffic
               </Link>
               <Link
+                href="/admin/social"
+                className="rounded-md border border-canvas-deep px-5 py-2.5 text-sm font-semibold text-ink-soft transition-[transform] hover:-translate-y-px hover:border-ink hover:text-ink"
+              >
+                Instagram photos
+              </Link>
+              <Link
                 href="/admin/pricing"
                 className="rounded-md border border-canvas-deep px-5 py-2.5 text-sm font-semibold text-ink-soft transition-[transform] hover:-translate-y-px hover:border-ink hover:text-ink"
               >
