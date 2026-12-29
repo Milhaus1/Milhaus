@@ -340,7 +340,7 @@ export default function TermsPage() {
       <div className="mx-auto max-w-[760px] px-8">
         <h1 className="mb-1 font-display text-3xl font-semibold text-ink">Terms and Conditions of Use</h1>
         <p className="mb-8 text-sm text-ink-soft">
-          Effective date: 1 November 2026 · Website: https://www.milhaus.de
+          Effective date: 29 December 2026 · Website: https://www.milhaus.de
         </p>
 
         {SECTIONS.map((section) => (
