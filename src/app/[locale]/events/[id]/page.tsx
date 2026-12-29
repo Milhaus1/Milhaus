@@ -4,13 +4,15 @@
 // most events have only a title, date, place and link, and the two-column
 // layout of the other detail pages left those half empty. So: a navy
 // header with the date as a calendar sheet, the facts in one card, clear
-// buttons, then text and photos if there are any, and more events.
+// buttons, a map when the place is known (event-map.tsx), then text and
+// photos if there are any, and more events.
 
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { DetailIconSvg, type DetailIcon } from "@/components/detail-layout";
+import { EventMap } from "@/components/event-map";
 import { LightboxTrigger } from "@/components/photo-lightbox";
 import { PostSections } from "@/components/post-sections";
 import { ShareButton } from "@/components/share-button";
@@ -101,7 +103,8 @@ export default async function EventDetailPage({ params }: { params: Params }) {
   const dates = several ? `${longDay(first)} – ${longDay(last)}` : longDay(first);
   const hours = eventHours(event);
   const where = [event.venue, event.city].filter(Boolean).join(", ");
-  const directions = `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: `${where}, Germany` })}`;
+  const place = `${where}, Germany`;
+  const directions = `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query: place })}`;
 
   // Cover first, then the gallery: all of them open in the full-screen
   // viewer, where a flyer's small print or QR code can be zoomed into.
@@ -232,6 +235,17 @@ export default async function EventDetailPage({ params }: { params: Params }) {
               </div>
             </div>
             {event.organizerUrl && !event.description && <p className="mt-5 text-ink-soft">{t("moreAt")}</p>}
+
+            {/* Only a town would put the pin somewhere random in it. */}
+            {event.venue && (
+              <div className="mt-8">
+                <EventMap
+                  place={place}
+                  language={language.slice(0, 2)}
+                  labels={{ title: t("mapTitle", { place: where }), show: t("showMap"), note: t("mapNote") }}
+                />
+              </div>
+            )}
 
             <PostSections
               showAllLabel={t("showAll")}

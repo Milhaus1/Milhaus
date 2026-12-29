@@ -7,6 +7,7 @@
 
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import Image from "next/image";
 import { Suspense } from "react";
 import { EventsBrowser } from "@/components/events-browser";
 import { SponsorBannerCarousel } from "@/components/sponsor-banner-carousel";
@@ -34,14 +35,18 @@ export default async function EventsPage() {
     <main className="flex-1">
       <SponsorBannerCarousel />
       <div className="mx-auto max-w-[1200px] px-5 py-7 sm:px-8 lg:py-10">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-          <div>
-            <h1 className="font-display text-[clamp(1.8rem,8vw,2.5rem)] font-bold leading-tight tracking-tight text-ink">{t("heading")}</h1>
-            <p className="mt-1.5 max-w-[56ch] text-lg text-ink-soft">{t("subhead")}</p>
+        {/* Our own drawing, no photo rights involved. The page's only
+            "Add your event" is here. */}
+        <div className="relative mb-6 overflow-hidden rounded-3xl bg-ink text-white">
+          <Image src="/events/banner.svg" alt="" fill priority className="object-cover object-[76%_100%] sm:object-right-bottom" />
+          <div className="absolute inset-0 bg-gradient-to-b from-ink/85 via-ink/35 to-transparent sm:bg-gradient-to-r sm:from-ink/80 sm:via-ink/25" />
+          <div className="relative px-6 pb-44 pt-7 sm:max-w-[60%] sm:px-10 sm:py-14 lg:max-w-[45%] lg:py-16">
+            <h1 className="font-display text-[clamp(2.1rem,9vw,3.25rem)] font-bold leading-tight tracking-tight">{t("heading")}</h1>
+            <p className="mt-2 max-w-[34ch] text-lg leading-snug text-white/90 sm:text-xl">{t("subhead")}</p>
+            <Link href="/post-event" className="mt-5 inline-flex min-h-12 items-center rounded-full bg-white px-6 font-semibold text-ink transition-colors hover:bg-canvas-deep">
+              + {t("add")}
+            </Link>
           </div>
-          <Link href="/post-event" className="inline-flex min-h-12 items-center rounded-full bg-ink px-6 font-semibold text-paper transition-colors hover:bg-ink-soft">
-            + {t("add")}
-          </Link>
         </div>
         <Suspense fallback={null}>
           {/* "Today" comes from the server: German time, whatever the

@@ -20,6 +20,22 @@ export type EventCategory = (typeof EVENT_CATEGORIES)[number];
  * Events page offers them only while an event uses them. */
 export const EVENT_TYPES = ["festival", "family", "culture", "community", "sports"] as const satisfies readonly EventCategory[];
 
+/** One color per type, on the Events page (the owner's side likes them:
+ * taken out on 2026-12-29, back the same day). Dark enough for white text. */
+export const EVENT_COLORS: Record<EventCategory, string> = {
+  festival: "#B3202E",
+  family: "#BF5510",
+  culture: "#4A3A96",
+  community: "#2F66AE",
+  sports: "#38764A",
+  food: "#8A5A9E",
+  other: "#5F6580",
+};
+
+/** Our own drawing per type (public/events/), shown when an event has no
+ * photo: organizers' pictures can't be used without their permission. */
+export const eventPicture = (category: EventCategory | null) => `/events/${category ?? "other"}.svg`;
+
 /** An outline icon per type, 24×24, for an event's page without a photo. */
 export const EVENT_ICONS: Record<EventCategory, string> = {
   festival: "M4 10 12 4l8 6M5 10v10h14V10M4 10h16M10 20v-5h4v5",

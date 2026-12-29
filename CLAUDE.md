@@ -172,11 +172,15 @@ may hire someone else to change it.
 - **My base** (2026-12-29): picked once, kept in a cookie; what's near it
   comes first on the homepage, Homes, Cars and Buy & Sell. Order only,
   nothing is hidden (`src/lib/my-base.ts`).
-- **Events page** (the owner's side, 2026-12-29): a list by day, no pictures.
+- **Events page** (the owner's side, 2026-12-29): a list by day.
   Longer than 7 days = "Running all season", not in the daily list; a shorter
   one is listed once, on its first day. Time of day is optional
-  (`time_known`). Rules: `src/lib/event-list.ts`. Kept calm on purpose: one
-  bar with search and three lists, one color, one dot on days with events.
+  (`time_known`). Rules: `src/lib/event-list.ts`. Tidy but
+  colorful (both the owner's side's wish): types are picture tiles in their
+  own color, every event shows its photo or our drawing for its type
+  (`public/events/`), other filters sit in one bar. "Add your event" appears
+  once, in the header, and never says "free". An event with a place has a
+  Google map that loads only after a tap (`src/components/event-map.tsx`).
   An event's page must look right with only title, date, place and link. "Add your event"
   (`/post-event`) is free, needs no account, and waits in Admin → Events
   (`pending`) until approved.

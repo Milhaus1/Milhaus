@@ -137,7 +137,7 @@ export default async function AdminNewEventPage() {
             <label htmlFor="venue" className={labelClass}>
               Place (optional)
             </label>
-            <input id="venue" name="venue" maxLength={200} placeholder="e.g. Haus des Waldes" className={inputClass} />
+            <input id="venue" name="venue" maxLength={200} placeholder="e.g. Haus des Waldes, Königsträßle 74" className={inputClass} />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
