@@ -12,7 +12,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { approveEvent, deleteEvent, setEventCategory, toggleEventActive } from "@/app/admin/events/actions";
+import { approveAllEvents, approveEvent, deleteEvent, setEventCategory, toggleEventActive } from "@/app/admin/events/actions";
 import { EventCategoryForm } from "@/components/event-category-form";
 import { firstDay, lastDay } from "@/lib/event-list";
 import { EVENT_CATEGORY_ADMIN_LABELS } from "@/lib/events";
@@ -69,12 +69,20 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
               delete it for good.
             </p>
           </div>
+          <div className="flex flex-wrap gap-3">
+          <Link
+            href="/admin/events/upload"
+            className="whitespace-nowrap rounded-md border border-ink/40 px-5 py-2.5 text-sm font-semibold text-ink hover:border-ink"
+          >
+            Upload a file
+          </Link>
           <Link
             href="/admin/events/new"
             className="whitespace-nowrap rounded-md bg-brass px-5 py-2.5 text-sm font-semibold text-paper transition-[transform,box-shadow] hover:-translate-y-px hover:bg-brass-deep"
           >
             Add an event
           </Link>
+          </div>
         </div>
 
         {done && done in DONE && (
@@ -83,13 +91,24 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
           </p>
         )}
 
-        {/* Sent in with "Add your event" (2026-12-29). Nothing here is
-            online yet. */}
+        {/* Sent in with "Add your event", or uploaded as a file and saved
+            for an OK (2026-12-29). Nothing here is online yet. */}
         {waiting.length > 0 && (
           <section className="mb-10">
-            <h2 className="mb-3 font-display text-xl font-semibold text-ink">
-              Waiting for your OK ({waiting.length})
-            </h2>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display text-xl font-semibold text-ink">Waiting for your OK ({waiting.length})</h2>
+              {waiting.length > 1 && (
+                <form action={approveAllEvents}>
+                  {/* Only those on the screen, not one that came in since. */}
+                  {waiting.map((event) => (
+                    <input key={event.id} type="hidden" name="id" value={event.id} />
+                  ))}
+                  <button type="submit" className="min-h-11 rounded-md border border-ink/40 px-5 font-semibold text-ink hover:border-ink">
+                    Approve all {waiting.length}
+                  </button>
+                </form>
+              )}
+            </div>
             <ul className="flex flex-col gap-3">
               {waiting.map((event) => (
                 <li key={event.id} className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-brass/40 bg-paper p-5">
@@ -111,6 +130,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                         {event.organizerUrl}
                       </a>
                     )}
+                    {event.description && <p className="mt-1 text-ink">{event.description}</p>}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <form action={approveEvent}>

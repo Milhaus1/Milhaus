@@ -184,6 +184,11 @@ may hire someone else to change it.
   An event's page must look right with only title, date, place and link. "Add your event"
   (`/post-event`) is free, needs no account, and waits in Admin → Events
   (`pending`) until approved.
+- **Event files** (the owner's side, 2026-12-29): Admin → Events → Upload a
+  file takes JSON with many events, written by any Claude account from the
+  text on that page. Events already there are skipped, likely repeats are
+  left unticked, and they wait for an OK unless he picks "online now".
+  Pictures are never in the file (`src/lib/event-upload.ts`).
 - **Card highlights:** a lister stars up to **3** features / what's-nearby
   items, and only as many as fit one line on the narrowest card. The form
   enforces it; cards never show half a label.

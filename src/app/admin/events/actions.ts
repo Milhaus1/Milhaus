@@ -182,6 +182,21 @@ export async function approveEvent(formData: FormData) {
   redirect("/admin/events?done=approved");
 }
 
+/** Admin → Events → "Approve all": the waiting events shown on the page. */
+export async function approveAllEvents(formData: FormData) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("events")
+    .update({ pending: false, is_active: true })
+    .in("id", formData.getAll("id") as string[])
+    .eq("pending", true)
+    .select("id");
+  if (error) throw new Error(error.message);
+  if (!data?.length) throw new Error("That didn't save — you may need to sign in again.");
+  revalidateEventPaths();
+  redirect("/admin/events?done=approved");
+}
+
 /** Admin → Events → "Delete". */
 export async function deleteEvent(formData: FormData) {
   const id = formData.get("id") as string;
