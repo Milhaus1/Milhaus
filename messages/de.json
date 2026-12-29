@@ -44,7 +44,8 @@
     "contact": "Kontakt",
     "openMenu": "Menü öffnen",
     "closeMenu": "Menü schließen",
-    "buySell": "Kaufen & Verkaufen"
+    "buySell": "Kaufen & Verkaufen",
+    "favorites": "Meine Favoriten"
   },
   "SiteFooter": {
     "forRentersHeading": "Für Mieter",
@@ -90,7 +91,7 @@
     "subheadAudience": "Lokal für die US- und Expat-Gemeinschaft.",
     "heroSearchPlaceholder": "Wonach suchen Sie?",
     "heroSearchNoResults": "Keine Ergebnisse für „{query}“ — versuchen Sie andere Begriffe.",
-    "heroAllCategories": "Kategorien",
+    "heroAllCategories": "Alle Kategorien",
     "heroCategoryCars": "Autos",
     "heroCategoryServices": "Dienstleistungen",
     "heroTagline": "Eine stärkere Community. Ein leichteres Leben im Ausland.",
@@ -113,8 +114,8 @@
     "howHeading": "Ziehen Sie aus? Inserieren Sie in fünf Minuten.",
     "how1Heading": "Zuhause inserieren",
     "how1Body": "Ein paar Fotos, der Preis und das Datum, an dem Sie ausziehen. Keine Agentur, kein Papierkram.",
-    "how2Heading": "Wir prüfen es",
-    "how2Body": "Eine schnelle Prüfung, meist noch am selben Tag, damit jedes Angebot auf der Seite vertrauenswürdig ist.",
+    "how2Heading": "Sie geht online",
+    "how2Body": "Ihre Anzeige ist sofort sichtbar. Sie können sie jederzeit ändern oder herausnehmen.",
     "how3Heading": "Als vermietet markieren",
     "how3Body": "Ein Klick, und es ist von der Seite verschwunden – niemand ruft wegen einer Wohnung an, die schon weg ist.",
     "ctaHeading": "Bald PCS nach Deutschland?",
@@ -122,17 +123,17 @@
     "ctaButton": "Offene Angebote ansehen",
     "businessesHeading": "Militärfreundliche Unternehmen",
     "businessesViewAll": "Alle Unternehmen ansehen",
-    "featuredHomesHeading": "Empfohlene Wohnungen",
+    "featuredHomesHeading": "Wohnen",
     "featuredHomesViewAll": "Alle Wohnungen ansehen",
     "featuredTemporaryHeading": "Wohnen auf Zeit",
     "featuredTemporaryViewAll": "Alle Angebote für Wohnen auf Zeit",
-    "featuredCarsHeading": "Empfohlene Autos",
+    "featuredCarsHeading": "Autos",
     "featuredCarsViewAll": "Alle Autos ansehen",
-    "featuredItemsHeading": "Empfohlene Artikel",
+    "featuredItemsHeading": "Kaufen & Verkaufen",
     "featuredItemsViewAll": "Alle Artikel ansehen",
     "headlineLine1": "Alles, was du brauchst,",
     "headlineLine2": "für das Leben in Deutschland.",
-    "heroLocationPlaceholder": "Standort",
+    "heroLocationPlaceholder": "Alle Orte",
     "specialOffersHeading": "Sonderangebote",
     "heroCategoryHomesForRent": "Wohnungen zur Miete",
     "heroCategoryHomesForSale": "Immobilien zum Kauf",
@@ -155,7 +156,10 @@
     "placeholderOfferBody": "Präsentieren Sie Ihre Aktion der amerikanischen Community in Deutschland.",
     "placeholderOfferCta": "Werben Sie bei uns",
     "heroCategoryTemporary": "Wohnen auf Zeit",
-    "heroCategoryItems": "Kaufen & Verkaufen"
+    "heroCategoryItems": "Kaufen & Verkaufen",
+    "categoriesLabel": "Kategorien",
+    "adsNote": "Anzeigen von Unternehmen vor Ort",
+    "viewAll": "Alle ansehen"
   },
   "ListingsGrid": {
     "heading": "Gerade verfügbar",
@@ -198,7 +202,8 @@
     "featuredBadge": "Empfohlen",
     "temporaryBadge": "Auf Zeit",
     "perNight": "/ Nacht",
-    "sleeps": "Für {count} Gäste"
+    "sleeps": "Für {count} Gäste",
+    "priceOnRequest": "Preis auf Anfrage"
   },
   "ListingForm": {
     "title": "Titel",
@@ -415,7 +420,8 @@
     "factAvailableFrom": "Verfügbar ab",
     "factSize": "Größe",
     "factGuests": "Gäste",
-    "factMinNights": "Mindestnächte"
+    "factMinNights": "Mindestnächte",
+    "priceOnRequest": "Preis auf Anfrage"
   },
   "PostPage": {
     "heading": "Zuhause inserieren",
@@ -513,10 +519,10 @@
   },
   "CarsPage": {
     "metaTitle": "Autos zu verkaufen",
-    "metaDescription": "Autos von Amerikanern in Deutschland — PCS-Umzüge, Einzelverkäufe, alle geprüft, bevor sie online gehen.",
+    "metaDescription": "Autos für Amerikaner in Deutschland, von umziehenden Familien und Händlern vor Ort.",
     "eyebrow": "Autos & Trucks",
     "heading": "Autos zu verkaufen",
-    "subhead": "Ziehen Sie um und verkaufen Ihr Auto, oder wollen Sie einfach umsteigen? Von der Community inseriert, genauso geprüft wie jedes Zuhause auf dieser Seite.",
+    "subhead": "Ziehen Sie um und verkaufen Ihr Auto, oder wollen Sie einfach umsteigen? Autos aus der Community und von Händlern vor Ort.",
     "sellYourCar": "Auto verkaufen",
     "searchPlaceholder": "Suche nach Marke, Modell oder Stadt…",
     "allBases": "Alle Standorte",
@@ -837,9 +843,9 @@
   },
   "ListingsPage": {
     "metaTitle": "Wohnungen zur Miete",
-    "metaDescription": "Mietwohnungen von Vermietern und ausziehenden Familien nahe US-Stützpunkten in Deutschland — geprüft und am Tag der Vermietung entfernt.",
+    "metaDescription": "Mietwohnungen von Vermietern und ausziehenden Familien nahe US-Stützpunkten in Deutschland.",
     "heading": "Wohnungen zur Miete",
-    "subhead": "Wohnungen von Vermietern und ausziehenden Familien, geprüft bevor sie live gehen.",
+    "subhead": "Wohnungen von Vermietern und ausziehenden Familien.",
     "postAHome": "Wohnung inserieren",
     "tabsLabel": "Wohnungen zur Miete, zum Kauf oder auf Zeit",
     "tabRent": "Zur Miete",
@@ -1223,5 +1229,19 @@
     "foundOnMilhaus": "Sagen Sie, dass Sie sie auf Milhaus gefunden haben.",
     "backToBusinesses": "← Zurück zu militärfreundlichen Unternehmen",
     "moreNear": "Weitere militärfreundliche Unternehmen nahe {base}"
+  },
+  "MyBase": {
+    "label": "Mein Stützpunkt zuerst",
+    "all": "Alle Stützpunkte"
+  },
+  "ShareButton": {
+    "share": "Teilen",
+    "copied": "Link kopiert"
+  },
+  "FavoritesPage": {
+    "heading": "Meine Favoriten",
+    "empty": "Noch nichts gespeichert. Tippe bei einer Wohnung, einem Auto oder Artikel auf das Herz, dann findest du es hier wieder.",
+    "signedOut": "Melde dich an, um Wohnungen, Autos und Artikel mit dem Herz zu speichern und hier wiederzufinden.",
+    "gone": "{count, plural, one {# gespeicherte Anzeige ist nicht mehr online.} other {# gespeicherte Anzeigen sind nicht mehr online.}}"
   }
 }

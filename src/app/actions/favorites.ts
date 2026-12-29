@@ -6,6 +6,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 
 /** The heart on a card: saves or un-saves a listing for the signed-in user. */
@@ -17,7 +19,13 @@ export async function toggleFavorite(formData: FormData) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return; // heart only ever renders for a signed-in user, but no harm in a no-op guard
+  // Signed out: sign in first, then back to the page the heart was on.
+  if (!user) {
+    const referer = (await headers()).get("referer");
+    const from = referer && URL.canParse(referer) ? new URL(referer) : null;
+    const back = from ? from.pathname + from.search : "/";
+    redirect(`${back.startsWith("/de") ? "/de" : ""}/sign-in?next=${encodeURIComponent(back)}`);
+  }
 
   if (wasFavorited) {
     await supabase.from("favorites").delete().eq("user_id", user.id).eq("listing_id", listingId);

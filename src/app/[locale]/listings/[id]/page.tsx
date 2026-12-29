@@ -17,6 +17,7 @@ import { SellerCard } from "@/components/seller-card";
 import { TrafficTracker } from "@/components/traffic-tracker";
 import { Link } from "@/i18n/navigation";
 import { AMENITY_LABELS, type AmenityKey } from "@/lib/amenities";
+import { isPriceOnRequest } from "@/lib/home-price";
 import { recordListingView } from "@/lib/listing-views";
 import { getListingById, getSellerListings, getSellerProfile } from "@/lib/listings";
 import { NEARBY_AMENITY_LABELS, type NearbyAmenityKey } from "@/lib/nearby-amenities";
@@ -39,7 +40,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!listing) return { title: "Listing not found", robots: { index: false, follow: false } };
 
   const priceSuffix = listing.offerType === "sale" ? " · for sale" : listing.offerType === "temporary" ? "/night" : "/mo";
-  const title = `${listing.city} · ${currencyFormatter.format(listing.priceEurMonth)}${priceSuffix}`;
+  const price = isPriceOnRequest(listing.priceEurMonth) ? "price on request" : `${currencyFormatter.format(listing.priceEurMonth)}${priceSuffix}`;
+  const title = `${listing.city} · ${price}`;
   const description = listing.description || `${listing.bedrooms}-bedroom home in ${listing.city}.`;
   return {
     ...pageMetadata({
@@ -130,7 +132,9 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
       addressLocality: listing.city,
       addressCountry: "DE",
     },
-    offers: {
+    // No offer for a home without a real price: €1 in the data would show
+    // up as the rent in search results.
+    offers: isPriceOnRequest(listing.priceEurMonth) ? undefined : {
       "@type": "Offer",
       // Rent is per month — said in the data too, or €870 reads as a
       // purchase price to search engines and AI answers.
@@ -206,9 +210,15 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
             <SidebarBox>
               <div className="flex items-start justify-between gap-3">
                 <div className="font-body text-3xl font-semibold text-ink">
-                  {currencyFormatter.format(listing.priceEurMonth)}
-                  {!isForSale && (
-                    <span className="text-base font-normal text-ink-soft"> {isTemporary ? t("perNight") : "/ mo"}</span>
+                  {isPriceOnRequest(listing.priceEurMonth) ? (
+                    <span className="text-2xl">{t("priceOnRequest")}</span>
+                  ) : (
+                    <>
+                      {currencyFormatter.format(listing.priceEurMonth)}
+                      {!isForSale && (
+                        <span className="text-base font-normal text-ink-soft"> {isTemporary ? t("perNight") : "/ mo"}</span>
+                      )}
+                    </>
                   )}
                 </div>
                 <span

@@ -21,7 +21,7 @@ import { createClient } from "@/lib/supabase/server";
 // rather than intentional (unlike Post An Ad/Sign In's solid brass
 // background, the site's one deliberate primary-CTA accent).
 const toggleButtonClass =
-  "rounded-md border border-paper/35 px-4 py-2 text-sm font-semibold text-paper transition-[transform,box-shadow] hover:-translate-y-px hover:border-paper/70";
+  "rounded-full px-3 py-2 text-sm font-semibold text-paper opacity-85 transition-opacity hover:opacity-100";
 
 export async function SiteHeader({
   translatedPage = true,
@@ -66,7 +66,7 @@ export async function SiteHeader({
     <header className="sticky top-0 z-50 bg-ink text-paper">
       <div
         className={fit(
-          "relative mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-5 py-[18px] sm:gap-6 sm:px-8",
+          "relative mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-5 py-2.5 sm:gap-6 sm:px-8",
           "xl:gap-4 2xl:gap-6",
         )}
       >
@@ -88,7 +88,7 @@ export async function SiteHeader({
             width={1994}
             height={236}
             priority
-            className={fit("h-7 w-auto md:h-10", "xl:h-8 2xl:h-10", "xl:h-7")}
+            className={fit("h-7 w-auto md:h-8", "xl:h-7 2xl:h-8", "xl:h-6")}
           />
         </HomeLink>
 
@@ -147,14 +147,9 @@ export async function SiteHeader({
           >
             {t("events")}
           </Link>
-          {/* Contact added as a 6th (Charlie, 2026-11-09) so people can ask
-              for help from the start, not hunt for it in the footer. */}
-          <Link
-            href="/contact"
-            className="opacity-85 transition-opacity hover:opacity-100"
-          >
-            {t("contact")}
-          </Link>
+          {/* Contact was a 7th link here from 2026-11-09 (Charlie). Moved
+              out for the calmer header the owner's side chose on
+              2026-12-29; it's in the menu on phones and in the footer. */}
         </nav>
 
         <div
@@ -170,6 +165,16 @@ export async function SiteHeader({
             className={toggleButtonClass}
             preservePath={translatedPage}
           />
+          <Link
+            href="/favorites"
+            title={t("favorites")}
+            aria-label={t("favorites")}
+            className="flex h-10 w-10 items-center justify-center rounded-full opacity-85 transition-opacity hover:opacity-100"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} className="h-[22px] w-[22px]" aria-hidden="true">
+              <path d="M12 21s-7.5-4.6-10-9.1C.6 8.8 1.8 5 5.3 4 7.6 3.3 9.8 4.3 12 7c2.2-2.7 4.4-3.7 6.7-3 3.5 1 4.7 4.8 3.3 7.9C19.5 16.4 12 21 12 21z" />
+            </svg>
+          </Link>
           {user ? (
             <>
               {/* Plain next/link, not the i18n one — /admin sits outside
@@ -201,7 +206,7 @@ export async function SiteHeader({
               <Link
                 href="/post-ad"
                 className={fit(
-                  "rounded-md border border-paper/35 px-5 py-2.5 text-base font-semibold transition-[transform,box-shadow] hover:-translate-y-px hover:border-paper/70",
+                  "rounded-full bg-brass px-5 py-2.5 text-base font-semibold text-paper transition-colors hover:bg-brass-deep",
                   "xl:px-3.5 xl:text-[0.95rem] 2xl:px-5 2xl:text-base",
                   "xl:px-2.5 xl:text-sm",
                 )}
@@ -212,7 +217,7 @@ export async function SiteHeader({
                 <button
                   type="submit"
                   className={fit(
-                    "rounded-md border border-paper/35 px-5 py-2.5 text-sm font-semibold transition-[transform,box-shadow] hover:-translate-y-px hover:border-paper/70",
+                    "rounded-full px-3 py-2.5 text-sm font-semibold opacity-85 transition-opacity hover:opacity-100",
                     "xl:px-3.5 2xl:px-5",
                     "xl:px-2.5",
                   )}
@@ -223,35 +228,35 @@ export async function SiteHeader({
             </>
           ) : (
             <>
+              <Link
+                href="/sign-in"
+                className={fit(
+                  "rounded-full px-4 py-2.5 text-base font-semibold text-paper opacity-85 transition-opacity hover:opacity-100",
+                  "xl:px-3.5 xl:text-[0.95rem] 2xl:px-5 2xl:text-base",
+                  "xl:px-2.5 xl:text-sm",
+                )}
+              >
+                {t("signIn")}
+              </Link>
               {/* "Browse listings" is now covered by the nav's "Homes" link
                   (and the hero's own unified search); this slot is a single
                   prominent CTA instead — one click to a chooser between the
                   four post flows, matching the "Post an Ad" button Charlie
-                  asked for. Outlined, not solid — the mockup's solid-red
-                  treatment is reserved for "Log In", the one action that
-                  should draw the eye most when logged out. */}
+                  asked for. The one solid red button in the header since
+                  2026-12-29 (it was Log In before): ads are what the site
+                  lives on, so that's the action that should draw the eye. */}
               {/* text-base, not text-sm — Charlie's "Big Letters" ask
                   (his ideas slide) for these two specifically; every
                   other nav link/button stays at its existing size. */}
               <Link
                 href="/post-ad"
                 className={fit(
-                  "rounded-md border border-paper/35 px-5 py-2.5 text-base font-semibold transition-[transform,box-shadow] hover:-translate-y-px hover:border-paper/70",
+                  "rounded-full bg-brass px-5 py-2.5 text-base font-semibold text-paper transition-colors hover:bg-brass-deep",
                   "xl:px-3.5 xl:text-[0.95rem] 2xl:px-5 2xl:text-base",
                   "xl:px-2.5 xl:text-sm",
                 )}
               >
                 {t("postAd")}
-              </Link>
-              <Link
-                href="/sign-in"
-                className={fit(
-                  "rounded-md bg-brass px-5 py-2.5 text-base font-semibold text-paper transition-[transform,box-shadow] hover:-translate-y-px hover:bg-brass-deep",
-                  "xl:px-3.5 xl:text-[0.95rem] 2xl:px-5 2xl:text-base",
-                  "xl:px-2.5 xl:text-sm",
-                )}
-              >
-                {t("signIn")}
               </Link>
             </>
           )}

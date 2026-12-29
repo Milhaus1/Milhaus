@@ -16,7 +16,18 @@ import Image from "next/image";
 import { AdLabel } from "@/components/ad-label";
 import type { AdSlot } from "@/lib/ad-slots";
 
-export function SpecialOfferCard({ offer, priority }: { offer: AdSlot; priority?: boolean }) {
+export function SpecialOfferCard({
+  offer,
+  priority,
+  compact = false,
+}: {
+  offer: AdSlot;
+  priority?: boolean;
+  /** Homepage (2026-12-29): the ad's own 5:6 shape at every width, about
+   * 390px tall instead of 600px, so ads don't tower over the listings.
+   * The whole ad is still shown. */
+  compact?: boolean;
+}) {
   return (
     <a
       href={offer.linkUrl}
@@ -24,7 +35,9 @@ export function SpecialOfferCard({ offer, priority }: { offer: AdSlot; priority?
       rel={offer.linkUrl.startsWith("http") ? "noopener noreferrer" : undefined}
       // Below sm: the spec'd ~500x600 (5:6) shape instead of a fixed 600px
       // at full phone width — that was a near-full-screen photo per card.
-      className="relative block aspect-[5/6] w-full overflow-hidden sm:aspect-auto sm:h-[600px] rounded-md border border-canvas-deep bg-paper transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(27,42,58,0.12)]"
+      className={`relative block aspect-[5/6] w-full overflow-hidden bg-paper transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(27,42,58,0.12)] ${
+        compact ? "rounded-2xl" : "rounded-md border border-canvas-deep sm:aspect-auto sm:h-[600px]"
+      }`}
     >
       <AdLabel />
       {offer.imageUrl ? (

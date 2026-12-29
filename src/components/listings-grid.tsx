@@ -93,7 +93,7 @@ export function ListingsGrid({
    * homes. Changes where "List your home" links go, hides Available to
    * and Pet friendly for sale, and adds Guests for temporary living. */
   offer?: OfferType;
-  /** null = signed-out visitor (no hearts at all); array (possibly
+  /** null = signed-out visitor (empty hearts that lead to sign-in); array (possibly
    * empty) = signed in, these listing IDs are favorited. */
   favoriteIds: string[] | null;
   /** Carried over from the homepage's unified search bar (?q=) when a
@@ -392,13 +392,13 @@ export function ListingsGrid({
       </FilterBar>
 
       {!noResults && (
-        <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
           {sorted.map((listing, index) => (
             <ListingCard
               key={listing.id}
               listing={listing}
               photoGradient={PHOTO_GRADIENTS[index % PHOTO_GRADIENTS.length]}
-              isFavorited={favoriteIds ? favoriteIdSet.has(listing.id) : undefined}
+              isFavorited={favoriteIdSet.has(listing.id)}
               priority={priorityIndices.has(index)}
             />
           ))}

@@ -24,12 +24,14 @@ import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { MyBasePicker } from "@/components/my-base-picker";
 import { ListingsGrid } from "@/components/listings-grid";
 import { SponsorBannerCarousel } from "@/components/sponsor-banner-carousel";
 import { Link } from "@/i18n/navigation";
 import { getFavoriteListingIds } from "@/lib/favorites-queries";
 import { offerFromParam } from "@/lib/listing-prices";
 import { getActiveListings } from "@/lib/listings";
+import { getMyBase, nearFirst } from "@/lib/my-base";
 import { createClient } from "@/lib/supabase/server";
 
 type SearchParams = Promise<{ q?: string; for?: string }>;
@@ -64,6 +66,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const myBase = await getMyBase();
   const [allHomes, favoriteIds] = await Promise.all([
     getActiveListings("rental"),
     getFavoriteListingIds(user?.id),
@@ -78,7 +81,7 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
   return (
     <main className="flex-1">
       <SponsorBannerCarousel />
-      <div className="mx-auto max-w-[1600px] px-8 py-8 sm:py-11 lg:py-14">
+      <div className="mx-auto max-w-[1600px] px-5 sm:px-8 py-8 sm:py-11 lg:py-14">
         <nav
           aria-label={t("tabsLabel")}
           className="mb-6 flex w-full rounded-md border border-canvas-deep bg-paper p-1 sm:inline-flex sm:w-auto"
@@ -107,12 +110,15 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
           </Link>
         </div>
 
+        <MyBasePicker base={myBase} className="mb-6" />
+
+
         <Suspense fallback={null}>
           {/* key: switching tabs starts the grid's typed-in search and
               pending filters fresh rather than carrying them across. */}
           <ListingsGrid
             key={offer}
-            listings={listings}
+            listings={nearFirst(listings, myBase)}
             favoriteIds={user ? Array.from(favoriteIds) : null}
             initialQuery={q}
             offer={offer}

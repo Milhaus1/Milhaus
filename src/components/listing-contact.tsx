@@ -11,6 +11,7 @@
 
 import { useTranslations } from "next-intl";
 import { ContactLink } from "@/components/detail-layout";
+import { ShareButton } from "@/components/share-button";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import type { SellerProfile } from "@/lib/listings";
 import { profileWhatsappLink } from "@/lib/whatsapp";
@@ -76,6 +77,7 @@ export function ListingContact({
           {t("visitWebsite")}
         </a>
       )}
+      {listingUrl && <ShareButton title={listingTitle} url={listingUrl} />}
     </div>
   );
 }

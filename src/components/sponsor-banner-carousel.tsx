@@ -74,7 +74,7 @@ export async function SponsorBannerCarousel() {
           positioned child measures `inset-0` from its ancestor's padding
           edge, not its content edge, so padding on the `relative`
           element itself wouldn't actually inset anything. */}
-      <div className="mx-auto max-w-[1600px] px-8">
+      <div className="mx-auto max-w-[1600px] px-5 sm:px-8">
         <div className="group relative h-20 w-full sm:h-24">
           {animated && (
             <style>{`

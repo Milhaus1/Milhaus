@@ -44,7 +44,8 @@
     "contact": "Contact",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "buySell": "Buy & Sell"
+    "buySell": "Buy & Sell",
+    "favorites": "My favorites"
   },
   "SiteFooter": {
     "forRentersHeading": "For renters",
@@ -90,7 +91,7 @@
     "subheadAudience": "Local for the U.S. and Expat community.",
     "heroSearchPlaceholder": "What are you looking for?",
     "heroSearchNoResults": "No results for “{query}” — try different words.",
-    "heroAllCategories": "Categories",
+    "heroAllCategories": "All categories",
     "heroCategoryCars": "Cars",
     "heroCategoryServices": "Services",
     "heroTagline": "A stronger community. A smoother life abroad.",
@@ -113,8 +114,8 @@
     "howHeading": "Moving out? List it in five minutes.",
     "how1Heading": "Post your home",
     "how1Body": "A few photos, the price, and the date you're out. No agency, no paperwork.",
-    "how2Heading": "We check it",
-    "how2Body": "A quick review, usually same day, so every listing on the site can be trusted.",
+    "how2Heading": "It goes online",
+    "how2Body": "Your ad is live right away. You can change it or take it down whenever you like.",
     "how3Heading": "Mark it rented",
     "how3Body": "One tap and it's off the site — no one calls about a place that's already gone.",
     "ctaHeading": "PCSing to Germany soon?",
@@ -122,17 +123,17 @@
     "ctaButton": "Browse open listings",
     "businessesHeading": "Military-friendly businesses",
     "businessesViewAll": "View all businesses",
-    "featuredHomesHeading": "Featured Homes",
+    "featuredHomesHeading": "Homes",
     "featuredHomesViewAll": "View all homes",
     "featuredTemporaryHeading": "Temporary Living",
     "featuredTemporaryViewAll": "View all temporary living",
-    "featuredCarsHeading": "Featured Cars",
+    "featuredCarsHeading": "Cars",
     "featuredCarsViewAll": "View all cars",
-    "featuredItemsHeading": "Featured Buy & Sell",
+    "featuredItemsHeading": "Buy & Sell",
     "featuredItemsViewAll": "View all items",
     "headlineLine1": "Everything you need",
     "headlineLine2": "for life in Germany.",
-    "heroLocationPlaceholder": "Location",
+    "heroLocationPlaceholder": "Any location",
     "specialOffersHeading": "Special Offers",
     "heroCategoryHomesForRent": "Homes for Rent",
     "heroCategoryHomesForSale": "Homes for Sale",
@@ -155,7 +156,10 @@
     "placeholderOfferBody": "Put your promotion in front of the American community in Germany.",
     "placeholderOfferCta": "Advertise with us",
     "heroCategoryTemporary": "Temporary Living",
-    "heroCategoryItems": "Buy & Sell"
+    "heroCategoryItems": "Buy & Sell",
+    "categoriesLabel": "Categories",
+    "adsNote": "Ads from local businesses",
+    "viewAll": "View all"
   },
   "ListingsGrid": {
     "heading": "Open right now",
@@ -198,7 +202,8 @@
     "featuredBadge": "Featured",
     "temporaryBadge": "Short stay",
     "perNight": "/ night",
-    "sleeps": "Sleeps {count}"
+    "sleeps": "Sleeps {count}",
+    "priceOnRequest": "Price on request"
   },
   "ListingForm": {
     "title": "Title",
@@ -415,7 +420,8 @@
     "factAvailableFrom": "Available from",
     "factSize": "Size",
     "factGuests": "Sleeps",
-    "factMinNights": "Minimum nights"
+    "factMinNights": "Minimum nights",
+    "priceOnRequest": "Price on request"
   },
   "PostPage": {
     "heading": "List your home",
@@ -513,10 +519,10 @@
   },
   "CarsPage": {
     "metaTitle": "Cars for sale",
-    "metaDescription": "Cars for sale from Americans in Germany — PCS moves, one-off sales, all reviewed before they're listed.",
+    "metaDescription": "Cars for sale for Americans in Germany, from families on the move and local dealers.",
     "eyebrow": "Cars & trucks",
     "heading": "Cars for sale",
-    "subhead": "PCSing out and selling your car, or just upgrading? Listed by the community, reviewed the same way every home on this site is.",
+    "subhead": "PCSing out and selling your car, or just upgrading? Cars from the community and local dealers.",
     "sellYourCar": "Sell your car",
     "searchPlaceholder": "Search by make, model, or city…",
     "allBases": "All bases",
@@ -839,7 +845,7 @@
     "metaTitle": "Homes for rent",
     "metaDescription": "Rentals from landlords and outgoing families near US military bases in Germany — checked, and taken down the day they're gone.",
     "heading": "Homes for rent",
-    "subhead": "Homes listed by landlords and outgoing families, checked before they go live.",
+    "subhead": "Homes listed by landlords and outgoing families.",
     "postAHome": "List your home",
     "tabsLabel": "Homes for rent, for sale or temporary living",
     "tabRent": "For rent",
@@ -1223,5 +1229,19 @@
     "foundOnMilhaus": "Tell them you found them on Milhaus.",
     "backToBusinesses": "← Back to Military-Friendly Businesses",
     "moreNear": "More military-friendly businesses near {base}"
+  },
+  "MyBase": {
+    "label": "Near my base first",
+    "all": "All bases"
+  },
+  "ShareButton": {
+    "share": "Share",
+    "copied": "Link copied"
+  },
+  "FavoritesPage": {
+    "heading": "My favorites",
+    "empty": "Nothing saved yet. Tap the heart on a home, car or item and you'll find it here.",
+    "signedOut": "Log in to save homes, cars and items with the heart, and find them again here.",
+    "gone": "{count, plural, one {# saved ad is no longer online.} other {# saved ads are no longer online.}}"
   }
 }

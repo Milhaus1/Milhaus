@@ -41,6 +41,10 @@
   --color-charcoal: var(--charcoal);
   --color-paper: var(--paper);
 
+  /* Softer corners on every button, field and box (2026-12-29 new look):
+     rounded-md was 6px. */
+  --radius-md: 0.75rem;
+
   /* One font for the whole site since 2026-11-21 (Terry's ask):
      Montserrat, loaded in src/app/fonts.ts and set on <html> by every
      root layout. The three names stay so existing font-display /

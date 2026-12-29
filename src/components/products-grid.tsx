@@ -68,7 +68,7 @@ export function ProductsGrid({
   /** Carried over from the homepage's unified search bar (?base=) — see
    * cars-grid.tsx's own prop comment. */
   initialBase?: string;
-  /** null = signed-out visitor (no hearts at all); array (possibly
+  /** null = signed-out visitor (empty hearts that lead to sign-in); array (possibly
    * empty) = signed in, these listing IDs are favorited. */
   favoriteIds: string[] | null;
 }) {
@@ -211,14 +211,14 @@ export function ProductsGrid({
           // 3 columns + 4:3, the same grid, card size and fonts as Homes
           // and Cars (Terry, 2026-12-12) — before its 2026-10-26
           // retirement it had 4 smaller square cards.
-          <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
             {sorted.map((listing, index) => (
               <ProductListingCard
                 key={listing.id}
                 listing={listing}
                 photoGradient={PHOTO_GRADIENTS[index % PHOTO_GRADIENTS.length]}
-                aspectClassName="aspect-[4/3]"
-                isFavorited={favoriteIds ? favoriteIdSet.has(listing.id) : undefined}
+                aspectClassName="aspect-[3/2]"
+                isFavorited={favoriteIdSet.has(listing.id)}
                 priority={priorityIndices.has(index)}
               />
             ))}

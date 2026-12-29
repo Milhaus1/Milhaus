@@ -13,11 +13,13 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { CarsGrid } from "@/components/cars-grid";
 import { CarsSidebarBanner } from "@/components/cars-sidebar-banner";
+import { MyBasePicker } from "@/components/my-base-picker";
 import { SponsorBannerCarousel } from "@/components/sponsor-banner-carousel";
 import { Link } from "@/i18n/navigation";
 import { getFavoriteListingIds } from "@/lib/favorites-queries";
 import { getActiveListings } from "@/lib/listings";
 import { mixSellers } from "@/lib/mix-sellers";
+import { getMyBase, nearFirst } from "@/lib/my-base";
 import { createClient } from "@/lib/supabase/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -39,11 +41,12 @@ export default async function CarsPage({ searchParams }: { searchParams: SearchP
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const myBase = await getMyBase();
   const [listings, favoriteIds] = await Promise.all([getActiveListings("car"), getFavoriteListingIds(user?.id)]);
 
   // Sellers mixed, in a new random order on every visit (2026-12-28); see
   // mix-sellers.ts.
-  const mixed = mixSellers(listings);
+  const mixed = nearFirst(mixSellers(listings), myBase);
 
   return (
     <main className="flex-1">
@@ -51,7 +54,7 @@ export default async function CarsPage({ searchParams }: { searchParams: SearchP
           "Top Navigation → Sponsored Banner → Top Horizontal Filter Bar
           → Item Grid" per the Unified Category UX spec. */}
       <SponsorBannerCarousel />
-      <div className="mx-auto max-w-[1600px] px-8 py-8 sm:py-11 lg:py-14">
+      <div className="mx-auto max-w-[1600px] px-5 sm:px-8 py-8 sm:py-11 lg:py-14">
         <div className="flex flex-col gap-8 lg:flex-row">
           <div className="min-w-0 flex-1">
             <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
@@ -67,8 +70,13 @@ export default async function CarsPage({ searchParams }: { searchParams: SearchP
               </Link>
             </div>
 
+            <MyBasePicker base={myBase} className="mb-6" />
+
+
             <Suspense fallback={null}>
               <CarsGrid
+                // A new base starts the grid afresh, or it would keep its first order.
+                key={myBase ?? ""}
                 listings={mixed}
                 initialQuery={q}
                 initialBase={base}

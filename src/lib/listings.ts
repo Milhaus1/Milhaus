@@ -128,6 +128,18 @@ export async function getActiveListings(type: ListingType = "rental"): Promise<L
   return (data ?? []).map(mapRow);
 }
 
+/** The live ones among these ids, in no particular order (My favorites). */
+export async function getActiveListingsByIds(ids: string[]): Promise<Listing[]> {
+  if (ids.length === 0) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("listings").select(LISTING_SELECT).eq("status", "active").in("id", ids);
+  if (error) {
+    console.error("getActiveListingsByIds failed:", error.message);
+    return [];
+  }
+  return (data ?? []).map(mapRow);
+}
+
 /** Homepage hero's per-category featured fan — admin-featured active
  * listings first (most recently featured/added among them), backfilled
  * with the most recent active listings of that type so there are always

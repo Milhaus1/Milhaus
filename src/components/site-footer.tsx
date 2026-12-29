@@ -115,7 +115,7 @@ export async function SiteFooter() {
           <div className="flex flex-wrap gap-12">
             {columns.map((col) => (
               <div key={col.heading}>
-                <h4 className="mb-3 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-brass">
+                <h4 className="mb-3 font-mono text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-paper/70">
                   {col.heading}
                 </h4>
                 {col.links.map((link) =>

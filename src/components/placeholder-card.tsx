@@ -7,8 +7,8 @@
 // first and these fill the rest, so they disappear one by one as real
 // posts arrive. The whole card links to posting in that category.
 //
-// Same size as the real cards beside it (pass the same aspect class), with
-// a dashed border so it reads as an empty spot, not a listing.
+// As tall as the real cards beside it, in plain beige with no photo so it
+// reads as an empty spot, not a listing.
 //
 // Replaces ComingSoonPanel (one wide "Featured Homes coming soon" box per
 // empty row, 2026-10-24), which showed only when a row was completely
@@ -51,6 +51,7 @@ export function PlaceholderCard({
   cta,
   aspectClassName,
   tall = false,
+  small = false,
   className = "flex",
 }: {
   kind: PlaceholderKind;
@@ -60,53 +61,41 @@ export function PlaceholderCard({
   cta: string;
   /** The real cards' photo shape, e.g. "aspect-[16/9]". */
   aspectClassName?: string;
-  /** Special Offers cards are one tall image (600px) rather than photo + text. */
+  /** Special Offers cards are one tall image (5:6) rather than photo + text. */
   tall?: boolean;
+  /** Next to the homepage's small business cards (business-tile.tsx). */
+  small?: boolean;
   /** Visibility per screen width, from placeholderSpots(). */
   className?: string;
 }) {
   const icon = (
-    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-paper text-brass ring-1 ring-canvas-deep">
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={1.6}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="h-7 w-7"
-        aria-hidden="true"
-      >
-        <path d={ICONS[kind]} />
-      </svg>
-    </span>
-  );
-  const text = (
-    <>
-      <p className="font-display text-[1.05rem] font-semibold leading-snug text-ink">{heading}</p>
-      <p className="mt-1 text-[0.82rem] leading-snug text-ink-soft">{body}</p>
-      <p className="mt-3 text-sm font-semibold text-brass group-hover:underline">{cta} →</p>
-    </>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="mb-2 h-7 w-7 flex-none text-brass"
+      aria-hidden="true"
+    >
+      <path d={ICONS[kind]} />
+    </svg>
   );
 
+  // One plain beige card, as tall as its neighbours. It was a dashed box
+  // with an empty photo area until the 2026-12-29 new look.
   return (
     <Link
       href={href}
-      className={`${className} group h-full flex-col overflow-hidden rounded-md border border-dashed border-ink-soft/30 bg-canvas/60 transition-[box-shadow,transform,border-color] hover:-translate-y-0.5 hover:border-brass/60 hover:shadow-[0_12px_28px_rgba(27,42,58,0.10)] ${
-        tall ? "aspect-[5/6] w-full items-center justify-center p-8 text-center sm:aspect-auto sm:h-[600px]" : ""
+      className={`${className} group h-full flex-col justify-center rounded-2xl bg-canvas-deep/50 transition-colors hover:bg-canvas-deep ${
+        tall ? "aspect-[5/6] w-full p-7" : small ? "p-4" : `p-7 ${aspectClassName ?? "aspect-[3/2]"} sm:aspect-auto`
       }`}
     >
-      {tall ? (
-        <>
-          {icon}
-          <div className="mt-4">{text}</div>
-        </>
-      ) : (
-        <>
-          <div className={`flex items-center justify-center bg-canvas-deep/40 ${aspectClassName ?? "aspect-[16/9]"}`}>{icon}</div>
-          <div className="px-4 pb-4 pt-3.5">{text}</div>
-        </>
-      )}
+      {!small && icon}
+      <p className={`font-display font-bold leading-snug text-ink ${small ? "" : "text-[1.12rem]"}`}>{heading}</p>
+      {!small && <p className="mt-1 text-[0.95rem] leading-snug text-ink-soft">{body}</p>}
+      <p className={`font-semibold text-brass group-hover:underline ${small ? "mt-1 text-sm" : "mt-3"}`}>{cta}</p>
     </Link>
   );
 }

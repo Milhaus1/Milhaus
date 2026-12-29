@@ -134,6 +134,18 @@ may hire someone else to change it.
   `src/components/detail-layout.tsx` and `src/components/listing-contact.tsx`.
 - **Temporary Living has its own homepage row** (2026-12-14), between
   Featured Homes and Featured Cars.
+- **New look** (the owner's side, 2026-12-29): calm cards everywhere — photo
+  with at most one white label (`src/components/card-photo.tsx`), price,
+  name and facts as plain text; no "Available" badge. The homepage has one
+  headline, one search box, six category buttons
+  (`src/components/category-links.tsx`) and rows that swipe sideways on a
+  phone (`src/components/home-row.tsx`). Homes posted at €0 or €1 say
+  "Price on request" (`src/lib/home-price.ts`).
+- **My favorites** (2026-12-29): `/favorites` lists what a visitor tapped
+  the heart on. Signed out, a heart leads to sign-in.
+- **My base** (2026-12-29): picked once, kept in a cookie; what's near it
+  comes first on the homepage, Homes, Cars and Buy & Sell. Order only,
+  nothing is hidden (`src/lib/my-base.ts`).
 - **Card highlights:** a lister stars up to **3** features / what's-nearby
   items, and only as many as fit one line on the narrowest card. The form
   enforces it; cards never show half a label.

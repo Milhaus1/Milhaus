@@ -85,7 +85,7 @@ export function CarsGrid({
    * visitor picks "Cars" and a location and hits Search there — see
    * search/page.tsx's redirect. */
   initialBase?: string;
-  /** null = signed-out visitor (no hearts at all); array (possibly
+  /** null = signed-out visitor (empty hearts that lead to sign-in); array (possibly
    * empty) = signed in, these listing IDs are favorited. */
   favoriteIds: string[] | null;
 }) {
@@ -331,14 +331,14 @@ export function CarsGrid({
         !noResults && (
           // 3 columns + 4:3, matching Homes exactly — Charlie's call,
           // reversing the earlier "Cars reads smaller, 4 columns" choice.
-          <div className="grid grid-cols-1 gap-5.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
             {sorted.map((listing, index) => (
               <CarListingCard
                 key={listing.id}
                 listing={listing}
                 photoGradient={PHOTO_GRADIENTS[index % PHOTO_GRADIENTS.length]}
-                aspectClassName="aspect-[4/3]"
-                isFavorited={favoriteIds ? favoriteIdSet.has(listing.id) : undefined}
+                aspectClassName="aspect-[3/2]"
+                isFavorited={favoriteIdSet.has(listing.id)}
                 priority={priorityIndices.has(index)}
               />
             ))}

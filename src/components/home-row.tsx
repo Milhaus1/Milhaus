@@ -1,0 +1,51 @@
+// src/components/home-row.tsx
+// One row on the homepage: heading, "View all" and its cards. On a phone
+// the cards sit side by side and swipe sideways, with the next one peeking
+// in; from 640px they're a grid (the 2026-12-29 new look). Before, a phone
+// stacked every card of all six rows, which made the page 11,000px long.
+
+import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+import { Link } from "@/i18n/navigation";
+
+export function HomeRow({
+  heading,
+  viewAll,
+  note,
+  stacked = false,
+  children,
+}: {
+  heading: string;
+  viewAll?: { href: string; label: string };
+  /** Small text in place of "View all" (Special Offers). */
+  note?: string;
+  /** Under each other on a phone instead of swiping (small business cards). */
+  stacked?: boolean;
+  children: ReactNode;
+}) {
+  const t = useTranslations("HomePage");
+  return (
+    <section className="mx-auto mt-11 max-w-[1600px] sm:mt-14">
+      <div className="mb-4 flex items-baseline justify-between gap-4 px-5 sm:mb-5 sm:px-8">
+        <h2 className="font-display text-[1.45rem] font-bold leading-tight tracking-tight text-ink sm:text-[1.75rem]">{heading}</h2>
+        {viewAll && (
+          <Link href={viewAll.href} className="flex-none font-semibold text-brass underline-offset-4 hover:underline">
+            {/* Phones: just "View all", next to the heading it belongs to. */}
+            <span className="sm:hidden" aria-hidden="true">{t("viewAll")}</span>
+            <span className="max-sm:sr-only">{viewAll.label}</span>
+          </Link>
+        )}
+        {note && <p className="hidden flex-none text-sm text-ink-soft sm:block">{note}</p>}
+      </div>
+      <div
+        className={
+          stacked
+            ? "grid grid-cols-1 gap-3 px-5 sm:grid-cols-2 sm:gap-6 sm:px-8 xl:grid-cols-4"
+            : "flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-1 [scrollbar-width:none] *:w-[74vw] *:max-w-[300px] *:flex-none *:snap-start sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-8 sm:*:w-auto sm:*:max-w-none xl:grid-cols-4 [&::-webkit-scrollbar]:hidden"
+        }
+      >
+        {children}
+      </div>
+    </section>
+  );
+}
