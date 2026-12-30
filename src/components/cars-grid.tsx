@@ -37,7 +37,12 @@ const PHOTO_GRADIENTS = [
   "linear-gradient(135deg,#D3C6A6,#4B5A6B)",
 ];
 
-const PRICE_STEPS = [10_000, 15_000, 20_000, 30_000, 40_000];
+// Quick choices; any other price can be typed. Up to $100,000 and over
+// (the owner's side, 2026-12-30): ending at $40,000 looked like a limit.
+const PRICE_STEPS: { priceMin?: number; priceMax?: number }[] = [
+  ...[10_000, 20_000, 30_000, 40_000, 60_000, 80_000, 100_000].map((priceMax) => ({ priceMax })),
+  { priceMin: 100_000 },
+];
 const MILEAGE_STEPS = [15_000, 30_000, 50_000, 75_000, 100_000];
 
 const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
@@ -322,17 +327,17 @@ export function CarsGrid({
 
           <FilterCluster field label={priceText ?? t("filterPrice")} badge={priceText ? 1 : undefined}>
             <div className="grid grid-cols-2 gap-2">
-              {PRICE_STEPS.map((price) => {
-                const on = filters.priceMax === price && !filters.priceMin;
+              {PRICE_STEPS.map(({ priceMin, priceMax }) => {
+                const on = filters.priceMin === priceMin && filters.priceMax === priceMax;
                 return (
                   <button
-                    key={price}
+                    key={`${priceMin}-${priceMax}`}
                     type="button"
                     aria-pressed={on}
-                    onClick={() => setFilters({ priceMin: undefined, priceMax: on ? undefined : price })}
-                    className={`min-h-11 rounded-lg border px-2 text-[0.95rem] font-semibold ${on ? "border-ink bg-ink text-white" : "border-canvas-deep bg-white text-ink hover:border-ink"}`}
+                    onClick={() => setFilters(on ? { priceMin: undefined, priceMax: undefined } : { priceMin, priceMax })}
+                    className={`min-h-11 rounded-lg border px-1.5 text-[0.95rem] font-semibold ${on ? "border-ink bg-ink text-white" : "border-canvas-deep bg-white text-ink hover:border-ink"}`}
                   >
-                    {t("priceUpTo", { price: dollars.format(price) })}
+                    {priceMin ? t("priceFrom", { price: dollars.format(priceMin) }) : t("priceUpTo", { price: dollars.format(priceMax!) })}
                   </button>
                 );
               })}
