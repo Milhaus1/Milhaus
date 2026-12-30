@@ -207,8 +207,10 @@ export async function updateDealer(formData: FormData) {
   back(id, "done", "Profile saved.");
 }
 
-/** Saves the file's link and the nightly switch; "Save and import now"
- * also starts an import, which carries on after the page has answered. */
+/** Saves the file's link, the nightly switch and how the file is read
+ * (feed_options: DealerTeam "In Recon" cars too, Charlie 2026-12-30);
+ * "Save and import now" also starts an import, which carries on after the
+ * page has answered. */
 export async function saveFeed(formData: FormData) {
   await requireAdmin();
   const id = text(formData, "id");
@@ -219,7 +221,11 @@ export async function saveFeed(formData: FormData) {
   if (!link && (importOn || importNow)) back(id, "error", "Paste the link to the dealer's JSON file first.");
 
   const admin = createAdminClient();
-  const { error } = await admin.from("dealers").update({ feed_url: link || null, import_on: importOn }).eq("id", id);
+  const feedOptions = { dealerTeamInRecon: formData.get("dealerTeamInRecon") === "on" };
+  const { error } = await admin
+    .from("dealers")
+    .update({ feed_url: link || null, import_on: importOn, feed_options: feedOptions })
+    .eq("id", id);
   if (error) back(id, "error", `Not saved: ${error.message}`);
   if (!importNow) back(id, "done", "Saved.");
 

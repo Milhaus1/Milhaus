@@ -34,7 +34,7 @@
 "use server";
 
 import { MAX_FEED_PHOTOS, checkFeedCar } from "@/lib/car-feed";
-import { convertDealerTeam, isDealerTeamExport, looksLikeDealerTeam } from "@/lib/dealerteam-feed";
+import { type FeedReaderOptions, convertDealerTeam, isDealerTeamExport, looksLikeDealerTeam } from "@/lib/dealerteam-feed";
 import { isFeedCopy, removeStoredPhotos } from "@/lib/feed-photos";
 import { safeFetch } from "@/lib/safe-fetch";
 import { type SavedFeedCar, saveFeedCar } from "@/lib/save-feed-car";
@@ -160,7 +160,9 @@ export type FeedLinkResult =
  * Milhaus format first (src/lib/dealerteam-feed.ts). Nothing is saved
  * here. Signed-in users only, so the site can't be used as an open
  * downloader. */
-export async function fetchFeedLink(link: string): Promise<FeedLinkResult> {
+// `options`: the dealer's reader settings when an admin uploads for them
+// (2026-12-30). Only which cars are read; nothing to protect.
+export async function fetchFeedLink(link: string, options: FeedReaderOptions = {}): Promise<FeedLinkResult> {
   if (!(await signedInUserId())) return { ok: false, reason: "signedOut" };
   const result = await safeFetch(link.trim(), MAX_DEALERTEAM_LINK_BYTES, FEED_LINK_TIMEOUT_MS);
   if ("failed" in result) return { ok: false, reason: result.failed };
@@ -172,7 +174,7 @@ export async function fetchFeedLink(link: string): Promise<FeedLinkResult> {
     } catch {
       // Not valid JSON after all: let the page show its usual message.
     }
-    if (isDealerTeamExport(parsed)) return { ok: true, text: JSON.stringify(convertDealerTeam(parsed)) };
+    if (isDealerTeamExport(parsed)) return { ok: true, text: JSON.stringify(convertDealerTeam(parsed, options)) };
   }
   if (result.bytes.byteLength > MAX_FEED_LINK_BYTES) return { ok: false, reason: "tooBig" };
   return { ok: true, text };

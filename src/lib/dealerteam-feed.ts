@@ -9,6 +9,12 @@
 // directly and post only cars whose status is "Retail Ready" and that
 // aren't on "Sales Hold" (probably mid-sale) — 93 cars that day.
 //
+// Per dealer (Charlie, 2026-12-30: "make the JSON file for UCG display the
+// 'in recon' cars too"): Admin → Dealers has a tick box that also loads
+// cars whose status is "In Recon" — still being prepared, often without
+// photos yet — and their ads say so under Good to know. Saved with the
+// dealer (dealers.feed_options) and passed in as FeedReaderOptions.
+//
 // Also left out: cars at a location outside Germany (the dealer has lots
 // in Aviano and Vicenza, Italy) and at locations the dealer marked
 // "DO NOT USE". The export also holds the dealer's internal figures
@@ -23,6 +29,18 @@
 import { BASE_NAMES } from "@/lib/bases";
 
 type Raw = Record<string, unknown>;
+
+/** A dealer's reader settings (dealers.feed_options, Admin → Dealers).
+ * Kept as one object so other dealers' readers can add theirs. */
+export type FeedReaderOptions = {
+  /** DealerTeam: also load "In Recon" cars (Charlie, 2026-12-30, for UCG). */
+  dealerTeamInRecon?: boolean;
+};
+
+/** Shown under Good to know on an In Recon car, in English like the
+ * dealer's own text. */
+const IN_RECON_NOTE =
+  "Coming soon: the dealer is still preparing this car, so photos and details may follow. Contact them for its current status.";
 
 /** What the conversion left out, shown above the list of cars. */
 export type DealerTeamSummary = {
@@ -233,14 +251,19 @@ function toMilhausCar(record: Raw): Raw {
     bases: base ? [base] : [],
     description,
     features,
-    good_to_know: goodToKnow,
+    good_to_know:
+      str(record.dealer__Status_Code__c) === "In Recon"
+        ? [IN_RECON_NOTE, goodToKnow].filter(Boolean).join("\n\n")
+        : goodToKnow,
   };
 }
 
-/** Which cars of the export are posted: Retail Ready, not on Sales Hold,
- * at a usable location in Germany (Terry, 2026-12-22). */
-function isForSale(record: Raw): boolean {
-  if (str(record.dealer__Status_Code__c) !== "Retail Ready") return false;
+/** Which cars of the export are posted: Retail Ready (and In Recon, when
+ * the dealer's settings say so), not on Sales Hold, at a usable location
+ * in Germany (Terry, 2026-12-22). */
+function isForSale(record: Raw, options: FeedReaderOptions): boolean {
+  const status = str(record.dealer__Status_Code__c);
+  if (status !== "Retail Ready" && !(status === "In Recon" && options.dealerTeamInRecon)) return false;
   if (str(record.dealer__HoldStatus__c) === "Sales Hold") return false;
   const location = (record.dealer__Store_Location__r ?? {}) as Raw;
   if (/do not use/i.test(str(location.Name) ?? "")) return false;
@@ -249,8 +272,8 @@ function isForSale(record: Raw): boolean {
 }
 
 /** The whole export as a Milhaus car file. */
-export function convertDealerTeam(records: Raw[]): DealerTeamFile {
-  const forSale = records.filter((record) => record && typeof record === "object" && isForSale(record));
+export function convertDealerTeam(records: Raw[], options: FeedReaderOptions = {}): DealerTeamFile {
+  const forSale = records.filter((record) => record && typeof record === "object" && isForSale(record, options));
   const firstLocation = (forSale[0]?.dealer__Store_Location__r ?? records[0]?.dealer__Store_Location__r ?? {}) as Raw;
   return {
     dealer: { name: str(firstLocation.dealer__Company_Contracting_Name__c) },

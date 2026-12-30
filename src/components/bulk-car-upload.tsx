@@ -30,6 +30,7 @@ import { SocialPhotoNote } from "@/components/social-photo-note";
 import { attachBulkPhotos, fetchFeedLink, saveBulkCar, type BulkCarResult } from "@/app/[locale]/post-car/bulk/actions";
 import { Link } from "@/i18n/navigation";
 import { MAX_FEED_PHOTOS, checkFeedFile, type FeedFile, type FeedProblem, type FeedRow } from "@/lib/car-feed";
+import type { FeedReaderOptions } from "@/lib/dealerteam-feed";
 import { createListingPhotoUploads } from "@/lib/listing-edit";
 import { createClient } from "@/lib/supabase/client";
 // The same example the download link serves, shown on the page too.
@@ -63,7 +64,17 @@ const inNameOrder = (files: File[]) =>
 const isUsableImage = (file: File) => /^image\/(jpeg|png|webp)$/.test(file.type) && file.size <= MAX_PHOTO_BYTES;
 const extension = (file: File) => file.name.split(".").pop()?.toLowerCase() || "jpg";
 
-export function BulkCarUpload({ priceEur, dealerId }: { priceEur: number | null; /** An admin uploading for this dealer (Admin → Dealers). */ dealerId?: string }) {
+export function BulkCarUpload({
+  priceEur,
+  dealerId,
+  feedOptions,
+}: {
+  priceEur: number | null;
+  /** An admin uploading for this dealer (Admin → Dealers). */
+  dealerId?: string;
+  /** That dealer's reader settings, e.g. DealerTeam "In Recon" cars too (2026-12-30). */
+  feedOptions?: FeedReaderOptions;
+}) {
   const t = useTranslations("BulkCarUpload");
   const tForm = useTranslations("ListingForm");
   const [source, setSource] = useState<string | null>(null);
@@ -114,7 +125,7 @@ export function BulkCarUpload({ priceEur, dealerId }: { priceEur: number | null;
     setPhotoNote(null);
     setPhase("choose");
     setSource(label);
-    setFeed(checkFeedFile(text));
+    setFeed(checkFeedFile(text, feedOptions));
   }
 
   async function loadFile(file: File | undefined) {
@@ -125,7 +136,7 @@ export function BulkCarUpload({ priceEur, dealerId }: { priceEur: number | null;
     const address = link.trim();
     if (!address) return;
     setLinkState("loading");
-    const result = await fetchFeedLink(address).catch(() => ({ ok: false as const, reason: "notReached" as const }));
+    const result = await fetchFeedLink(address, feedOptions).catch(() => ({ ok: false as const, reason: "notReached" as const }));
     if (!result.ok) {
       setLinkState(result.reason);
       return;

@@ -63,7 +63,7 @@ export default async function PostCarsBulkPage({ searchParams }: { searchParams:
             These cars go to the account of {dealer.name}, not yours.
           </p>
         )}
-        <BulkCarUpload priceEur={priceEur} dealerId={dealer?.id} />
+        <BulkCarUpload priceEur={priceEur} dealerId={dealer?.id} feedOptions={dealer?.feedOptions} />
       </div>
     </main>
   );

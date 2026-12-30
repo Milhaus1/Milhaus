@@ -16,7 +16,7 @@
 
 import { BASE_NAMES } from "@/lib/bases";
 import { CAR_BODY_TYPE_KEYS } from "@/lib/car-body-types";
-import { type DealerTeamSummary, convertDealerTeam, isDealerTeamExport } from "@/lib/dealerteam-feed";
+import { type DealerTeamSummary, type FeedReaderOptions, convertDealerTeam, isDealerTeamExport } from "@/lib/dealerteam-feed";
 import { type MileageUnit, toKm } from "@/lib/mileage";
 
 /** Most cars one file may hold. Was 100 until 2026-12-19, when the first
@@ -24,8 +24,9 @@ import { type MileageUnit, toKm } from "@/lib/mileage";
  * The cars are saved one at a time, so the file size doesn't matter to
  * the server; 500 just keeps the check-and-review table usable. The cart
  * groups its Stripe lines when there are over 100 (Stripe's limit per
- * checkout; see src/app/cart/actions.ts). */
-export const MAX_FEED_CARS = 500;
+ * checkout; see src/app/cart/actions.ts). Raised to 2,000 on 2026-12-30:
+ * Bavarian Motors' file will hold 700+ cars (Charlie). */
+export const MAX_FEED_CARS = 2000;
 /** Most photos copied per car; any beyond this are ignored. */
 export const MAX_FEED_PHOTOS = 20;
 
@@ -300,16 +301,17 @@ export function checkFeedCar(input: unknown, position: number): FeedRow {
 
 /** Check a whole file: `{ "cars": [...] }` (the documented format), a
  * bare list of cars, or a DealerTeam stock export (2026-12-22), which is
- * converted first. Two cars with the same stock number are both
+ * converted first, using the dealer's reader settings when an admin set
+ * some (Admin → Dealers). Two cars with the same stock number are both
  * flagged — the second would silently overwrite the first. */
-export function checkFeedFile(fileText: string): FeedFile {
+export function checkFeedFile(fileText: string, options: FeedReaderOptions = {}): FeedFile {
   let parsed: unknown;
   try {
     parsed = JSON.parse(fileText);
   } catch {
     return { dealerName: null, rows: [], fileProblem: { key: "notJson" }, dealerTeam: null };
   }
-  if (isDealerTeamExport(parsed)) parsed = convertDealerTeam(parsed);
+  if (isDealerTeamExport(parsed)) parsed = convertDealerTeam(parsed, options);
   const root = (parsed && typeof parsed === "object" ? parsed : {}) as Raw;
   const list = Array.isArray(parsed) ? parsed : Array.isArray(root.cars) ? root.cars : null;
   // Kept by the "paste a link" action, which converts on the server.

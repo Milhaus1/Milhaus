@@ -1203,7 +1203,7 @@
     "priceFree": "Posting cars is free right now. Cars you've uploaded before are updated, not posted twice.",
     "chooseFile": "Choose JSON file",
     "summary": "{file}: {total, plural, =1 {1 car} other {# cars}}, {ready} ready to post.",
-    "dealerTeamNote": "Read from a DealerTeam export with {inFile} cars. {left} were left out: sold, still being prepared, on sales hold, or outside Germany.",
+    "dealerTeamNote": "Read from a DealerTeam export with {inFile} cars. {left} were left out: sold, on sales hold, not ready for sale, or outside Germany.",
     "stockNumber": "Stock no. {id}",
     "statusReady": "Ready",
     "statusFix": "Needs fixing",

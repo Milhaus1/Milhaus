@@ -18,6 +18,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createTranslator } from "next-intl";
 import { checkFeedFile } from "@/lib/car-feed";
+import type { FeedReaderOptions } from "@/lib/dealerteam-feed";
 import { locatePlace } from "@/lib/geocode";
 import { extendExpiry } from "@/lib/listing-expiry";
 import { safeFetch } from "@/lib/safe-fetch";
@@ -145,11 +146,18 @@ async function locateCars(admin: SupabaseClient, ownerId: string, stopAt: number
 }
 
 /** No new car is started after `stopAt` (one car's 20 photos can take over
- * a minute); cars not reached are left for the next run. */
-export async function importCarFeed(admin: SupabaseClient, feedUrl: string, ownerId: string, stopAt: number): Promise<ImportResult> {
+ * a minute); cars not reached are left for the next run. `options`: the
+ * dealer's reader settings (dealers.feed_options, 2026-12-30). */
+export async function importCarFeed(
+  admin: SupabaseClient,
+  feedUrl: string,
+  ownerId: string,
+  stopAt: number,
+  options: FeedReaderOptions = {},
+): Promise<ImportResult> {
   const download = await safeFetch(feedUrl.trim(), MAX_BYTES, DOWNLOAD_TIMEOUT_MS);
   if ("failed" in download) return { ok: false, error: DOWNLOAD_ERRORS[download.failed] ?? "The file couldn't be downloaded." };
-  const file = checkFeedFile(new TextDecoder().decode(download.bytes));
+  const file = checkFeedFile(new TextDecoder().decode(download.bytes), options);
   // Nothing is archived for an unreadable or empty file.
   if (file.fileProblem) return { ok: false, error: "The link opened, but what's there isn't a car file Milhaus can read, or it has no cars in it." };
 

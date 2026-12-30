@@ -183,6 +183,21 @@ export default async function AdminDealerPage({ params, searchParams }: { params
               <input type="checkbox" name="importOn" defaultChecked={dealer.importOn} className="mt-1 h-4 w-4" />
               Import every night. New cars go online, changed ones are updated, and cars no longer in the file go offline.
             </label>
+            {/* Charlie, 2026-12-30: UCG's "In Recon" cars too. Only matters
+                for DealerTeam files (src/lib/dealerteam-feed.ts). */}
+            <label className="flex items-start gap-2.5 text-sm text-charcoal">
+              <input
+                type="checkbox"
+                name="dealerTeamInRecon"
+                defaultChecked={dealer.feedOptions.dealerTeamInRecon === true}
+                className="mt-1 h-4 w-4"
+              />
+              <span>
+                DealerTeam file: also load cars that are still <strong>In Recon</strong> (being prepared). Their ads say
+                &ldquo;Coming soon&rdquo;, and many have no photos yet. Retail Ready cars are always loaded; cars on Sales
+                Hold never are.
+              </span>
+            </label>
             <div className="flex flex-wrap gap-2">
               <button type="submit" name="then" value="import" disabled={dealer.importRunning} className={adminButtonClass}>
                 Save and import now

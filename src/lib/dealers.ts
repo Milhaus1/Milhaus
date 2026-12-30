@@ -6,6 +6,7 @@
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { importCarFeed, type ImportResult } from "@/lib/car-feed-import";
+import type { FeedReaderOptions } from "@/lib/dealerteam-feed";
 import { createClient } from "@/lib/supabase/server";
 
 export type Dealer = {
@@ -18,6 +19,8 @@ export type Dealer = {
   websiteUrl: string | null;
   bio: string | null;
   feedUrl: string | null;
+  /** How their file is read (2026-12-30), e.g. DealerTeam "In Recon" cars too. */
+  feedOptions: FeedReaderOptions;
   importOn: boolean;
   canSignIn: boolean;
   permissionNote: string;
@@ -31,7 +34,7 @@ export type Dealer = {
 };
 
 const SELECT =
-  "id, feed_url, import_on, can_sign_in, permission_note, social_note, permission_at, import_running_until, import_tried_at, import_ok_at, import_result, profile:profiles!dealers_id_fkey(display_name, photo_url, contact_email, contact_phone, contact_whatsapp, website_url, bio)";
+  "id, feed_url, feed_options, import_on, can_sign_in, permission_note, social_note, permission_at, import_running_until, import_tried_at, import_ok_at, import_result, profile:profiles!dealers_id_fkey(display_name, photo_url, contact_email, contact_phone, contact_whatsapp, website_url, bio)";
 
 function mapDealer(row: Record<string, unknown>): Dealer {
   const profile = (row.profile ?? {}) as Record<string, string | null>;
@@ -46,6 +49,7 @@ function mapDealer(row: Record<string, unknown>): Dealer {
     websiteUrl: profile.website_url ?? null,
     bio: profile.bio ?? null,
     feedUrl: row.feed_url as string | null,
+    feedOptions: (row.feed_options as FeedReaderOptions | null) ?? {},
     importOn: Boolean(row.import_on),
     canSignIn: Boolean(row.can_sign_in),
     permissionNote: row.permission_note as string,
@@ -88,11 +92,14 @@ export async function claimImport(admin: SupabaseClient, dealerId: string): Prom
   return (data as string | null) ?? null;
 }
 
-/** Imports a claimed dealer's file and records how it went. */
+/** Imports a claimed dealer's file, read with their reader settings, and
+ * records how it went. */
 export async function runImport(admin: SupabaseClient, dealerId: string, feedUrl: string, stopAt: number): Promise<ImportResult> {
   let result: ImportResult;
   try {
-    result = await importCarFeed(admin, feedUrl, dealerId, stopAt);
+    const { data: settings } = await admin.from("dealers").select("feed_options").eq("id", dealerId).maybeSingle();
+    const options = (settings?.feed_options as FeedReaderOptions | null) ?? {};
+    result = await importCarFeed(admin, feedUrl, dealerId, stopAt, options);
   } catch (problem) {
     console.error(`import of dealer ${dealerId}:`, problem);
     result = { ok: false, error: "Something went wrong while saving the cars." };
