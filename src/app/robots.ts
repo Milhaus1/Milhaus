@@ -21,7 +21,7 @@ export default function robots(): MetadataRoute.Robots {
         "/api/",
         "/cart",
         "/consent/",
-        ...["/post", "/sign-in", "/my-listings", "/my-ads", "/edit-listing/", "/search", "/favorites", "/unsubscribe"].flatMap((path) => [
+        ...["/post", "/sign-in", "/my-listings", "/my-ads", "/edit-listing/", "/search", "/favorites", "/unsubscribe", "/traffic-report/"].flatMap((path) => [
           path,
           `/de${path}`,
         ]),

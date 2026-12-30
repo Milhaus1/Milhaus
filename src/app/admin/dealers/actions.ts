@@ -257,6 +257,17 @@ export async function saveFeed(formData: FormData) {
   back(id, "done", "The import has started. This page updates by itself.");
 }
 
+/** The private link to a dealer's traffic report (2026-12-30): make one,
+ * replace it (the old one stops working), or turn it off. */
+export async function setReportLink(formData: FormData) {
+  await requireAdmin();
+  const id = text(formData, "id");
+  const on = formData.get("then") !== "off";
+  const { error } = await createAdminClient().from("dealers").update({ report_token: on ? crypto.randomUUID() : null }).eq("id", id);
+  if (error) back(id, "error", `Not changed: ${error.message}`);
+  back(id, "done", on ? "The report link is ready. Copy it or send it below." : "The report link is off. It no longer opens.");
+}
+
 export async function setSignIn(formData: FormData) {
   await requireAdmin();
   const id = text(formData, "id");

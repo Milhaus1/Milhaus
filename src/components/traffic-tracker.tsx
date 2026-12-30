@@ -11,20 +11,22 @@
 // storage. Runs in the browser rather than while rendering, which keeps
 // link previews and most crawlers out of the numbers.
 //
-// Only visitors who accepted the cookie banner are counted: section 2.6 of
-// the privacy policy says page-view statistics run only then. To count
-// everyone, change the policy first, then drop the consent check here.
+// Everyone counts except visitors who pressed "Decline" on the cookie
+// banner (the owner's side, 2026-12-30). Until then only those who had
+// pressed "Accept" did, which missed most visits. Allowed without asking
+// because nothing is stored on the device or about the person; section 2.6
+// of the privacy policy and the banner say so. Keep all three in step.
 
 "use client";
 
 import { useEffect } from "react";
-import { COOKIE_CONSENT_EVENT, getStoredConsent } from "@/lib/cookie-consent";
+import { getStoredConsent } from "@/lib/cookie-consent";
 import type { TrafficEvent, TrafficKind } from "@/lib/traffic";
 
 const counted = new Set<string>();
 
 function count(kind: TrafficKind, id: string, event: TrafficEvent) {
-  if (getStoredConsent() !== "accepted") return;
+  if (getStoredConsent() === "declined") return;
   const key = `${id}:${event}`;
   if (counted.has(key)) return;
   counted.add(key);
@@ -39,10 +41,7 @@ function count(kind: TrafficKind, id: string, event: TrafficEvent) {
 
 export function TrafficTracker({ kind, id }: { kind: TrafficKind; id: string }) {
   useEffect(() => {
-    const countView = () => count(kind, id, "view");
-    countView();
-    // Accepting the banner while on the page counts the view then.
-    window.addEventListener(COOKIE_CONSENT_EVENT, countView);
+    count(kind, id, "view");
     function onClick(event: MouseEvent) {
       // auxclick also fires for the right button; only a middle click opens the link.
       if (event.type === "auxclick" && event.button !== 1) return;
@@ -52,7 +51,6 @@ export function TrafficTracker({ kind, id }: { kind: TrafficKind; id: string }) 
     document.addEventListener("click", onClick);
     document.addEventListener("auxclick", onClick);
     return () => {
-      window.removeEventListener(COOKIE_CONSENT_EVENT, countView);
       document.removeEventListener("click", onClick);
       document.removeEventListener("auxclick", onClick);
     };

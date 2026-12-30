@@ -59,7 +59,7 @@ const VISIT_START_KEY = "milhaus-visit-started";
 const SHOWN_KEY = "milhaus-popup-shown";
 
 /** Path prefixes (without /de) where the pop-up never appears. */
-const QUIET_PATHS = ["/post", "/edit-listing", "/sign-in", "/contact", "/withdraw", "/terms", "/privacy", "/impressum"];
+const QUIET_PATHS = ["/post", "/edit-listing", "/sign-in", "/contact", "/withdraw", "/terms", "/privacy", "/impressum", "/traffic-report"];
 
 const INTEREST_ICONS: Record<ServiceInterest, string> = {
   car: "🚗",

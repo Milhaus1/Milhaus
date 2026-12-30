@@ -6,19 +6,18 @@
 // has no use for an error here.
 
 import { NextResponse, type NextRequest } from "next/server";
+import { isBot } from "@/lib/bots";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { TRAFFIC_EVENTS } from "@/lib/traffic";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-/** Crawlers that run JavaScript and would otherwise count as visitors. */
-const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|monitor/i;
 
 export async function POST(request: NextRequest) {
   const done = new NextResponse(null, { status: 204 });
   const site = request.headers.get("sec-fetch-site");
   if (site && site !== "same-origin") return done;
-  if (BOTS.test(request.headers.get("user-agent") ?? "bot")) return done;
+  if (isBot(request.headers.get("user-agent"))) return done;
 
   const body = (await request.json().catch(() => null)) as { kind?: unknown; id?: unknown; event?: unknown } | null;
   if (!body || (body.kind !== "listing" && body.kind !== "business")) return done;

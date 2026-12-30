@@ -27,7 +27,7 @@
 //     needs Charlie's sign-off or a professional translation, not a
 //     generated guess.
 
-// 2026-12-30: 2.10 (finance and insurance requests).
+// 2026-12-30: 2.10 (finance and insurance requests); 2.6 and 3.1 (ads' views are counted unless declined).
 // 2026-12-29: 2.9 (Google map on event pages), 2.8 (photos on Instagram and Facebook), 2.7, 9.4 and wording in 3.1, 4.4, 6.1, 8.1, 9.2 and 9.3 were
 // added for email alerts, saved searches and the "my base" cookie. Drafted
 // by Claude; the owner was told to have it checked before it goes live.
@@ -73,7 +73,7 @@ const SECTIONS: Section[] = [
       "2.3. Business consent verification data: if a business profile is submitted (by its owner or someone acting on their behalf), we keep a dated record of the consent process — the business's own email address, the IP address used to confirm or decline, the confirmation method (email link, a signed paper form, or a recorded verbal yes), and any note Charlie records. This exists specifically to prove, if ever disputed, that the actual business owner agreed to being listed — see section 8 for how long this is kept.",
       "2.4. Payment data: if you pay for a listing or subscription, payment is handled directly by Stripe, our payment processor — Milhaus does not receive or store your full card details.",
       "2.5. Communications: if you report a listing, contact us, or request your rights under this policy, we keep the content of that communication and the email address you sent it from.",
-      "2.6. Technical and usage data: your IP address is processed transiently by our hosting infrastructure (standard for any website) and, separately, by error-monitoring software when something breaks (see section 5). Aggregated, privacy-focused analytics (page views, not individual tracking) only run if you accept the cookie banner shown on your first visit.",
+      "2.6. Technical and usage data: your IP address is processed transiently by our hosting infrastructure (standard for any website) and, separately, by error-monitoring software when something breaks (see section 5). Aggregated, privacy-focused analytics (page views, not individual tracking) only run if you accept the cookie banner shown on your first visit. Separately, we count how often each ad is opened and how often its contact buttons are used, so that sellers can see whether their ad is noticed. This counter sets no cookie, reads nothing from your device except your answer to the cookie banner, and stores only a daily total per ad: no IP address, no account, no time of day. The seller of the ad sees these totals. If you choose \"Decline\" on the cookie banner, you are no longer counted.",
       "2.7. Saved ads and email alerts: if you are signed in, we store the ads you mark with the heart, the searches you ask us to email you about, when you asked, the language for the emails, which ads we have already told you about, and the date of the last email.",
       "2.8. Social media: unless you decline when posting, we may show the photos, title, price and town of your listing on Milhaus's own Instagram and Facebook pages to advertise it and Milhaus (see section 12 of the Terms). We store your answer and when you gave it. What we post there is also processed by Meta Platforms Ireland Ltd. under its own privacy policy. The legal bases are the permission you give under the Terms (Art. 6(1)(b)) and our legitimate interest in advertising (Art. 6(1)(f)). You can object at any time by editing your listing or emailing info@milhaus.de; we then delete our posts.",
       "2.9. Maps: an event's page can show a map from Google Maps. It loads only when you click \"Show map\"; by clicking you agree (Art. 6(1)(a)) that your IP address and technical details of your browser are sent to Google Ireland Ltd., which may also process them in the USA under its own privacy policy. We don't store your click, so you are asked again on the next page.",
@@ -89,7 +89,7 @@ const SECTIONS: Section[] = [
         items: [
           "Performance of a contract (Art. 6(1)(b)): creating your account, publishing your listings, processing a paid order.",
           "Consent (Art. 6(1)(a)): the business consent-verification process itself, optional analytics cookies, and email alerts you switch on (new ads for a saved search, or a saved ad that gets cheaper or is no longer available) — all of these can be withdrawn at any time, with no effect on anything already done while consent was in place.",
-          "Legitimate interests (Art. 6(1)(f)): keeping the site secure and working (error monitoring, fraud prevention, enforcing our Terms), communicating about reported listings.",
+          "Legitimate interests (Art. 6(1)(f)): keeping the site secure and working (error monitoring, fraud prevention, enforcing our Terms), communicating about reported listings, and counting anonymously how often ads are opened (section 2.6).",
           "Legal obligation (Art. 6(1)(c)): keeping records required by German commercial or tax law, and responding to lawful requests from authorities.",
         ],
       },
@@ -203,7 +203,7 @@ export default function PrivacyPage() {
       <div className="mx-auto max-w-[760px] px-8">
         <h1 className="mb-1 font-display text-3xl font-semibold text-ink">Privacy Policy</h1>
         <p className="mb-8 text-sm text-ink-soft">
-          Effective date: 29 December 2026 · Website: https://www.milhaus.de
+          Effective date: 30 December 2026 · Website: https://www.milhaus.de
         </p>
 
         {SECTIONS.map((section) => (
