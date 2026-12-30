@@ -18,7 +18,7 @@
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { CarTypeIcon } from "@/components/car-type-icon";
+import { CAR_TYPE_COLORS, CarTypeIcon } from "@/components/car-type-icon";
 import { CarListingCard } from "@/components/car-listing-card";
 import { FilterCluster } from "@/components/filter-cluster";
 import { RadiusChoice } from "@/components/radius-choice";
@@ -254,16 +254,16 @@ export function CarsGrid({
               type="button"
               aria-pressed={on}
               onClick={() => setFilters({ bodyTypes: toggle(filters.bodyTypes, type) })}
-              className={`relative flex w-36 flex-none flex-col items-center gap-2 rounded-2xl px-2 pb-3.5 pt-4 text-[#F3EAD3] transition duration-200 [&:hover]:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink lg:w-auto lg:min-w-[7.6rem] lg:max-w-60 lg:flex-1 ${
-                on ? "bg-brass" : "bg-ink"
-              } ${count === 0 && !on ? "opacity-50" : ""}`}
+              className={`relative flex w-36 flex-none flex-col items-center gap-2.5 overflow-hidden rounded-2xl px-2 pb-5 pt-5 text-[#F3EAD3] transition duration-200 [&:hover]:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink lg:w-auto lg:min-w-[7.6rem] lg:max-w-60 lg:flex-1 ${
+                count === 0 && !on ? "opacity-50" : ""
+              }`}
+              style={{ background: on ? CAR_TYPE_COLORS[type] : "var(--ink)" }}
             >
-              <CarTypeIcon type={type} cutout={on ? "var(--brass)" : "var(--ink)"} className="h-12 w-full flex-none" />
-              <span className="flex flex-1 flex-wrap items-center justify-center gap-x-1.5 text-[0.95rem] font-semibold leading-tight">
-                {on && <span aria-hidden="true" className="absolute left-3 top-2 text-lg font-bold">✓</span>}
-                {CAR_BODY_TYPE_LABELS[type]}
-                <span className="font-normal opacity-80">{count}</span>
-              </span>
+              <CarTypeIcon type={type} cutout={on ? CAR_TYPE_COLORS[type] : "var(--ink)"} className="h-12 w-full flex-none" />
+              <span className="flex flex-1 items-center text-center text-[0.95rem] font-semibold leading-tight">{CAR_BODY_TYPE_LABELS[type]}</span>
+              {on && <span aria-hidden="true" className="absolute left-3 top-1.5 text-base font-bold">✓</span>}
+              <span className="absolute right-2.5 top-1.5 text-[0.82rem] font-semibold opacity-80">{count}</span>
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[7px]" style={{ background: CAR_TYPE_COLORS[type] }} />
             </button>
           );
         })}

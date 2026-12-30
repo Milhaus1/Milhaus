@@ -1,10 +1,24 @@
 // src/components/car-type-icon.tsx
 // A side view per body type, for the tiles on the Cars page: cream on navy,
 // the windows and hubs showing the tile's own color (the owner's side,
-// 2026-12-30). They replaced toy-like drawings in eight colors.
+// 2026-12-30). They replaced toy-like drawings in eight colors. Each type
+// has a color for its tile's edge, like the event types; the chosen tile is
+// filled with it.
 // All drawn here on a 240 × 84 grid, front to the right.
 
 import type { CarBodyTypeKey } from "@/lib/car-body-types";
+
+export const CAR_TYPE_COLORS: Record<CarBodyTypeKey, string> = {
+  suv: "#A81E2D",
+  sedan: "#C9641A",
+  wagon: "#54409F",
+  hatchback: "#B8860B",
+  van: "#2B6CB0",
+  truck: "#2C7D48",
+  coupe: "#167C80",
+  convertible: "#8A4B2A",
+  sports_car: "#A03A75",
+};
 
 type Shape = {
   body: string;
