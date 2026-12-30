@@ -1,7 +1,7 @@
 // src/components/events-browser.tsx
 // The /events page: a plain list grouped by day, after the layout and notes
 // the owner's side sent on 2026-12-29. It replaced Charlie's first version
-// (a month calendar beside picture cards, 2026-10-14 to 2026-11-25), which
+// (picture cards beside a month calendar, 2026-10-14 to 2026-11-25), which
 // was English only, had long markets marked on every single day and hid its
 // filters in drop-down panels.
 //
@@ -12,25 +12,26 @@
 // - Every filter works at once, there's no Apply button. They're kept in
 //   the address (?when=…), so coming back from an event, or sending the
 //   link to someone, shows the same list.
-// - Calm AND colorful (the owner's side, later that day): a first tidy-up
-//   had dropped the types' colors and looked dull. So the types are picture
-//   tiles in their own color, every event has a picture (its photo, or our
-//   drawing for its type) and the days show colored dots; the other filters
-//   stay in one bar. "Add your event" is in the page's header only, once.
+// - Color is only a marker (the owner's side, 2026-12-30): the types are
+//   navy tiles with a cream pictogram and an edge in their color, which
+//   comes back as dots in the calendar and as the frame of each event's
+//   picture. Before, the tiles were drawings in full color: too childish.
+//   "Add your event" is in the page's header only, once.
 // - Near a base: 30 or 50 km (isNearBase, Terry's rule from 2026-11-25).
 //   Starts with the visitor's "my base" (src/lib/my-base.ts).
 
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { EventCalendar } from "@/components/event-calendar";
+import { EventIcon, EventPicture } from "@/components/event-icon";
 import { Link } from "@/i18n/navigation";
 import { BASE_NAMES, isNearBase, RADIUS_OPTIONS_KM } from "@/lib/bases";
-import { dayCount, eventHours, firstDay, groupByDay, isSeason, lastDay, monthOf, runsBetween, seasonEvents, weekday, weekendOf } from "@/lib/event-list";
+import { dayCount, eventHours, firstDay, groupByDay, lastDay, monthOf, seasonEvents, weekendOf } from "@/lib/event-list";
 import { addDays } from "@/lib/event-times";
-import { EVENT_CATEGORIES, EVENT_COLORS, EVENT_TYPES, eventPicture, type Event } from "@/lib/events";
+import { EVENT_CATEGORIES, EVENT_COLORS, EVENT_TYPES, type Event } from "@/lib/events";
 import { matchesEvent } from "@/lib/search-matching";
 
 // "All upcoming" is first so the one that's on is in view on a phone.
@@ -38,7 +39,6 @@ const RANGES = ["all", "today", "weekend", "week", "month", "dates"] as const;
 type Range = (typeof RANGES)[number];
 /** Days shown before "Show later dates". */
 const DAYS_AT_FIRST = 10;
-const STRIP_DAYS = 14;
 
 const field =
   "h-12 min-w-0 rounded-xl border border-canvas-deep bg-white px-3.5 text-base text-ink focus:border-ink focus:outline-2 focus:outline-ink";
@@ -50,6 +50,7 @@ export function EventsBrowser({ events, today, myBase }: { events: Event[]; toda
   const language = useLocale() === "de" ? "de-DE" : "en-US";
   const params = useSearchParams();
   const [daysShown, setDaysShown] = useState(DAYS_AT_FIRST);
+  const listRef = useRef<HTMLDivElement>(null);
 
   // Days are plain "YYYY-MM-DD", so they're formatted in UTC to stay put.
   const format = (day: string, options: Intl.DateTimeFormatOptions) =>
@@ -79,6 +80,8 @@ export function EventsBrowser({ events, today, myBase }: { events: Event[]; toda
 
   const [saturday, sunday] = weekendOf(today);
   const month = monthOf(today);
+  // The month in the calendar; near a month's end it opens on the next.
+  const [calendarMonth, setCalendarMonth] = useState(day ? `${day.slice(0, 7)}-01` : month[0]);
   const later = (value: string) => (value < today ? today : value);
   const [from, to]: [string, string | null] = day
     ? [day, day]
@@ -109,8 +112,7 @@ export function EventsBrowser({ events, today, myBase }: { events: Event[]; toda
   const groups = groupByDay(matching, from, to);
   const season = seasonEvents(matching, from, to);
   const shown = groups.slice(0, daysShown);
-  const strip = Array.from({ length: STRIP_DAYS }, (_, index) => addDays(today, index));
-  // The five types from the owner's list, plus older ones still in use.
+  // The owner's list, plus older types still in use.
   const types = [
     ...EVENT_TYPES,
     ...EVENT_CATEGORIES.filter(
@@ -119,6 +121,22 @@ export function EventsBrowser({ events, today, myBase }: { events: Event[]; toda
         (category === type || events.some((event) => event.category === category && lastDay(event) >= today)),
     ),
   ];
+  const lastMonth = events.reduce((latest, event) => (firstDay(event) > latest ? firstDay(event) : latest), month[0]).slice(0, 7) + "-01";
+  const calendar = (
+    <EventCalendar
+      month={calendarMonth}
+      onMonth={setCalendarMonth}
+      lastMonth={lastMonth}
+      events={matching}
+      today={today}
+      day={day}
+      onDay={(value) => {
+        choose({ day: value });
+        // On a phone the list is further down than the calendar.
+        if (value && window.innerWidth < 1024) requestAnimationFrame(() => listRef.current?.scrollIntoView({ block: "start" }));
+      }}
+    />
+  );
   const narrowed = Boolean(type || base || query.trim() || day || when !== "all");
   const clearAll = () => choose({ when: null, day: null, from: null, to: null, type: null, base: myBase ? "" : null, km: null, q: null });
 
@@ -158,11 +176,11 @@ export function EventsBrowser({ events, today, myBase }: { events: Event[]; toda
               href={`/events/${event.id}`}
               className="group flex h-full items-center gap-3.5 rounded-2xl bg-white p-3 shadow-[0_2px_12px_rgba(16,24,66,0.07)] hover:bg-canvas lg:rounded-none lg:px-4 lg:shadow-none"
             >
-              <Picture event={event} className="h-[4.5rem] w-[4.5rem]" />
+              <EventPicture event={event} className="h-[4.5rem] w-[4.5rem] border-3" iconClassName="h-8 w-8" />
               <span className="min-w-0">
                 <span className="block font-semibold leading-snug text-ink group-hover:text-brass">{event.title}</span>
                 <span className="mt-0.5 block text-[0.95rem] leading-snug text-ink-soft">{[event.venue, event.city].filter(Boolean).join(", ")}</span>
-                <span className="mt-0.5 block text-[0.95rem] font-semibold" style={{ color: EVENT_COLORS[event.category ?? "other"] }}>
+                <span className="mt-0.5 block text-[0.95rem] font-semibold text-brass">
                   {firstDay(event) > today
                     ? `${shortDate(firstDay(event))} – ${shortDate(lastDay(event))}`
                     : t("untilDate", { date: shortDate(lastDay(event)) })}
@@ -191,18 +209,16 @@ export function EventsBrowser({ events, today, myBase }: { events: Event[]; toda
               type="button"
               aria-pressed={on}
               onClick={() => choose({ type: on ? null : category })}
-              className={`group flex w-36 flex-none flex-col overflow-hidden rounded-2xl text-white shadow-[0_2px_12px_rgba(16,24,66,0.12)] transition duration-200 hover:-translate-y-1 hover:shadow-[0_8px_22px_rgba(16,24,66,0.22)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink lg:w-auto lg:flex-1 ${
-                on ? "ring-3 ring-ink ring-offset-2 ring-offset-canvas" : type ? "opacity-60 hover:opacity-100" : ""
-              }`}
-              style={{ background: EVENT_COLORS[category] }}
+              className="relative flex w-36 flex-none flex-col items-center gap-2.5 overflow-hidden rounded-2xl px-2 pb-5 pt-5 text-[#F3EAD3] transition duration-200 hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink lg:w-auto lg:flex-1"
+              // The chosen one is filled with its color.
+              style={{ background: on ? EVENT_COLORS[category] : "var(--ink)" }}
             >
-              <span className="relative block h-24 w-full flex-none overflow-hidden lg:h-32">
-                <Image src={eventPicture(category)} alt="" fill loading="eager" className="object-cover transition-transform duration-300 group-hover:scale-105" />
-              </span>
-              <span className="flex min-h-11 w-full flex-1 items-center justify-center px-2 py-2 text-[0.95rem] font-semibold leading-tight">
-                {on && <span aria-hidden="true">✓&nbsp;</span>}
+              <EventIcon category={category} className="h-11 w-11 flex-none" />
+              <span className="flex flex-1 items-center text-center text-[0.95rem] font-semibold leading-tight">
                 {tType(category)}
               </span>
+              {on && <span aria-hidden="true" className="absolute left-3 top-2 text-lg font-bold">✓</span>}
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[7px]" style={{ background: EVENT_COLORS[category] }} />
             </button>
           );
         })}
@@ -273,47 +289,9 @@ export function EventsBrowser({ events, today, myBase }: { events: Event[]; toda
           </div>
         )}
 
-        {/* ---------- THE NEXT 14 DAYS ---------- */}
-        <div
-          role="group"
-          aria-label={t("stripLabel")}
-          className="-mx-4 mt-4 flex overflow-x-auto px-2 [scrollbar-width:none] sm:-mx-5 sm:px-3 lg:mx-0 lg:grid lg:grid-cols-[repeat(14,minmax(0,1fr))] lg:px-0 [&::-webkit-scrollbar]:hidden"
-        >
-          {strip.map((value) => {
-            const list = matching.filter((event) => !isSeason(event) && runsBetween(event, value, value));
-            const count = list.length;
-            // One dot per type that day, three at most.
-            const dots = [...new Set(list.map((event) => event.category ?? "other"))].slice(0, 3);
-            const isWeekend = weekday(value) === 0 || weekday(value) === 6;
-            const on = day === value;
-            return (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={on}
-                aria-label={`${format(value, { weekday: "long", month: "long", day: "numeric" })}, ${t("eventCount", { count })}`}
-                onClick={() => choose({ day: on ? null : value })}
-                className={`group flex w-[3.4rem] flex-none flex-col items-center py-1.5 lg:w-auto ${isWeekend ? "bg-[#F3ECDC]" : ""}`}
-              >
-                <span className={`text-[0.82rem] ${value === today ? "font-semibold text-brass" : "text-ink-soft"}`}>
-                  {value === today ? t("today") : format(value, { weekday: "short" })}
-                </span>
-                <span
-                  className={`mt-0.5 flex h-10 w-10 items-center justify-center rounded-full text-lg font-semibold transition-colors ${
-                    on ? "bg-ink text-white" : count > 0 ? "text-ink group-hover:bg-canvas-deep/70" : "text-ink-soft/60 group-hover:bg-canvas-deep/70"
-                  }`}
-                >
-                  {Number(value.slice(8))}
-                </span>
-                <span className="mt-1 flex h-2 gap-1" aria-hidden="true">
-                  {dots.map((category) => (
-                    <span key={category} className="h-2 w-2 rounded-full" style={{ background: EVENT_COLORS[category] }} />
-                  ))}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        {/* Phones and tablets: the calendar is part of the filters; on a
+            computer it's beside the list. */}
+        <div className="mx-auto mt-4 max-w-md lg:hidden">{calendar}</div>
       </div>
       {narrowed && (
         <button type="button" onClick={clearAll} className="mt-2 min-h-11 font-semibold text-brass hover:underline">
@@ -326,7 +304,7 @@ export function EventsBrowser({ events, today, myBase }: { events: Event[]; toda
         {/* Phones: the season row comes first, above the days. */}
         <div className="min-w-0 lg:hidden">{seasonBox}</div>
 
-        <div className="min-w-0">
+        <div ref={listRef} className="min-w-0 scroll-mt-20">
           <p className="sr-only" role="status">
             {t("eventCount", { count: groups.reduce((sum, group) => sum + group.events.length, 0) + season.length })}
           </p>
@@ -356,13 +334,11 @@ export function EventsBrowser({ events, today, myBase }: { events: Event[]; toda
                           href={`/events/${event.id}`}
                           className="group flex items-center gap-4 p-3 hover:bg-canvas focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink sm:gap-5 sm:p-4"
                         >
-                          <Picture event={event} className="h-[5.5rem] w-[5.5rem] sm:h-28 sm:w-40" />
+                          <EventPicture event={event} className="h-[5.5rem] w-[5.5rem] border-4 sm:h-28 sm:w-40" />
                           <span className="min-w-0 flex-1">
                             {event.category && (
-                              <span
-                                className="mb-1.5 inline-block rounded-full px-2.5 py-0.5 text-[0.82rem] font-semibold text-white"
-                                style={{ background: EVENT_COLORS[event.category] }}
-                              >
+                              <span className="mb-1 flex items-center gap-2 text-[0.9rem] font-semibold text-ink-soft">
+                                <span aria-hidden="true" className="h-2.5 w-2.5 flex-none rounded-full" style={{ background: EVENT_COLORS[event.category] }} />
                                 {tType(event.category)}
                               </span>
                             )}
@@ -397,23 +373,11 @@ export function EventsBrowser({ events, today, myBase }: { events: Event[]; toda
           )}
         </div>
 
-        <aside className="hidden min-w-0 lg:block">{seasonBox}</aside>
+        <aside className="hidden min-w-0 lg:block">
+          <div className="mb-6 rounded-2xl bg-white p-4 shadow-[0_2px_12px_rgba(16,24,66,0.07)]">{calendar}</div>
+          {seasonBox}
+        </aside>
       </div>
     </div>
-  );
-}
-
-/** The event's own photo, or our drawing for its type. */
-function Picture({ event, className }: { event: Event; className: string }) {
-  return (
-    <span className={`relative block flex-none overflow-hidden rounded-xl ${className}`} style={{ background: EVENT_COLORS[event.category ?? "other"] }}>
-      <Image
-        src={event.coverImageUrl ?? eventPicture(event.category)}
-        alt=""
-        fill
-        sizes="160px"
-        className="object-cover transition-transform duration-300 group-hover:scale-105"
-      />
-    </span>
   );
 }

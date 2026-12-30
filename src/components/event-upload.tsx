@@ -4,13 +4,13 @@
 
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { checkEvents, saveEvents, type CheckedEvent } from "@/app/admin/events/upload/actions";
 import { eventDay, eventTime } from "@/lib/event-times";
 import { CLAUDE_INSTRUCTIONS, parseEventFile } from "@/lib/event-upload";
-import { EVENT_CATEGORY_ADMIN_LABELS, EVENT_COLORS, eventPicture } from "@/lib/events";
+import { EventPicture } from "@/components/event-icon";
+import { EVENT_CATEGORY_ADMIN_LABELS, EVENT_COLORS } from "@/lib/events";
 
 const card = "rounded-2xl border border-canvas-deep bg-paper p-5 sm:p-7";
 const primary = "min-h-12 rounded-full bg-brass px-7 font-semibold text-paper hover:bg-brass-deep disabled:opacity-50";
@@ -180,7 +180,7 @@ export function EventUpload() {
                     }}
                     className="mt-1 h-5 w-5 flex-none accent-ink"
                   />
-                  <Image src={eventPicture(row.category)} alt="" width={96} height={72} className="hidden h-[72px] w-24 flex-none rounded-lg object-cover sm:block" />
+                  <EventPicture event={row} className="hidden h-[72px] w-24 border-3 sm:flex" iconClassName="h-9 w-9" />
                   <div className="min-w-0">
                     <label htmlFor={`event-${index}`} className="font-semibold text-ink [overflow-wrap:anywhere]">
                       {row.title}

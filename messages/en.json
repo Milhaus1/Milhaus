@@ -772,7 +772,6 @@
     "distance": "Distance",
     "whenLabel": "When",
     "typeLabel": "Type of event",
-    "stripLabel": "The next 14 days",
     "today": "Today",
     "tomorrow": "Tomorrow",
     "weekend": "This weekend",
@@ -790,7 +789,10 @@
     "emptyNear": "Nothing on specific days within {km} km of {base}.",
     "emptySeason": "But some events run all season, see there.",
     "showAll": "Show all events",
-    "emptyFiltered": "No events on specific days match that."
+    "emptyFiltered": "No events on specific days match that.",
+    "calendarLabel": "Calendar",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month"
   },
   "EventDetailPage": {
     "mapTitle": "Map: {place}",
@@ -815,13 +817,14 @@
     "kmFrom": "Near {base}"
   },
   "EventCategories": {
-    "sports": "Outdoors & sports",
+    "sports": "Sports & outdoors",
     "culture": "Music & shows",
     "festival": "Fests & markets",
     "family": "Family & kids",
     "food": "Food & drink",
     "community": "Community",
-    "other": "Other"
+    "other": "Other",
+    "party": "Parties & nightlife"
   },
   "SellerCard": {
     "postedBy": "Posted by",
