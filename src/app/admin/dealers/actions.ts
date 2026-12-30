@@ -85,23 +85,42 @@ function readProfile(formData: FormData): ProfileFields | string {
   };
 }
 
-function readPicture(formData: FormData): File | null | string {
-  const file = formData.get("picture");
-  if (!(file instanceof File) || file.size === 0) return null;
-  if (!PICTURE_TYPES[file.type]) return "The picture has to be a JPG, PNG or WebP file.";
-  if (file.size > MAX_PICTURE_BYTES) return "The picture is over 3 MB. Save it smaller and try again.";
-  return file;
+type Pictures = { picture: File | null; banner: File | null };
+
+/** The logo and the banner, or what's wrong with them. The form makes them
+ * small first (dealer-picture-field.tsx); this is the check that counts. */
+function readPictures(formData: FormData): Pictures | string {
+  const pictures: Pictures = { picture: null, banner: null };
+  for (const [name, label] of [["picture", "logo"], ["banner", "banner"]] as const) {
+    const file = formData.get(name);
+    if (!(file instanceof File) || file.size === 0) continue;
+    if (!PICTURE_TYPES[file.type]) return `The ${label} has to be a JPG, PNG or WebP file.`;
+    if (file.size > MAX_PICTURE_BYTES) return `The ${label} is over 3 MB. Save it smaller and try again.`;
+    pictures[name] = file;
+  }
+  return pictures;
 }
 
-/** A new file name each time, so a changed picture never shows the old one. */
-async function savePicture(admin: ReturnType<typeof createAdminClient>, id: string, picture: File): Promise<string | null> {
-  const path = `${id}/photo-${Date.now()}.${PICTURE_TYPES[picture.type]}`;
-  const { error } = await admin.storage.from("profile-photos").upload(path, picture, { contentType: picture.type });
-  if (error) {
-    console.error("dealer picture failed:", error.message);
-    return null;
-  }
-  return admin.storage.from("profile-photos").getPublicUrl(path).data.publicUrl;
+/** Uploads what was chosen. A new file name each time, so a changed picture
+ * never shows the old one. */
+async function savePictures(admin: ReturnType<typeof createAdminClient>, id: string, { picture, banner }: Pictures) {
+  const upload = async (kind: "photo" | "cover", file: File | null): Promise<string | null> => {
+    if (!file) return null;
+    const path = `${id}/${kind}-${Date.now()}.${PICTURE_TYPES[file.type]}`;
+    const { error } = await admin.storage.from("profile-photos").upload(path, file, { contentType: file.type });
+    if (error) {
+      console.error(`dealer ${kind} failed:`, error.message);
+      return null;
+    }
+    return admin.storage.from("profile-photos").getPublicUrl(path).data.publicUrl;
+  };
+  const [photoUrl, coverUrl] = await Promise.all([upload("photo", picture), upload("cover", banner)]);
+  const missing = [picture && !photoUrl ? "the logo" : null, banner && !coverUrl ? "the banner" : null].filter(Boolean).join(" and ");
+  return {
+    columns: { ...(photoUrl ? { photo_url: photoUrl } : {}), ...(coverUrl ? { cover_image_url: coverUrl } : {}) },
+    /** What didn't upload, e.g. "the banner"; empty when all is well. */
+    missing,
+  };
 }
 
 async function findUserId(admin: ReturnType<typeof createAdminClient>, email: string): Promise<string | null> {
@@ -123,8 +142,8 @@ export async function createDealer(_previous: DealerFormState, formData: FormDat
 
   const profile = readProfile(formData);
   if (typeof profile === "string") return stop(profile);
-  const picture = readPicture(formData);
-  if (typeof picture === "string") return stop(picture);
+  const pictures = readPictures(formData);
+  if (typeof pictures === "string") return stop(pictures);
   const permissionNote = text(formData, "permissionNote");
   if (formData.get("permission") !== "on" || !permissionNote) {
     return stop("Tick that the dealer agreed, and note where their OK is saved. Without it their ads can't go online.");
@@ -152,10 +171,10 @@ export async function createDealer(_previous: DealerFormState, formData: FormDat
     const { error: banError } = await admin.auth.admin.updateUserById(id, { ban_duration: NO_SIGN_IN });
     if (banError) return undo(banError.message);
   }
-  const photoUrl = picture ? await savePicture(admin, id, picture) : null;
+  const saved = await savePictures(admin, id, pictures);
   const { error: profileError } = await admin
     .from("profiles")
-    .update({ ...profile, role: "dealer", is_individual_lister: false, ...(photoUrl ? { photo_url: photoUrl } : {}) })
+    .update({ ...profile, role: "dealer", is_individual_lister: false, ...saved.columns })
     .eq("id", id);
   if (profileError) return undo(profileError.message);
   const { error: dealerError } = await admin.from("dealers").upsert({
@@ -168,7 +187,7 @@ export async function createDealer(_previous: DealerFormState, formData: FormDat
   });
   if (dealerError) return undo(dealerError.message);
 
-  back(id, "done", picture && !photoUrl ? "Dealer added, but the picture didn't upload. Try it again below." : "Dealer added. Now add their cars below.");
+  back(id, "done", saved.missing ? `Dealer added, but ${saved.missing} didn't upload. Try again below.` : "Dealer added. Now add their cars below.");
 }
 
 /** Where the dealer's written OK for Instagram and Facebook is saved
@@ -194,16 +213,18 @@ export async function updateDealer(formData: FormData) {
   const id = text(formData, "id");
   const profile = readProfile(formData);
   if (typeof profile === "string") back(id, "error", profile);
-  const picture = readPicture(formData);
-  if (typeof picture === "string") back(id, "error", picture);
+  const pictures = readPictures(formData);
+  if (typeof pictures === "string") back(id, "error", pictures);
 
   const admin = createAdminClient();
   const { data: dealer } = await admin.from("dealers").select("id").eq("id", id).maybeSingle();
   if (!dealer) redirect("/admin/dealers");
-  const photoUrl = picture ? await savePicture(admin, id, picture) : null;
-  const { error } = await admin.from("profiles").update({ ...profile, ...(photoUrl ? { photo_url: photoUrl } : {}) }).eq("id", id);
+  // A new banner wins over the "Remove the banner" tick.
+  const removed = formData.get("removeBanner") === "on" ? { cover_image_url: null } : {};
+  const saved = await savePictures(admin, id, pictures);
+  const { error } = await admin.from("profiles").update({ ...profile, ...removed, ...saved.columns }).eq("id", id);
   if (error) back(id, "error", `Not saved: ${error.message}`);
-  if (picture && !photoUrl) back(id, "error", "Saved, but the picture didn't upload. Try again.");
+  if (saved.missing) back(id, "error", `Saved, but ${saved.missing} didn't upload. Try again.`);
   back(id, "done", "Profile saved.");
 }
 

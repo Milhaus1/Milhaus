@@ -13,6 +13,7 @@ export type Dealer = {
   id: string;
   name: string;
   photoUrl: string | null;
+  bannerUrl: string | null;
   contactEmail: string | null;
   contactPhone: string | null;
   contactWhatsapp: string | null;
@@ -34,7 +35,7 @@ export type Dealer = {
 };
 
 const SELECT =
-  "id, feed_url, feed_options, import_on, can_sign_in, permission_note, social_note, permission_at, import_running_until, import_tried_at, import_ok_at, import_result, profile:profiles!dealers_id_fkey(display_name, photo_url, contact_email, contact_phone, contact_whatsapp, website_url, bio)";
+  "id, feed_url, feed_options, import_on, can_sign_in, permission_note, social_note, permission_at, import_running_until, import_tried_at, import_ok_at, import_result, profile:profiles!dealers_id_fkey(display_name, photo_url, cover_image_url, contact_email, contact_phone, contact_whatsapp, website_url, bio)";
 
 function mapDealer(row: Record<string, unknown>): Dealer {
   const profile = (row.profile ?? {}) as Record<string, string | null>;
@@ -43,6 +44,7 @@ function mapDealer(row: Record<string, unknown>): Dealer {
     id: row.id as string,
     name: profile.display_name || profile.contact_email || "No name",
     photoUrl: profile.photo_url ?? null,
+    bannerUrl: profile.cover_image_url ?? null,
     contactEmail: profile.contact_email ?? null,
     contactPhone: profile.contact_phone ?? null,
     contactWhatsapp: profile.contact_whatsapp ?? null,

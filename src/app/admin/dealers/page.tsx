@@ -84,7 +84,7 @@ export default async function AdminDealersPage() {
                     href={`/admin/dealers/${dealer.id}`}
                     className="flex flex-wrap items-center gap-4 rounded-md border border-canvas-deep bg-paper p-4 hover:border-ink"
                   >
-                    <Avatar name={dealer.name} photoUrl={dealer.photoUrl} size="md" />
+                    <Avatar name={dealer.name} photoUrl={dealer.photoUrl} size="md" square />
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold text-ink">{dealer.name}</span>
                       <span className={`block text-sm ${status.problem ? "font-semibold text-rust" : "text-ink-soft"}`}>{status.text}</span>

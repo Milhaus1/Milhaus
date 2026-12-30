@@ -106,6 +106,10 @@ may hire someone else to change it.
   to them. Their ads are free (billed directly). They can only sign in once
   he allows it, and then see just their own My listings
   (`src/lib/dealers.ts`, `src/app/admin/dealers/`).
+  Logo and banner are uploaded there too (2026-12-30), made smaller in the
+  browser first (`src/components/dealer-picture-field.tsx`). Dealers' logos
+  are square with rounded corners like the businesses'; people stay round
+  (`src/components/avatar.tsx`).
 - **Cars page order** (2026-12-28): sellers are mixed at random on every
   visit, one car per seller per round, so no dealer owns the first row
   (`src/lib/mix-sellers.ts`). A visitor's favorites still come first, and

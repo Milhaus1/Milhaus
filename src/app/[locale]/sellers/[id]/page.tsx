@@ -26,6 +26,9 @@ const PHOTO_GRADIENTS = [
   "linear-gradient(135deg,#D9CBAF,#B0A184)",
 ];
 
+/** Same as a business without a cover photo (businesses/[id]/page.tsx). */
+const COVER_GRADIENT = "linear-gradient(135deg,#C3B79D,#8C9873)";
+
 type Params = Promise<{ id: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -57,6 +60,7 @@ export default async function SellerProfilePage({ params }: { params: Params }) 
   if (!seller) notFound();
 
   const name = seller.displayName ?? t("theSeller");
+  const isDealer = seller.sellerType === "business";
 
   return (
     <main className="flex-1 py-14">
@@ -65,7 +69,13 @@ export default async function SellerProfilePage({ params }: { params: Params }) 
             treatment as the business profile page
             (src/app/[locale]/businesses/[id]). */}
         <div className="mb-8 overflow-hidden rounded-md border border-canvas-deep bg-paper">
-          <div className="relative h-36 w-full bg-canvas-deep sm:h-48">
+          {/* A dealer's banner (Admin → Dealers, 2026-12-30) keeps one
+              shape at every width, so the size named there fits. Without
+              one it's colored, like a business without a cover photo. */}
+          <div
+            className={`relative w-full ${isDealer ? "aspect-[5/2] sm:aspect-[5/1]" : "h-36 bg-canvas-deep sm:h-48"}`}
+            style={isDealer && !seller.coverImageUrl ? { background: COVER_GRADIENT } : undefined}
+          >
             {seller.coverImageUrl && (
               <Image src={seller.coverImageUrl} alt="" fill sizes="100vw" className="object-cover" />
             )}
@@ -74,7 +84,8 @@ export default async function SellerProfilePage({ params }: { params: Params }) 
             <Avatar
               name={name}
               photoUrl={seller.photoUrl}
-              size="lg"
+              size={isDealer ? "xl" : "lg"}
+              square={isDealer}
               className="relative z-10 -mt-16 border-4 border-paper shadow-md"
             />
             <div className="min-w-0 flex-1">

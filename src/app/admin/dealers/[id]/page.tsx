@@ -133,7 +133,7 @@ export default async function AdminDealerPage({ params, searchParams }: { params
           ← Dealers
         </Link>
         <div className="mb-6 flex flex-wrap items-center gap-4">
-          <Avatar name={dealer.name} photoUrl={dealer.photoUrl} size="md" />
+          <Avatar name={dealer.name} photoUrl={dealer.photoUrl} size="md" square />
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-3xl font-semibold text-ink">{dealer.name}</h1>
             <p className="text-sm text-ink-soft">
@@ -268,6 +268,8 @@ export default async function AdminDealerPage({ params, searchParams }: { params
                 whatsapp: dealer.contactWhatsapp,
                 website: dealer.websiteUrl,
                 bio: dealer.bio,
+                photoUrl: dealer.photoUrl,
+                bannerUrl: dealer.bannerUrl,
               }}
             />
             <button type="submit" className={`${adminButtonClass} self-start`}>

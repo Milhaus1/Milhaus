@@ -8,6 +8,7 @@
 import { useActionState } from "react";
 import { createDealer, type DealerFormState } from "@/app/admin/dealers/actions";
 import { adminButtonClass, adminInputClass } from "@/components/dealer-form-styles";
+import { DealerPictureField } from "@/components/dealer-picture-field";
 
 const labelClass = "mb-1 block text-sm font-semibold text-ink";
 
@@ -28,19 +29,20 @@ export function DealerFields({ values }: { values: Record<string, string | null 
       {field("phone", "Phone (optional)", { type: "tel", placeholder: "+49 …" })}
       {field("whatsapp", "WhatsApp (optional)", { type: "tel", placeholder: "+49 …" }, "Only if it isn't the phone number. A mobile phone number gets a WhatsApp button by itself.")}
       {field("website", "Website (optional)", { placeholder: "www.dealer.de" })}
-      <div>
-        <label htmlFor="picture" className={labelClass}>
-          Logo or photo (optional)
-        </label>
-        <input
-          id="picture"
-          name="picture"
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          className="w-full text-sm text-ink-soft file:mr-3 file:rounded-md file:border file:border-canvas-deep file:bg-paper file:px-4 file:py-2 file:text-sm file:font-semibold file:text-ink-soft"
-        />
-        <p className="mt-1 text-sm text-ink-soft">Shown in a circle. JPG, PNG or WebP, up to 3 MB.</p>
-      </div>
+      <DealerPictureField
+        kind="logo"
+        name="picture"
+        label="Logo or photo (optional)"
+        hint="Shown in a square with rounded corners, like the businesses under Services. JPG, PNG or WebP."
+        current={values.photoUrl}
+      />
+      <DealerPictureField
+        kind="banner"
+        name="banner"
+        label="Banner (optional)"
+        hint="The wide picture at the top of the dealer's page. Best size: 2000 × 400 pixels. Keep text and logos in the middle, because phones show only the middle half and the logo covers the bottom left. JPG, PNG or WebP."
+        current={values.bannerUrl}
+      />
       <div className="sm:col-span-2">
         <label htmlFor="bio" className={labelClass}>
           About the dealer (optional)
