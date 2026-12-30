@@ -29,7 +29,7 @@ function toBlocks(text: string): Block[] {
   return blocks;
 }
 
-export function CheckList({ items }: { items: string[] }) {
+function CheckList({ items }: { items: string[] }) {
   return (
     <ul className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
       {items.map((item, index) => (
@@ -45,7 +45,7 @@ export function CheckList({ items }: { items: string[] }) {
 }
 
 /** Shows `children`, and `more` once "Show all" is pressed. */
-export function Folded({ label, more, children }: { label: string; more: React.ReactNode; children: React.ReactNode }) {
+function Folded({ label, more, children }: { label: string; more: React.ReactNode; children: React.ReactNode }) {
   return (
     <>
       {children}
@@ -103,6 +103,26 @@ export function RichText({ text, moreLabel, lead = false, rows = 14 }: { text: s
   return (
     <Folded label={moreLabel} more={rest.length > 0 ? <div className="mt-3.5"><Blocks blocks={rest} lead={false} /></div> : null}>
       <Blocks blocks={blocks.slice(0, cut)} lead={lead} />
+    </Folded>
+  );
+}
+
+/** "• Heated seats", "- Heated seats" and "Heated seats" all become one
+ * item; blank lines are dropped. */
+export function textItems(text: string | null | undefined): string[] {
+  return (text ?? "")
+    .split("\n")
+    .map((line) => line.replace(/^\s*(?:[•●▪◦*·✅✓✔-]|\d+[.)]\s)\s*/, "").trim())
+    .filter(Boolean);
+}
+
+/** The first 14 with a button for the rest ("Show all 47 features"). */
+export function LongCheckList({ items, label, shown = 14 }: { items: string[]; label: string; shown?: number }) {
+  // Not worth a button for one or two.
+  const fold = items.length > shown + 2;
+  return (
+    <Folded label={label} more={fold ? <CheckList items={items.slice(shown)} /> : null}>
+      <CheckList items={fold ? items.slice(0, shown) : items} />
     </Folded>
   );
 }

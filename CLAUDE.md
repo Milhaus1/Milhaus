@@ -118,10 +118,11 @@ may hire someone else to change it.
   lives in the address (`src/components/cars-grid.tsx`). A car that doesn't
   say new or used counts as used. Dealers often send no body type, so
   well-known models are recognized for filtering only (`bodyTypeOf`).
-- **A car's page** (the owner's side, 2026-12-30: "needs a bit more life"):
+- **A car's, home's and item's page** (the owner's side, 2026-12-30: "needs
+  a bit more life") share `src/components/detail-page.tsx`:
   large photos to swipe (`src/components/photo-showcase.tsx`), up to nine
-  facts with icons, text with check marks (`rich-text.tsx`), similar cars.
-  Power, fuel, drive and warranty are read from the seller's own title and
+  facts with icons, text with check marks (`rich-text.tsx`), similar ads
+  (`src/lib/similar-listings.ts`). A car's power, fuel, drive and warranty are read from the seller's own title and
   text (`src/lib/car-highlights.ts`); only what's literally there is shown.
   On a phone, price and a contact button stay at the bottom.
 - **Traffic counter** (2026-12-28): every seller sees views and contact

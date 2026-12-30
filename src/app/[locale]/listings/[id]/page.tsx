@@ -8,20 +8,17 @@ import { jsonLdHtml, metaDescription, pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { DetailColumns, FactGrid, SidebarBox, SidebarRows } from "@/components/detail-layout";
-import { ListingContact } from "@/components/listing-contact";
-import { ListingPhotoGallery } from "@/components/listing-photo-gallery";
-import { PostSections } from "@/components/post-sections";
-import { ReportListingButton } from "@/components/report-listing-button";
-import { SellerCard } from "@/components/seller-card";
+import { Chips, DetailPage, DetailSection, type IconFact } from "@/components/detail-page";
+import { LongCheckList, RichText } from "@/components/rich-text";
 import { TrafficTracker } from "@/components/traffic-tracker";
-import { Link } from "@/i18n/navigation";
 import { AMENITY_LABELS, type AmenityKey } from "@/lib/amenities";
+import { getFavoriteListingIds } from "@/lib/favorites-queries";
 import { isPriceOnRequest } from "@/lib/home-price";
 import { recordListingView } from "@/lib/listing-views";
-import { getListingById, getSellerListings, getSellerProfile } from "@/lib/listings";
+import { getActiveListings, getListingById, getSellerListings, getSellerProfile } from "@/lib/listings";
 import { NEARBY_AMENITY_LABELS, type NearbyAmenityKey } from "@/lib/nearby-amenities";
 import { isAdminRole } from "@/lib/roles";
+import { similarHomes } from "@/lib/similar-listings";
 import { SITE_URL } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -57,7 +54,6 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-
 export default async function ListingDetailPage({ params }: { params: Params }) {
   const { id } = await params;
   const listing = await getListingById(id);
@@ -65,8 +61,9 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
 
   const t = await getTranslations("ListingDetail");
   const tEnergy = await getTranslations("EnergyCertificate");
+  const tPage = await getTranslations("DetailPage");
+  const tSeller = await getTranslations("SellerCard");
   const locale = await getLocale();
-  const dateFormatter = new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", year: "numeric" });
   const shortDateFormatter = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric" });
 
   const isRented = listing.status === "rented";
@@ -102,9 +99,11 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
   // condition), which can't actually happen for the listing we're looking
   // at right here, but the type stays nullable since getSellerProfile is
   // shared with the standalone /sellers/[id] page.
-  const [seller, otherListings] = await Promise.all([
+  const [seller, otherListings, allHomes, favoriteIds] = await Promise.all([
     getSellerProfile(listing.ownerId),
     getSellerListings(listing.ownerId, listing.id),
+    getActiveListings("rental"),
+    getFavoriteListingIds(user?.id),
   ]);
 
   // Structured data — helps both traditional search (rich results) and
@@ -171,236 +170,157 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
     ],
   };
 
+  const onRequest = isPriceOnRequest(listing.priceEurMonth);
+  const amount = currencyFormatter.format(listing.priceEurMonth);
+  const per = isForSale ? "" : isTemporary ? ` ${t("perNight")}` : " / mo";
+  const labels = [
+    isRented ? (isForSale ? t("sold") : t("rented")) : isForSale ? t("forSale") : isTemporary ? t("shortStay") : t("forRent"),
+    ...(!isForSale && listing.availableTo && listing.availableTo !== "everyone"
+      ? [listing.availableTo === "military_only" ? t("availableToMilitaryOnly") : t("availableToMilitaryAndExpats")]
+      : []),
+  ];
+  const facts: IconFact[] = [
+    { icon: "bed", value: String(listing.bedrooms), label: t("factBedrooms") },
+    { icon: "bath", value: String(listing.bathrooms), label: t("factBathrooms") },
+    ...(listing.sizeSqm != null
+      ? [{ icon: "size" as const, value: `${listing.sizeSqm} m²`, label: t("factSqft", { sqft: Math.round(listing.sizeSqm * 10.7639).toLocaleString("en-US") }) }]
+      : []),
+    ...(isTemporary && listing.maxGuests != null ? [{ icon: "guests" as const, value: String(listing.maxGuests), label: t("factGuests") }] : []),
+    ...(isTemporary && listing.minNights != null ? [{ icon: "moon" as const, value: String(listing.minNights), label: t("factMinNights") }] : []),
+    ...(listing.parkingSpaces != null ? [{ icon: "parking" as const, value: String(listing.parkingSpaces), label: t("factParking") }] : []),
+    ...(listing.availableFrom
+      ? [{ icon: "calendar" as const, value: shortDateFormatter.format(new Date(listing.availableFrom)), label: t("factAvailableFrom") }]
+      : []),
+    ...(listing.internetType
+      ? [
+          {
+            icon: "wifi" as const,
+            value: `${t(`internetType.${listing.internetType}`)}${listing.internetSpeedMbps != null ? ` · ${listing.internetSpeedMbps} Mbps` : ""}`,
+            label: t("internet"),
+          },
+        ]
+      : []),
+    ...(listing.heatType ? [{ icon: "flame" as const, value: t(`heatType.${listing.heatType}`), label: t("heat") }] : []),
+    ...(listing.stoveType ? [{ icon: "stove" as const, value: t(`stoveType.${listing.stoveType}`), label: t("stove") }] : []),
+  ];
+  const features = listing.amenities
+    // Never for a home for sale: anyone may bring a pet to their own house.
+    .filter((key) => !(isForSale && key === "pet_friendly"))
+    .map((key) => AMENITY_LABELS[key as AmenityKey] ?? key);
+  const nearby = listing.nearbyAmenities.map((key) => NEARBY_AMENITY_LABELS[key as NearbyAmenityKey] ?? key);
+  const similar = similarHomes(listing, allHomes.filter((home) => !otherListings.some((other) => other.id === home.id)));
+
   return (
-    <main className="flex-1 py-10">
+    <main className="flex-1 pb-28 pt-4 sm:pt-6 lg:pb-14">
       <TrafficTracker kind="listing" id={listing.id} />
       {/* Static JSON we built above, not user input. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(jsonLd)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(breadcrumbJsonLd)} />
-      {/* Charlie's mockup layout (2026-12-14): title and boxed facts on
-          the left, a contact box on the right (straight after the title
-          on a phone), sections below. See src/components/detail-layout.tsx. */}
-      <div className="mx-auto max-w-[1120px] px-8">
-        <Link href={homesPath} className="mb-6 inline-block text-sm text-ink-soft hover:text-ink">
-          {t("backToListings")}
-        </Link>
-
-        <ListingPhotoGallery
-          photos={listing.photos}
-          alt={`${listing.bedrooms}-bedroom home in ${listing.city}`}
-        />
-
-        <DetailColumns
-          header={
-            <div>
-              <h1 className="font-body text-3xl font-semibold text-ink">
-                {listing.city}
-                {listing.distanceToBase ? ` · ${listing.distanceToBase}` : ""}
-              </h1>
-              <p className="mt-1 text-ink-soft">{listing.address}</p>
-              {!isForSale && listing.availableTo && listing.availableTo !== "everyone" && (
-                <p className="mt-2 inline-flex items-center gap-1.5 rounded-[3px] bg-ink px-2.5 py-1 font-body text-[0.72rem] font-semibold uppercase tracking-wider text-paper">
-                  <span className="opacity-70">{t("availableToLabel")}:</span>
-                  {listing.availableTo === "military_only" ? t("availableToMilitaryOnly") : t("availableToMilitaryAndExpats")}
-                </p>
-              )}
-            </div>
-          }
-          sidebar={
-            <SidebarBox>
-              <div className="flex items-start justify-between gap-3">
-                <div className="font-body text-3xl font-semibold text-ink">
-                  {isPriceOnRequest(listing.priceEurMonth) ? (
-                    <span className="text-2xl">{t("priceOnRequest")}</span>
-                  ) : (
-                    <>
-                      {currencyFormatter.format(listing.priceEurMonth)}
-                      {!isForSale && (
-                        <span className="text-base font-normal text-ink-soft"> {isTemporary ? t("perNight") : "/ mo"}</span>
-                      )}
-                    </>
-                  )}
-                </div>
-                <span
-                  className={`mt-1.5 inline-block rounded-[3px] px-2 py-0.5 font-body text-[0.7rem] font-semibold uppercase tracking-wider ${
-                    isRented ? "bg-rust/10 text-rust line-through" : "bg-olive/15 text-olive-deep"
-                  }`}
-                >
-                  {isRented ? (isForSale ? t("sold") : t("rented")) : isForSale ? t("forSale") : t("availableStatus")}
-                </span>
-              </div>
-              <SidebarRows
-                rows={[
-                  [t("factAvailableFrom"), listing.availableFrom ? dateFormatter.format(new Date(listing.availableFrom)) : null],
-                  [
-                    t("factSize"),
-                    [
-                      listing.sizeSqm != null ? `${listing.sizeSqm} m²` : null,
-                      `${listing.bedrooms} ${t("bed")}`,
-                      `${listing.bathrooms} ${t("bath")}`,
-                    ]
-                      .filter(Boolean)
-                      .join(" · "),
-                  ],
-                  ...(isTemporary && listing.maxGuests != null ? [[t("factGuests"), String(listing.maxGuests)] as [string, string]] : []),
-                ]}
-              />
-              {/* WhatsApp and the lister's own page for this home (Charlie's
-                  email, 2026-12-14), plus Email / Call from their profile. */}
-              <ListingContact
-                seller={seller}
-                listingUrl={`${SITE_URL}/listings/${listing.id}`}
-                listingTitle={listing.title}
-                whatsappHref={whatsappHref}
-                whatsappLabel={t("whatsappButton")}
-                noWhatsapp={isRented}
-                externalUrl={listing.externalUrl}
-                externalLabel={t("externalUrlButton")}
-              />
-              {canSeeViewCount && (
-                <p className="mt-3 text-center font-body text-xs text-ink-soft">{t("viewCount", { count: listing.viewCount })}</p>
-              )}
-            </SidebarBox>
-          }
-        >
-          <FactGrid
-            wide={5}
-            facts={[
-              { icon: "bed", value: String(listing.bedrooms), label: t("factBedrooms") },
-              { icon: "bath", value: String(listing.bathrooms), label: t("factBathrooms") },
-              ...(listing.sizeSqm != null
-                ? [{ icon: "size" as const, value: `${listing.sizeSqm} m²`, label: t("factSqft", { sqft: Math.round(listing.sizeSqm * 10.7639).toLocaleString("en-US") }) }]
-                : []),
-              ...(isTemporary && listing.maxGuests != null ? [{ icon: "guests" as const, value: String(listing.maxGuests), label: t("factGuests") }] : []),
-              ...(isTemporary && listing.minNights != null ? [{ icon: "moon" as const, value: String(listing.minNights), label: t("factMinNights") }] : []),
-              ...(listing.parkingSpaces != null ? [{ icon: "parking" as const, value: String(listing.parkingSpaces), label: t("factParking") }] : []),
-              ...(listing.availableFrom
-                ? [{ icon: "calendar" as const, value: shortDateFormatter.format(new Date(listing.availableFrom)), label: t("factAvailableFrom") }]
-                : []),
-            ]}
-          />
-
-          {(listing.internetType || listing.heatType || listing.stoveType) && (
-          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-soft">
-            {listing.internetType && (
-              <span>
-                {t("internet")}: {t(`internetType.${listing.internetType}`)}
-                {listing.internetSpeedMbps != null ? ` · ${listing.internetSpeedMbps} Mbps` : ""}
-              </span>
+      {/* The look (2026-12-30) is in src/components/detail-page.tsx. */}
+      <DetailPage
+        listing={listing}
+        name={[listing.city, listing.distanceToBase].filter(Boolean).join(" · ")}
+        photoAlt={`${listing.bedrooms}-bedroom home in ${listing.city}`}
+        url={`${SITE_URL}/listings/${listing.id}`}
+        path={`/listings/${listing.id}`}
+        back={{ href: homesPath, label: t("backToListings") }}
+        labels={labels}
+        place={listing.address ?? ""}
+        price={
+          onRequest ? (
+            <span className="text-[1.75rem]">{t("priceOnRequest")}</span>
+          ) : (
+            <>
+              {amount}
+              {per && <span className="text-lg font-medium tracking-normal text-ink-soft">{per}</span>}
+            </>
+          )
+        }
+        shortPrice={onRequest ? t("priceOnRequest") : `${amount}${per}`}
+        isGone={isRented}
+        facts={facts}
+        seller={seller}
+        // WhatsApp and the lister's own page for this home (Charlie's
+        // email, 2026-12-14), plus Email / Call from their profile.
+        whatsappHref={whatsappHref}
+        whatsappLabel={t("whatsappButton")}
+        externalUrl={listing.externalUrl}
+        externalLabel={t("externalUrlButton")}
+        viewCount={canSeeViewCount ? t("viewCount", { count: listing.viewCount }) : null}
+        favoriteIds={favoriteIds}
+        rows={[
+          { heading: t("similarHomes"), listings: similar, link: { href: homesPath, label: t("allHomes") } },
+          {
+            heading: seller?.displayName ? tSeller("moreFromSeller", { name: seller.displayName }) : tPage("moreFromThisSeller"),
+            listings: otherListings,
+            link: { href: `/sellers/${listing.ownerId}`, label: tPage("viewAll") },
+          },
+        ]}
+        sections={
+          <>
+            {listing.description.trim() && (
+              <DetailSection heading={t("sectionAbout")}>
+                <RichText text={listing.description} moreLabel={tPage("readMore")} />
+              </DetailSection>
             )}
-            {listing.heatType && (
-              <span>
-                {t("heat")}: {t(`heatType.${listing.heatType}`)}
-              </span>
+            {features.length > 0 && (
+              <DetailSection heading={t("featuresHeading")}>
+                <LongCheckList items={features} label={tPage("showAllCount", { count: features.length })} />
+              </DetailSection>
             )}
-            {listing.stoveType && (
-              <span>
-                {t("stove")}: {t(`stoveType.${listing.stoveType}`)}
-              </span>
+            {(listing.locationDetails?.trim() || nearby.length > 0) && (
+              <DetailSection heading={t("sectionLocation")}>
+                {listing.locationDetails?.trim() && <RichText text={listing.locationDetails} moreLabel={tPage("readMore")} />}
+                {nearby.length > 0 && (
+                  <div className={listing.locationDetails?.trim() ? "mt-5" : ""}>
+                    <h3 className="mb-3 font-display text-[1.05rem] font-bold text-ink">{t("nearbyHeading")}</h3>
+                    <Chips items={nearby} />
+                  </div>
+                )}
+              </DetailSection>
             )}
-          </div>
-        )}
-
-        {/* § 87 GEG energy certificate details (2026-11-09 legal pass,
-            see src/components/energy-certificate-fields.tsx). */}
-        {listing.energyCertificateType && (
-          <div className="mt-4 rounded-md border border-canvas-deep bg-paper px-4 py-3 text-sm text-charcoal">
-            <p className="mb-1 font-body text-[0.68rem] uppercase tracking-wider text-ink-soft/75">
-              {tEnergy("heading")}
-            </p>
-            {listing.energyCertificateType === "exempt" ? (
-              <p>{tEnergy("typeExempt")}</p>
-            ) : (
-              <p className="flex flex-wrap gap-x-5 gap-y-1">
-                <span>
-                  {listing.energyCertificateType === "demand" ? tEnergy("typeDemand") : tEnergy("typeConsumption")}
-                </span>
-                {listing.energyValueKwh != null && (
-                  <span>
-                    {listing.energyCertificateType === "demand" ? tEnergy("demandShort") : tEnergy("consumptionShort")}:{" "}
-                    {listing.energyValueKwh} kWh/(m²·a)
-                  </span>
-                )}
-                {listing.energyClass && (
-                  <span>
-                    {tEnergy("classShort")}: <strong>{listing.energyClass}</strong>
-                  </span>
-                )}
-                {listing.energySource && (
-                  <span>
-                    {tEnergy("sourceShort")}: {tEnergy(`sources.${listing.energySource}`)}
-                  </span>
-                )}
-                {listing.yearBuilt != null && (
-                  <span>
-                    {tEnergy("yearBuiltShort")}: {listing.yearBuilt}
-                  </span>
-                )}
-              </p>
+            {listing.goodToKnow?.trim() && (
+              <DetailSection heading={t("sectionGoodToKnow")}>
+                <RichText text={listing.goodToKnow} moreLabel={tPage("readMore")} />
+              </DetailSection>
             )}
-          </div>
-        )}
-
-        {/* About the home / Location / Good to know (Charlie's layout
-            email, 2026-12-14). Older homes have everything in the first. */}
-        <PostSections
-          showAllLabel={t("showAll")}
-          sections={[
-            { icon: "home", heading: t("sectionAbout"), text: listing.description },
-            { icon: "pin", heading: t("sectionLocation"), text: listing.locationDetails },
-            { icon: "info", heading: t("sectionGoodToKnow"), text: listing.goodToKnow },
-          ]}
-        />
-
-        {listing.amenities.length > 0 && (
-          <div className="mt-6">
-            <p className="mb-2 font-body text-[0.68rem] uppercase tracking-wider text-ink-soft/75">
-              {t("featuresHeading")}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {listing.amenities.filter((key) => !(isForSale && key === "pet_friendly")).map((key) => (
-                <span
-                  key={key}
-                  className="rounded-full border border-canvas-deep bg-canvas px-3 py-1 text-sm text-ink-soft"
-                >
-                  {AMENITY_LABELS[key as AmenityKey] ?? key}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {listing.nearbyAmenities.length > 0 && (
-          <div className="mt-4">
-            <p className="mb-2 font-body text-[0.68rem] uppercase tracking-wider text-ink-soft/75">
-              {t("nearbyHeading")}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {listing.nearbyAmenities.map((key) => (
-                <span
-                  key={key}
-                  className="rounded-full border border-olive/40 bg-olive/10 px-3 py-1 text-sm text-olive-deep"
-                >
-                  {NEARBY_AMENITY_LABELS[key as NearbyAmenityKey] ?? key}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {seller && (
-          <SellerCard
-            seller={seller}
-            ownerId={listing.ownerId}
-            listingTitle={listing.title}
-            listingUrl={`${SITE_URL}/listings/${listing.id}`}
-            otherListings={otherListings}
-          />
-        )}
-
-        <ReportListingButton listingId={listing.id} returnPath={`/listings/${listing.id}`} />
-        </DetailColumns>
-      </div>
+            {/* § 87 GEG energy certificate details (2026-11-09 legal pass,
+                see src/components/energy-certificate-fields.tsx). */}
+            {listing.energyCertificateType && (
+              <DetailSection heading={tEnergy("heading")}>
+                {listing.energyCertificateType === "exempt" ? (
+                  <p className="text-base text-charcoal">{tEnergy("typeExempt")}</p>
+                ) : (
+                  <p className="flex flex-wrap gap-x-6 gap-y-1.5 text-base text-charcoal">
+                    <span>{listing.energyCertificateType === "demand" ? tEnergy("typeDemand") : tEnergy("typeConsumption")}</span>
+                    {listing.energyValueKwh != null && (
+                      <span>
+                        {listing.energyCertificateType === "demand" ? tEnergy("demandShort") : tEnergy("consumptionShort")}:{" "}
+                        {listing.energyValueKwh} kWh/(m²·a)
+                      </span>
+                    )}
+                    {listing.energyClass && (
+                      <span>
+                        {tEnergy("classShort")}: <strong>{listing.energyClass}</strong>
+                      </span>
+                    )}
+                    {listing.energySource && (
+                      <span>
+                        {tEnergy("sourceShort")}: {tEnergy(`sources.${listing.energySource}`)}
+                      </span>
+                    )}
+                    {listing.yearBuilt != null && (
+                      <span>
+                        {tEnergy("yearBuiltShort")}: {listing.yearBuilt}
+                      </span>
+                    )}
+                  </p>
+                )}
+              </DetailSection>
+            )}
+          </>
+        }
+      />
     </main>
   );
 }

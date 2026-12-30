@@ -416,7 +416,11 @@
     "factSize": "Size",
     "factGuests": "Sleeps",
     "factMinNights": "Minimum nights",
-    "priceOnRequest": "Price on request"
+    "priceOnRequest": "Price on request",
+    "forRent": "For rent",
+    "shortStay": "Short stay",
+    "similarHomes": "Similar homes nearby",
+    "allHomes": "All homes"
   },
   "PostPage": {
     "heading": "List your home",
@@ -574,6 +578,15 @@
     "new": "New",
     "save": "Save {amount}"
   },
+  "DetailPage": {
+    "noPhotoYet": "No photo yet",
+    "readMore": "Read more",
+    "showAllCount": "Show all {count} features",
+    "viewAll": "View all",
+    "moreFromThisSeller": "More from this seller",
+    "emailShort": "Email",
+    "callShort": "Call"
+  },
   "CarDetail": {
     "backToCars": "← Back to cars",
     "sold": "Sold",
@@ -613,14 +626,8 @@
     "drive_awd": "All-wheel drive",
     "drive_rwd": "Rear-wheel drive",
     "drive_fwd": "Front-wheel drive",
-    "readMore": "Read more",
-    "showAllCount": "Show all {count} features",
     "similarCars": "Similar cars",
-    "allCars": "All cars",
-    "viewAll": "View all",
-    "moreFromThisSeller": "More from this seller",
-    "emailShort": "Email",
-    "callShort": "Call"
+    "allCars": "All cars"
   },
   "PostCarPage": {
     "heading": "Sell your car",
@@ -665,7 +672,9 @@
     "sectionAbout": "About this item",
     "sectionDetails": "Details",
     "sectionGoodToKnow": "Good to know",
-    "showAll": "Show all"
+    "showAll": "Show all",
+    "similarItems": "Similar items",
+    "allItems": "All items"
   },
   "PostProductPage": {
     "heading": "Sell an item",

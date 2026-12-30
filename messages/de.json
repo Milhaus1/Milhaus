@@ -416,7 +416,11 @@
     "factSize": "Größe",
     "factGuests": "Gäste",
     "factMinNights": "Mindestnächte",
-    "priceOnRequest": "Preis auf Anfrage"
+    "priceOnRequest": "Preis auf Anfrage",
+    "forRent": "Zur Miete",
+    "shortStay": "Kurzaufenthalt",
+    "similarHomes": "Ähnliche Unterkünfte in der Nähe",
+    "allHomes": "Alle Unterkünfte"
   },
   "PostPage": {
     "heading": "Zuhause inserieren",
@@ -574,6 +578,15 @@
     "new": "Neu",
     "save": "{amount} sparen"
   },
+  "DetailPage": {
+    "noPhotoYet": "Noch kein Foto",
+    "readMore": "Mehr lesen",
+    "showAllCount": "Alle {count} Ausstattungen zeigen",
+    "viewAll": "Alle ansehen",
+    "moreFromThisSeller": "Mehr von diesem Anbieter",
+    "emailShort": "E-Mail",
+    "callShort": "Anrufen"
+  },
   "CarDetail": {
     "backToCars": "← Zurück zu den Autos",
     "sold": "Verkauft",
@@ -613,14 +626,8 @@
     "drive_awd": "Allrad",
     "drive_rwd": "Heckantrieb",
     "drive_fwd": "Frontantrieb",
-    "readMore": "Mehr lesen",
-    "showAllCount": "Alle {count} Ausstattungen zeigen",
     "similarCars": "Ähnliche Autos",
-    "allCars": "Alle Autos",
-    "viewAll": "Alle ansehen",
-    "moreFromThisSeller": "Mehr von diesem Anbieter",
-    "emailShort": "E-Mail",
-    "callShort": "Anrufen"
+    "allCars": "Alle Autos"
   },
   "PostCarPage": {
     "heading": "Auto verkaufen",
@@ -665,7 +672,9 @@
     "sectionAbout": "Über diesen Artikel",
     "sectionDetails": "Details",
     "sectionGoodToKnow": "Gut zu wissen",
-    "showAll": "Alle anzeigen"
+    "showAll": "Alle anzeigen",
+    "similarItems": "Ähnliche Angebote",
+    "allItems": "Alle Angebote"
   },
   "PostProductPage": {
     "heading": "Artikel verkaufen",
