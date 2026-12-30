@@ -113,6 +113,7 @@ export function CarsGrid({
   listings,
   favoriteIds,
   basePicker,
+  sidebar,
 }: {
   listings: Listing[];
   /** null = signed-out visitor (empty hearts that lead to sign-in); array (possibly
@@ -120,6 +121,9 @@ export function CarsGrid({
   favoriteIds: string[] | null;
   /** "Near my base first", shown beside the sorting. */
   basePicker: React.ReactNode;
+  /** The ad beside the cars. The type tiles run above both: beside it,
+   * seven of them were too narrow for their names (2026-12-30). */
+  sidebar: React.ReactNode;
 }) {
   const t = useTranslations("CarsPage");
   const searchParams = useSearchParams();
@@ -210,7 +214,13 @@ export function CarsGrid({
   // candidate on this page — see ListingCard's same-named prop.
   const priorityIndices = firstPhotoIndices(sorted, (listing) => listing.photos.length > 0, 3);
 
-  if (listings.length === 0) return <p className="text-ink-soft">{t("emptyNone")}</p>;
+  const besideSidebar = (content: React.ReactNode) => (
+    <div className="flex flex-col gap-8 lg:flex-row">
+      <div className="min-w-0 flex-1">{content}</div>
+      {sidebar}
+    </div>
+  );
+  if (listings.length === 0) return besideSidebar(<p className="text-ink-soft">{t("emptyNone")}</p>);
 
   const select = (label: string, value: string, set: (value: string) => void, choices: [string, string][]) => (
     <select
@@ -244,7 +254,7 @@ export function CarsGrid({
               type="button"
               aria-pressed={on}
               onClick={() => setFilters({ bodyTypes: toggle(filters.bodyTypes, type) })}
-              className={`group flex w-36 flex-none flex-col overflow-hidden rounded-2xl shadow-[0_2px_12px_rgba(16,24,66,0.12)] transition duration-200 [&:hover]:-translate-y-1 [&:hover]:shadow-[0_8px_22px_rgba(16,24,66,0.22)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink lg:w-auto lg:max-w-56 lg:flex-1 ${
+              className={`group flex w-36 flex-none flex-col overflow-hidden rounded-2xl shadow-[0_2px_12px_rgba(16,24,66,0.12)] transition duration-200 [&:hover]:-translate-y-1 [&:hover]:shadow-[0_8px_22px_rgba(16,24,66,0.22)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ink lg:w-auto lg:min-w-[7.6rem] lg:max-w-60 lg:flex-1 ${
                 on ? "bg-ink text-white ring-3 ring-ink" : "bg-white text-ink"
               } ${count === 0 && !on ? "opacity-50" : ""}`}
             >
@@ -261,190 +271,194 @@ export function CarsGrid({
         })}
       </div>
 
-      {/* ---------- FILTERS ---------- */}
-      <div className="mb-6 rounded-2xl bg-white p-3.5 shadow-[0_2px_12px_rgba(16,24,66,0.07)] sm:p-5">
-        <div className="flex flex-col gap-3 md:flex-row">
-          <div role="group" aria-label={t("conditionLabel")} className="flex flex-none rounded-xl bg-canvas-deep/50 p-1">
-            {(["all", ...CAR_CONDITIONS] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={condition === option}
-                onClick={() => setFilters({ conditions: option === "all" ? undefined : [option] })}
-                className={`min-h-11 flex-auto whitespace-nowrap rounded-lg px-2.5 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ink sm:px-5 ${
-                  condition === option ? "bg-ink text-white" : "text-ink hover:bg-white"
-                }`}
-              >
-                {t(`condition_${option}`)}{" "}
-                <span className={`font-normal ${condition === option ? "text-white/80" : "text-ink-soft"}`}>{options.conditions[option]}</span>
-              </button>
-            ))}
-          </div>
-          <DraftInput
-            type="search"
-            value={filters.q ?? ""}
-            onValue={(q) => setFilters({ q })}
-            placeholder={t("searchPlaceholder")}
-            aria-label={t("searchPlaceholder")}
-            className={`${fieldClass} border-canvas-deep md:h-[3.25rem] md:flex-1`}
-          />
-        </div>
-
-        <button
-          type="button"
-          aria-expanded={showAll}
-          onClick={() => setShowAll(!showAll)}
-          className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-ink/40 font-semibold text-ink md:hidden"
-        >
-          {t(showAll ? "hideFilters" : "showFilters")}
-          {chips.length > 0 && <span className="rounded-full bg-ink px-2 text-sm leading-6 text-white">{chips.length}</span>}
-        </button>
-
-        <div className={`mt-3 grid-cols-2 gap-2.5 md:grid md:grid-cols-4 2xl:grid-cols-7 ${showAll ? "grid" : "hidden"}`}>
-          <FilterCluster field label={filters.bases?.join(", ") ?? t("filterBase")} badge={filters.bases?.length}>
-            {/* A distance means nothing until there's a base to measure from. */}
-            {filters.bases && <RadiusChoice value={filters.km ?? DEFAULT_RADIUS_KM} onChange={(km) => setFilters({ km })} />}
-            <div className={filters.bases ? "mt-3" : ""}>
-              {BASE_NAMES.map((base) => (
-                <CheckRow key={base} label={base} checked={filters.bases?.includes(base) ?? false} onChange={() => setFilters({ bases: toggle(filters.bases, base) })} />
-              ))}
-            </div>
-          </FilterCluster>
-
-          <FilterCluster field label={filters.makes?.join(", ") ?? t("filterMake")} badge={filters.makes?.length}>
-            {options.makes.map(({ make, count }) => (
-              <CheckRow
-                key={make}
-                label={make}
-                count={count}
-                checked={hasMake(make)}
-                onChange={() =>
-                  setFilters({ makes: hasMake(make) ? filters.makes?.filter((other) => other.toLowerCase() !== make.toLowerCase()) : [...(filters.makes ?? []), make] })
-                }
-              />
-            ))}
-          </FilterCluster>
-
-          <FilterCluster field label={priceText ?? t("filterPrice")} badge={priceText ? 1 : undefined}>
-            <div className="grid grid-cols-2 gap-2">
-              {PRICE_STEPS.map(({ priceMin, priceMax }) => {
-                const on = filters.priceMin === priceMin && filters.priceMax === priceMax;
-                return (
+      {besideSidebar(
+        <>
+          {/* ---------- FILTERS ---------- */}
+          <div className="mb-6 rounded-2xl bg-white p-3.5 shadow-[0_2px_12px_rgba(16,24,66,0.07)] sm:p-5">
+            <div className="flex flex-col gap-3 md:flex-row">
+              <div role="group" aria-label={t("conditionLabel")} className="flex flex-none rounded-xl bg-canvas-deep/50 p-1">
+                {(["all", ...CAR_CONDITIONS] as const).map((option) => (
                   <button
-                    key={`${priceMin}-${priceMax}`}
+                    key={option}
                     type="button"
-                    aria-pressed={on}
-                    onClick={() => setFilters(on ? { priceMin: undefined, priceMax: undefined } : { priceMin, priceMax })}
-                    className={`min-h-11 rounded-lg border px-1.5 text-[0.95rem] font-semibold ${on ? "border-ink bg-ink text-white" : "border-canvas-deep bg-white text-ink hover:border-ink"}`}
+                    aria-pressed={condition === option}
+                    onClick={() => setFilters({ conditions: option === "all" ? undefined : [option] })}
+                    className={`min-h-11 flex-auto whitespace-nowrap rounded-lg px-2.5 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ink sm:px-5 ${
+                      condition === option ? "bg-ink text-white" : "text-ink hover:bg-white"
+                    }`}
                   >
-                    {priceMin ? t("priceFrom", { price: dollars.format(priceMin) }) : t("priceUpTo", { price: dollars.format(priceMax!) })}
+                    {t(`condition_${option}`)}{" "}
+                    <span className={`font-normal ${condition === option ? "text-white/80" : "text-ink-soft"}`}>{options.conditions[option]}</span>
                   </button>
-                );
-              })}
+                ))}
+              </div>
+              <DraftInput
+                type="search"
+                value={filters.q ?? ""}
+                onValue={(q) => setFilters({ q })}
+                placeholder={t("searchPlaceholder")}
+                aria-label={t("searchPlaceholder")}
+                className={`${fieldClass} border-canvas-deep md:h-[3.25rem] md:flex-1`}
+              />
             </div>
-            <div className="mt-4 flex gap-2.5">
-              {(["priceMin", "priceMax"] as const).map((key) => (
-                <label key={key} className="min-w-0 flex-1 font-medium text-ink">
-                  {t(key)}
-                  <DraftInput
-                    type="number"
-                    inputMode="numeric"
-                    min={0}
-                    step={500}
-                    value={filters[key]?.toString() ?? ""}
-                    onValue={(value) => setFilters({ [key]: value === "" ? undefined : Number(value) })}
-                    className={`${fieldClass} mt-1 border-canvas-deep`}
-                  />
-                </label>
-              ))}
-            </div>
-          </FilterCluster>
 
-          {select(t("filterYear"), filters.yearMin?.toString() ?? "", (value) => setFilters({ yearMin: value ? Number(value) : undefined }), options.years.map((year) => [String(year), t("yearFrom", { year: String(year) })]))}
-          {select(t("filterMileage"), filters.mileageMax?.toString() ?? "", (value) => setFilters({ mileageMax: value ? Number(value) : undefined }), MILEAGE_STEPS.map((miles) => [String(miles), t("mileageUpTo", { miles: number.format(miles) })]))}
-          {select(t("filterTransmission"), filters.transmissions?.length === 1 ? filters.transmissions[0] : "", (value) => setFilters({ transmissions: value ? [value] : undefined }), ["automatic", "manual"].map((value) => [value, transmissionLabel(value)]))}
-          {select(t("filterUsSpec"), filters.specs?.length === 1 ? filters.specs[0] : "", (value) => setFilters({ specs: value ? [value] : undefined }), ["us", "eu"].map((value) => [value, specLabel(value)]))}
-        </div>
-
-        {chips.length > 0 && (
-          <ul aria-label={t("chosenFilters")} className="mt-3.5 flex flex-wrap items-center gap-2">
-            {chips.map(({ label, off }) => (
-              <li key={label}>
-                <button
-                  type="button"
-                  onClick={() => setFilters(off)}
-                  aria-label={t("removeFilter", { filter: label })}
-                  className="flex min-h-10 items-center gap-2 rounded-full bg-canvas-deep/60 px-4 text-[0.95rem] font-medium text-ink hover:bg-canvas-deep"
-                >
-                  {label}
-                  <span aria-hidden="true" className="text-lg leading-none">×</span>
-                </button>
-              </li>
-            ))}
-            <li>
-              <button type="button" onClick={() => setFilters(null)} className="min-h-10 px-2 font-semibold text-brass underline underline-offset-4">
-                {t("clearAll")}
-              </button>
-            </li>
-          </ul>
-        )}
-      </div>
-
-      {/* key: another search is another alert. */}
-      <SaveAlertButton key={JSON.stringify(filters)} kind="car" filters={filters} signedIn={favoriteIds !== null} />
-
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <p className="font-display text-xl font-bold text-ink" role="status">
-          {t("count", { count: sorted.length })}
-        </p>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-          {basePicker}
-          <label className="flex items-center gap-3 text-[0.95rem] font-medium text-ink">
-            {t("sort")}
-            <select
-              value={sort ?? ""}
-              onChange={(event) =>
-                writeParams((params) => {
-                  if (event.target.value) params.set("sort", event.target.value);
-                  else params.delete("sort");
-                })
-              }
-              className="h-11 min-w-0 rounded-full border border-canvas-deep bg-white px-4 pr-2 text-base font-semibold text-ink focus:border-ink focus:outline-2 focus:outline-ink"
+            <button
+              type="button"
+              aria-expanded={showAll}
+              onClick={() => setShowAll(!showAll)}
+              className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-ink/40 font-semibold text-ink md:hidden"
             >
-              <option value="">{t("sort_none")}</option>
-              {CAR_SORTS.map((option) => (
-                <option key={option} value={option}>
-                  {t(`sort_${option}`)}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-      </div>
+              {t(showAll ? "hideFilters" : "showFilters")}
+              {chips.length > 0 && <span className="rounded-full bg-ink px-2 text-sm leading-6 text-white">{chips.length}</span>}
+            </button>
 
-      {sorted.length === 0 ? (
-        <div className="rounded-2xl bg-white px-6 py-10 text-center shadow-[0_2px_12px_rgba(16,24,66,0.07)]">
-          <p className="font-display text-xl font-bold text-ink">{t("emptyNoMatch")}</p>
-          <p className="mt-1 text-ink-soft">{t("emptyHint")}</p>
-          <button type="button" onClick={() => setFilters(null)} className="mt-5 min-h-12 rounded-full bg-ink px-7 font-semibold text-white hover:bg-ink-soft">
-            {t("showAllCars")}
-          </button>
-        </div>
-      ) : (
-        // 3 columns, matching Homes exactly — Charlie's call, reversing
-        // the earlier "Cars reads smaller, 4 columns" choice.
-        <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-          {sorted.map((listing, index) => (
-            <CarListingCard
-              key={listing.id}
-              listing={listing}
-              photoGradient={PHOTO_GRADIENTS[index % PHOTO_GRADIENTS.length]}
-              aspectClassName="aspect-[3/2]"
-              isFavorited={favoriteIdSet.has(listing.id)}
-              priority={priorityIndices.has(index)}
-            />
-          ))}
-        </div>
+            <div className={`mt-3 grid-cols-2 gap-2.5 md:grid md:grid-cols-4 2xl:grid-cols-7 ${showAll ? "grid" : "hidden"}`}>
+              <FilterCluster field label={filters.bases?.join(", ") ?? t("filterBase")} badge={filters.bases?.length}>
+                {/* A distance means nothing until there's a base to measure from. */}
+                {filters.bases && <RadiusChoice value={filters.km ?? DEFAULT_RADIUS_KM} onChange={(km) => setFilters({ km })} />}
+                <div className={filters.bases ? "mt-3" : ""}>
+                  {BASE_NAMES.map((base) => (
+                    <CheckRow key={base} label={base} checked={filters.bases?.includes(base) ?? false} onChange={() => setFilters({ bases: toggle(filters.bases, base) })} />
+                  ))}
+                </div>
+              </FilterCluster>
+
+              <FilterCluster field label={filters.makes?.join(", ") ?? t("filterMake")} badge={filters.makes?.length}>
+                {options.makes.map(({ make, count }) => (
+                  <CheckRow
+                    key={make}
+                    label={make}
+                    count={count}
+                    checked={hasMake(make)}
+                    onChange={() =>
+                      setFilters({ makes: hasMake(make) ? filters.makes?.filter((other) => other.toLowerCase() !== make.toLowerCase()) : [...(filters.makes ?? []), make] })
+                    }
+                  />
+                ))}
+              </FilterCluster>
+
+              <FilterCluster field label={priceText ?? t("filterPrice")} badge={priceText ? 1 : undefined}>
+                <div className="grid grid-cols-2 gap-2">
+                  {PRICE_STEPS.map(({ priceMin, priceMax }) => {
+                    const on = filters.priceMin === priceMin && filters.priceMax === priceMax;
+                    return (
+                      <button
+                        key={`${priceMin}-${priceMax}`}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => setFilters(on ? { priceMin: undefined, priceMax: undefined } : { priceMin, priceMax })}
+                        className={`min-h-11 rounded-lg border px-1.5 text-[0.95rem] font-semibold ${on ? "border-ink bg-ink text-white" : "border-canvas-deep bg-white text-ink hover:border-ink"}`}
+                      >
+                        {priceMin ? t("priceFrom", { price: dollars.format(priceMin) }) : t("priceUpTo", { price: dollars.format(priceMax!) })}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-4 flex gap-2.5">
+                  {(["priceMin", "priceMax"] as const).map((key) => (
+                    <label key={key} className="min-w-0 flex-1 font-medium text-ink">
+                      {t(key)}
+                      <DraftInput
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        step={500}
+                        value={filters[key]?.toString() ?? ""}
+                        onValue={(value) => setFilters({ [key]: value === "" ? undefined : Number(value) })}
+                        className={`${fieldClass} mt-1 border-canvas-deep`}
+                      />
+                    </label>
+                  ))}
+                </div>
+              </FilterCluster>
+
+              {select(t("filterYear"), filters.yearMin?.toString() ?? "", (value) => setFilters({ yearMin: value ? Number(value) : undefined }), options.years.map((year) => [String(year), t("yearFrom", { year: String(year) })]))}
+              {select(t("filterMileage"), filters.mileageMax?.toString() ?? "", (value) => setFilters({ mileageMax: value ? Number(value) : undefined }), MILEAGE_STEPS.map((miles) => [String(miles), t("mileageUpTo", { miles: number.format(miles) })]))}
+              {select(t("filterTransmission"), filters.transmissions?.length === 1 ? filters.transmissions[0] : "", (value) => setFilters({ transmissions: value ? [value] : undefined }), ["automatic", "manual"].map((value) => [value, transmissionLabel(value)]))}
+              {select(t("filterUsSpec"), filters.specs?.length === 1 ? filters.specs[0] : "", (value) => setFilters({ specs: value ? [value] : undefined }), ["us", "eu"].map((value) => [value, specLabel(value)]))}
+            </div>
+
+            {chips.length > 0 && (
+              <ul aria-label={t("chosenFilters")} className="mt-3.5 flex flex-wrap items-center gap-2">
+                {chips.map(({ label, off }) => (
+                  <li key={label}>
+                    <button
+                      type="button"
+                      onClick={() => setFilters(off)}
+                      aria-label={t("removeFilter", { filter: label })}
+                      className="flex min-h-10 items-center gap-2 rounded-full bg-canvas-deep/60 px-4 text-[0.95rem] font-medium text-ink hover:bg-canvas-deep"
+                    >
+                      {label}
+                      <span aria-hidden="true" className="text-lg leading-none">×</span>
+                    </button>
+                  </li>
+                ))}
+                <li>
+                  <button type="button" onClick={() => setFilters(null)} className="min-h-10 px-2 font-semibold text-brass underline underline-offset-4">
+                    {t("clearAll")}
+                  </button>
+                </li>
+              </ul>
+            )}
+          </div>
+
+          {/* key: another search is another alert. */}
+          <SaveAlertButton key={JSON.stringify(filters)} kind="car" filters={filters} signedIn={favoriteIds !== null} />
+
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <p className="font-display text-xl font-bold text-ink" role="status">
+              {t("count", { count: sorted.length })}
+            </p>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              {basePicker}
+              <label className="flex items-center gap-3 text-[0.95rem] font-medium text-ink">
+                {t("sort")}
+                <select
+                  value={sort ?? ""}
+                  onChange={(event) =>
+                    writeParams((params) => {
+                      if (event.target.value) params.set("sort", event.target.value);
+                      else params.delete("sort");
+                    })
+                  }
+                  className="h-11 min-w-0 rounded-full border border-canvas-deep bg-white px-4 pr-2 text-base font-semibold text-ink focus:border-ink focus:outline-2 focus:outline-ink"
+                >
+                  <option value="">{t("sort_none")}</option>
+                  {CAR_SORTS.map((option) => (
+                    <option key={option} value={option}>
+                      {t(`sort_${option}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </div>
+
+          {sorted.length === 0 ? (
+            <div className="rounded-2xl bg-white px-6 py-10 text-center shadow-[0_2px_12px_rgba(16,24,66,0.07)]">
+              <p className="font-display text-xl font-bold text-ink">{t("emptyNoMatch")}</p>
+              <p className="mt-1 text-ink-soft">{t("emptyHint")}</p>
+              <button type="button" onClick={() => setFilters(null)} className="mt-5 min-h-12 rounded-full bg-ink px-7 font-semibold text-white hover:bg-ink-soft">
+                {t("showAllCars")}
+              </button>
+            </div>
+          ) : (
+            // 3 columns, matching Homes exactly — Charlie's call, reversing
+            // the earlier "Cars reads smaller, 4 columns" choice.
+            <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+              {sorted.map((listing, index) => (
+                <CarListingCard
+                  key={listing.id}
+                  listing={listing}
+                  photoGradient={PHOTO_GRADIENTS[index % PHOTO_GRADIENTS.length]}
+                  aspectClassName="aspect-[3/2]"
+                  isFavorited={favoriteIdSet.has(listing.id)}
+                  priority={priorityIndices.has(index)}
+                />
+              ))}
+            </div>
+          )}
+        </>,
       )}
     </>
   );

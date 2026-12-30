@@ -67,21 +67,16 @@ export default async function CarsPage() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-8 lg:flex-row">
-          <div className="min-w-0 flex-1">
-            <Suspense fallback={null}>
-              <CarsGrid
-                // A new base starts the grid afresh, or it would keep its first order.
-                key={myBase}
-                listings={mixed}
-                favoriteIds={user ? Array.from(favoriteIds) : null}
-                basePicker={<MyBasePicker base={myBase} />}
-              />
-            </Suspense>
-          </div>
-
-          <CarsSidebarBanner />
-        </div>
+        <Suspense fallback={null}>
+          <CarsGrid
+            // A new base starts the grid afresh, or it would keep its first order.
+            key={myBase}
+            listings={mixed}
+            favoriteIds={user ? Array.from(favoriteIds) : null}
+            basePicker={<MyBasePicker base={myBase} />}
+            sidebar={<CarsSidebarBanner />}
+          />
+        </Suspense>
       </div>
     </main>
   );
