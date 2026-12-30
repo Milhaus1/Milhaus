@@ -125,6 +125,14 @@ may hire someone else to change it.
   (`src/lib/similar-listings.ts`). A car's power, fuel, drive and warranty are read from the seller's own title and
   text (`src/lib/car-highlights.ts`); only what's literally there is shown.
   On a phone, price and a contact button stay at the bottom.
+- **Finance & insurance requests** (the owner's side, 2026-12-30): on a
+  car's page, "Get pre-approved", "Get an insurance quote" and "Get a cost
+  estimate" open a short form (`/cars/[id]/finance|insurance|cost`) that
+  emails the buyer's details and the car to a company from Admin → Finance &
+  insurance, or opens WhatsApp. A button shows only while there's a company
+  for it. The buyer must tick their consent, and **who asked is never
+  stored** (`quote_requests` has only counts). Milhaus gives no rates or
+  advice: arranging loans or insurance needs a licence in Germany.
 - **Traffic counter** (2026-12-28): every seller sees views and contact
   clicks (WhatsApp, Email, Phone, Website) on their live ads in My
   listings, admins per seller in Admin → Traffic. Daily counts only, in

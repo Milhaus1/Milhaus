@@ -7,14 +7,16 @@ import { jsonLdHtml, pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { type DetailIcon } from "@/components/detail-layout";
+import { DetailIconSvg, type DetailIcon } from "@/components/detail-layout";
 import { Chips, DetailPage, DetailSection } from "@/components/detail-page";
 import { LongCheckList, RichText, textItems } from "@/components/rich-text";
 import { TrafficTracker } from "@/components/traffic-tracker";
+import { Link } from "@/i18n/navigation";
 import { recordListingView } from "@/lib/listing-views";
 import { CAR_BODY_TYPE_LABELS, type CarBodyTypeKey } from "@/lib/car-body-types";
 import { carHighlights } from "@/lib/car-highlights";
 import { getFavoriteListingIds } from "@/lib/favorites-queries";
+import { getActiveQuotePartners, QUOTE_SERVICES } from "@/lib/quote-partners";
 import { formatMileage, inUnit } from "@/lib/mileage";
 import { getActiveListings, getListingById, getSellerListings, getSellerProfile } from "@/lib/listings";
 import { isAdminRole } from "@/lib/roles";
@@ -88,11 +90,12 @@ export default async function CarDetailPage({ params }: { params: Params }) {
   const canSeeViewCount = isOwner || isAdminViewer;
   await recordListingView(listing.id, user?.id ?? null, listing.ownerId);
 
-  const [seller, otherListings, allCars, favoriteIds] = await Promise.all([
+  const [seller, otherListings, allCars, favoriteIds, partners] = await Promise.all([
     getSellerProfile(listing.ownerId),
     getSellerListings(listing.ownerId, listing.id),
     getActiveListings("car"),
     getFavoriteListingIds(user?.id),
+    getActiveQuotePartners(),
   ]);
 
   // Structured data for search/AI answer engines — same reasoning as the
@@ -180,6 +183,7 @@ export default async function CarDetailPage({ params }: { params: Params }) {
 
   // One feature per line; older cars have everything in the description.
   const features = textItems(listing.featuresText);
+  const services = QUOTE_SERVICES.filter((service) => partners.some((partner) => partner.service === service));
   const similar = similarCars(listing, allCars.filter((car) => !otherListings.some((other) => other.id === car.id)));
   const moreCars = otherListings.filter((other) => other.type === "car");
   const sellerName = seller?.displayName ?? null;
@@ -215,6 +219,31 @@ export default async function CarDetailPage({ params }: { params: Params }) {
           </>
         }
         isGone={isSold}
+        sectionsAfterContact={
+          // To a bank or insurer the owner works with (2026-12-30). Only
+          // what there's a company for, and only for cars still for sale.
+          listing.status === "active" && services.length > 0 ? (
+            <div className="mt-4 border-t border-canvas-deep pt-5">
+              <h2 className="mb-3 font-display text-[1.15rem] font-bold text-ink">{t("moneyHeading")}</h2>
+              <ul className="flex flex-col gap-2.5">
+                {services.map((service) => (
+                  <li key={service}>
+                    <Link
+                      href={`/cars/${listing.id}/${service}`}
+                      className="group flex min-h-14 items-center gap-3 rounded-2xl bg-canvas px-3 py-2.5 font-semibold text-ink hover:bg-canvas-deep/70"
+                    >
+                      <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-ink text-white">
+                        <DetailIconSvg icon={service === "finance" ? "bank" : service === "insurance" ? "shield" : "calculator"} />
+                      </span>
+                      <span className="flex-1 leading-snug">{t(`service_${service}`)}</span>
+                      <span aria-hidden="true" className="pr-1 text-xl text-ink-soft transition-transform group-hover:translate-x-1">→</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null
+        }
         facts={facts}
         seller={seller}
         viewCount={canSeeViewCount ? t("viewCount", { count: listing.viewCount }) : null}

@@ -149,6 +149,13 @@ export default async function AdminPage() {
               >
                 Dealers
               </Link>
+              {/* Who gets requests from a car's page (2026-12-30). */}
+              <Link
+                href="/admin/partners"
+                className="rounded-md border border-canvas-deep px-5 py-2.5 text-sm font-semibold text-ink-soft transition-[transform] hover:-translate-y-px hover:border-ink hover:text-ink"
+              >
+                Finance &amp; insurance
+              </Link>
               <Link
                 href="/admin/users"
                 className="rounded-md border border-canvas-deep px-5 py-2.5 text-sm font-semibold text-ink-soft transition-[transform] hover:-translate-y-px hover:border-ink hover:text-ink"
