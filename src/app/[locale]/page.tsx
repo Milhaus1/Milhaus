@@ -264,7 +264,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           page look busier. */}
       {/* Temporary living is never labelled "TLA approved" — CLAUDE.md
           rule 1. */}
-      <HomeRow heading={t("featuredHomesHeading")} viewAll={{ href: "/listings", label: t("featuredHomesViewAll") }}>
+      <HomeRow heading={t("featuredHomesHeading")} href="/listings" viewAll={t("featuredHomesViewAll")}>
         {allHomes.map((listing, index) => (
           <ListingCard key={listing.id} listing={listing} photoGradient={RENTAL_PHOTO_GRADIENTS[index % RENTAL_PHOTO_GRADIENTS.length]} aspectClassName={FEATURED_CARD_ASPECT} isFavorited={favoriteIds.has(listing.id)} priority={homePriorityIndices.has(index)} />
         ))}
@@ -273,7 +273,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
         ))}
       </HomeRow>
 
-      <HomeRow heading={t("featuredCarsHeading")} viewAll={{ href: "/cars", label: t("featuredCarsViewAll") }}>
+      <HomeRow heading={t("featuredCarsHeading")} href="/cars" viewAll={t("featuredCarsViewAll")}>
         {featuredCars.map((listing, index) => (
           <CarListingCard key={listing.id} listing={listing} photoGradient={CAR_PHOTO_GRADIENTS[index % CAR_PHOTO_GRADIENTS.length]} aspectClassName={FEATURED_CARD_ASPECT} isFavorited={favoriteIds.has(listing.id)} priority={carPriorityIndices.has(index)} />
         ))}
@@ -282,7 +282,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
         ))}
       </HomeRow>
 
-      <HomeRow heading={t("featuredItemsHeading")} viewAll={{ href: "/products", label: t("featuredItemsViewAll") }}>
+      <HomeRow heading={t("featuredItemsHeading")} href="/products" viewAll={t("featuredItemsViewAll")}>
         {featuredItems.map((listing, index) => (
           <ProductListingCard key={listing.id} listing={listing} photoGradient={ITEM_PHOTO_GRADIENTS[index % ITEM_PHOTO_GRADIENTS.length]} aspectClassName={FEATURED_CARD_ASPECT} isFavorited={favoriteIds.has(listing.id)} priority={itemPriorityIndices.has(index)} />
         ))}
@@ -292,7 +292,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
       </HomeRow>
 
       {/* Charlie hand-enters these from /admin/businesses. */}
-      <HomeRow heading={t("businessesHeading")} viewAll={{ href: "/services", label: t("businessesViewAll") }} stacked>
+      <HomeRow heading={t("businessesHeading")} href="/services" viewAll={t("businessesViewAll")} stacked>
         {featuredBusinesses.map((business) => (
           <BusinessTile key={business.id} business={business} />
         ))}
@@ -304,7 +304,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
       {/* "Special promotions", Charlie's own idea and separate from the
           banner ads; he manages them at /admin/ads (placement:
           special_offers). Up to CARDS_PER_ROW, no rotation. */}
-      <HomeRow heading={t("specialOffersHeading")} note={t("adsNote")}>
+      <HomeRow heading={t("specialOffersHeading")} href="/offers" note={t("adsNote")}>
         {shuffled(specialOffers).slice(0, CARDS_PER_ROW).map((offer) => (
           <SpecialOfferCard key={offer.id} offer={offer} compact />
         ))}

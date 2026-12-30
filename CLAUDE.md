@@ -168,6 +168,7 @@ may hire someone else to change it.
   stay and one for sale. Temporary
   living had its own row from 2026-12-14. The navy button still says
   "Homes". The businesses row is headed "Services", like its button.
+  Every row's heading links to its section (2026-12-30).
 - **New look** (the owner's side, 2026-12-29): calm cards everywhere — photo
   with at most one white label (`src/components/card-photo.tsx`), price,
   name and facts as plain text; no "Available" badge. The homepage has one
