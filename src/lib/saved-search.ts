@@ -45,8 +45,17 @@ export type SearchFilters = {
   specs?: string[];
   // Buy & Sell
   categories?: string[];
+  /** Cars too: "new" or "used". Not set: both. */
   conditions?: string[];
 };
+
+/** New or used, on the Cars page (the owner's side, 2026-12-30). */
+export const CAR_CONDITIONS = ["new", "used"] as const;
+export type CarCondition = (typeof CAR_CONDITIONS)[number];
+
+export function isCarCondition(value: unknown): value is CarCondition {
+  return (CAR_CONDITIONS as readonly unknown[]).includes(value);
+}
 
 export function isSearchKind(value: unknown): value is SearchKind {
   return (SEARCH_KINDS as readonly unknown[]).includes(value);
@@ -94,6 +103,7 @@ export function cleanFilters(kind: SearchKind, input: unknown): SearchFilters {
       bodyTypes: list("bodyTypes", CAR_BODY_TYPE_KEYS),
       transmissions: list("transmissions", ["automatic", "manual"]),
       specs: list("specs", ["us", "eu"]),
+      conditions: list("conditions", CAR_CONDITIONS),
     }),
     ...(kind === "product" && {
       categories: list("categories", PRODUCT_CATEGORY_KEYS),
@@ -140,7 +150,8 @@ export function matchesFilters(listing: Listing, filters: SearchFilters): boolea
   if (!oneOf(transmissions, listing.transmission)) return false;
   if (!oneOf(specs, listing.usSpec === true ? "us" : listing.usSpec === false ? "eu" : null)) return false;
   if (!oneOf(categories, listing.productCategory)) return false;
-  if (!oneOf(conditions, listing.condition)) return false;
+  // A car whose seller didn't say counts as used: a new one always says so.
+  if (!oneOf(conditions, listing.condition ?? (listing.type === "car" ? "used" : null))) return false;
   const q = filters.q?.trim().toLowerCase();
   return !q || matchesListing(listing, q);
 }
@@ -200,7 +211,7 @@ export function describeSearch(kind: SearchKind, filters: SearchFilters, t: Word
     either(filters.transmissions, (key) => t(key)),
     either(filters.specs, (key) => t(`spec_${key}`)),
     either(filters.categories, (key) => PRODUCT_CATEGORY_LABELS[key as ProductCategoryKey]),
-    either(filters.conditions, (key) => CONDITION_LABELS[key as ConditionKey]),
+    either(filters.conditions, (key) => (kind === "car" ? t(`condition_${key}`) : CONDITION_LABELS[key as ConditionKey])),
     filters.bedrooms && t("bedrooms", { count: filters.bedrooms }),
     filters.guests && t("guests", { count: filters.guests }),
     filters.moveIn && t("moveIn", { date: filters.moveIn }),

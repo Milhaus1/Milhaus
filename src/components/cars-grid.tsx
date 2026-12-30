@@ -19,6 +19,11 @@
 // "Cars" pick straight here (see search/page.tsx's redirect) instead of
 // to the generic /search page, so the visitor lands already filtered to
 // what they searched for rather than on an empty grid.
+//
+// "New & used | New | Used" sits above the bar and works at once, without
+// Apply (the owner's side, 2026-12-30): it's the first thing a buyer
+// decides. Like sorting it's kept in the address (?condition=), so it's
+// still set when someone comes back from a car.
 
 "use client";
 
@@ -36,7 +41,7 @@ import { SearchNoResultsAlert } from "@/components/search-no-results-alert";
 import { BASE_NAMES, DEFAULT_RADIUS_KM, nearestKm } from "@/lib/bases";
 import { CAR_BODY_TYPE_KEYS, CAR_BODY_TYPE_LABELS } from "@/lib/car-body-types";
 import { firstPhotoIndices } from "@/lib/priority-indices";
-import { cleanFilters, matchesFilters, type SearchFilters } from "@/lib/saved-search";
+import { CAR_CONDITIONS, cleanFilters, isCarCondition, matchesFilters, type CarCondition, type SearchFilters } from "@/lib/saved-search";
 import { CAR_SORTS, isCarSort, sortCars } from "@/lib/sort-cars";
 import type { Listing } from "@/lib/types";
 
@@ -99,6 +104,15 @@ export function CarsGrid({
   const tFilter = useTranslations("FilterModal");
   const [query, setQuery] = useState(initialSearch?.q ?? initialQuery);
   const [alertDismissed, setAlertDismissed] = useState(false);
+  const searchParams = useSearchParams();
+  const [condition, setCondition] = useState<CarCondition | null>(() => {
+    const param = searchParams.get("condition");
+    if (isCarCondition(param)) return param;
+    // "all" was picked over what a saved search says. That search may
+    // also hold both, which is the same as neither.
+    const saved = param === "all" ? undefined : initialSearch?.conditions;
+    return saved?.length === 1 && isCarCondition(saved[0]) ? saved[0] : null;
+  });
   const favoriteIdSet = useMemo(() => new Set(favoriteIds ?? []), [favoriteIds]);
 
   function handleQueryChange(value: string) {
@@ -157,6 +171,19 @@ export function CarsGrid({
     setPending(EMPTY_APPLIED);
     setApplied(EMPTY_APPLIED);
     setQuery("");
+    handleCondition(null);
+  }
+
+  function setParam(name: string, value: string | null) {
+    const params = new URLSearchParams(window.location.search);
+    if (value) params.set(name, value);
+    else params.delete(name);
+    window.history.replaceState(null, "", `${window.location.pathname}${params.size > 0 ? `?${params}` : ""}`);
+  }
+
+  function handleCondition(value: CarCondition | null) {
+    setCondition(value);
+    setParam("condition", value ?? (initialSearch?.conditions ? "all" : null));
     setAlertDismissed(false);
   }
 
@@ -183,23 +210,23 @@ export function CarsGrid({
       specs: applied.spec,
       priceMin: applied.priceMin ?? undefined,
       priceMax: applied.priceMax ?? undefined,
+      conditions: condition ? [condition] : undefined,
     }),
-    [query, applied],
+    [query, applied, condition],
   );
+  // How many cars each choice would show, with the other filters as set.
+  const conditionCounts = useMemo(() => {
+    const count = (conditions?: string[]) => listings.filter((listing) => matchesFilters(listing, { ...search, conditions })).length;
+    return { all: count(), new: count(["new"]), used: count(["used"]) };
+  }, [listings, search]);
   const filtered = useMemo(() => ordered.filter((listing) => matchesFilters(listing, search)), [ordered, search]);
 
   // Favorited listings first — stable sort, so everything else keeps
   // its existing relative order — then, with a base picked, nearest first.
   // Sorting (the owner's ask, 2026-12-29). Kept in the address (?sort=),
   // so it's still set when someone comes back from a car.
-  const sortParam = useSearchParams().get("sort");
+  const sortParam = searchParams.get("sort");
   const sort = isCarSort(sortParam) ? sortParam : null;
-  function handleSort(value: string) {
-    const params = new URLSearchParams(window.location.search);
-    if (value) params.set("sort", value);
-    else params.delete("sort");
-    window.history.replaceState(null, "", `${window.location.pathname}${params.size > 0 ? `?${params}` : ""}`);
-  }
 
   const sorted = useMemo(
     () =>
@@ -228,6 +255,29 @@ export function CarsGrid({
       {noResults && !alertDismissed && (
         <SearchNoResultsAlert message={t("emptyNoMatch")} onDismiss={() => setAlertDismissed(true)} />
       )}
+
+      <div
+        role="group"
+        aria-label={t("conditionLabel")}
+        className="mb-4 flex w-full rounded-full border border-canvas-deep bg-white p-1 sm:inline-flex sm:w-auto"
+      >
+        {([null, ...CAR_CONDITIONS] as const).map((option) => {
+          const key = option ?? "all";
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={condition === option}
+              onClick={() => handleCondition(option)}
+              className={`min-h-11 flex-auto whitespace-nowrap rounded-full px-3 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:px-6 ${
+                condition === option ? "bg-ink text-white" : "text-ink hover:bg-canvas-deep/60"
+              }`}
+            >
+              {t(`condition_${key}`)} <span className={`font-normal ${condition === option ? "text-white/80" : "text-ink-soft"}`}>{conditionCounts[key]}</span>
+            </button>
+          );
+        })}
+      </div>
 
       <FilterBar
         keyword={query}
@@ -376,7 +426,7 @@ export function CarsGrid({
                 {t("sort")}
                 <select
                   value={sort ?? ""}
-                  onChange={(event) => handleSort(event.target.value)}
+                  onChange={(event) => setParam("sort", event.target.value)}
                   className="h-11 min-w-0 rounded-full border border-canvas-deep bg-white px-4 pr-2 text-base text-ink focus:border-ink focus:outline-2 focus:outline-ink"
                 >
                   <option value="">{t("sort_none")}</option>
