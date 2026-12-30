@@ -11,7 +11,7 @@
 import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export const QUOTE_SERVICES = ["finance", "insurance", "cost"] as const;
+export const QUOTE_SERVICES = ["finance", "insurance"] as const;
 export type QuoteService = (typeof QUOTE_SERVICES)[number];
 
 export function isQuoteService(value: unknown): value is QuoteService {

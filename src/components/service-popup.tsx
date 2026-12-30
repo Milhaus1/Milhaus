@@ -93,7 +93,7 @@ export function ServicePopup() {
   const quiet =
     QUIET_PATHS.some((prefix) => pathname.startsWith(prefix)) ||
     // The finance and insurance forms (2026-12-30): it opened right over them.
-    /^\/cars\/[^/]+\/(finance|insurance|cost)$/.test(pathname);
+    /^\/cars\/[^/]+\/(finance|insurance)$/.test(pathname);
   const [result, action, pending] = useActionState<ServiceRequestResult, FormData>(sendServiceRequest, null);
 
   // Preview shortcut: adding ?popup to any page address opens the pop-up

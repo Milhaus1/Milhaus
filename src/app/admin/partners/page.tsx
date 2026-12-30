@@ -17,7 +17,6 @@ export const metadata: Metadata = { title: "Finance & insurance" };
 const SERVICES: Record<QuoteService, string> = {
   finance: "Get pre-approved (bank)",
   insurance: "Get an insurance quote",
-  cost: "Get a cost estimate",
 };
 const label = "mb-1 block font-semibold text-ink";
 const input = "h-12 w-full rounded-md border border-ink-soft/30 bg-white px-3.5 text-base text-ink focus:border-ink focus:outline-2 focus:outline-ink";

@@ -630,17 +630,14 @@
     "allCars": "All cars",
     "moneyHeading": "Finance & insurance",
     "service_finance": "Get pre-approved",
-    "service_insurance": "Get an insurance quote",
-    "service_cost": "Get a cost estimate"
+    "service_insurance": "Get an insurance quote"
   },
   "QuotePage": {
     "back": "Back to the car",
     "heading_finance": "Get pre-approved",
     "heading_insurance": "Get an insurance quote",
-    "heading_cost": "Get a cost estimate",
     "intro_finance": "Send your details to the bank. They contact you about financing this car.",
     "intro_insurance": "Send your details to the insurance company. They contact you with a quote for this car.",
-    "intro_cost": "Send your details to the company. They contact you with an estimate for this car.",
     "choose": "Who should contact you?",
     "goesTo": "Your request goes to",
     "name": "Full name",
@@ -655,7 +652,6 @@
     "whatsappNote": "Opens a chat with {partner} with your request already written. You press send.",
     "whatsapp_finance": "Hello, I'm looking to finance this car. Please contact me.",
     "whatsapp_insurance": "Hello, I'm looking to insure this car. Please contact me.",
-    "whatsapp_cost": "Hello, I'd like a cost estimate for this car. Please contact me.",
     "disclaimer": "Milhaus only passes on your request. We aren't a bank or an insurance company and don't give advice. The company you choose decides about any offer or approval.",
     "sentHeading": "Your request is on its way",
     "sentBody": "{partner} has your details and the car's details, and will contact you.",

@@ -1,5 +1,5 @@
 -- supabase/migrations/20261230160000_add_quote_partners.sql
--- "Get pre-approved", "Get an insurance quote" and "Get a cost estimate" on
+-- "Get pre-approved" and "Get an insurance quote" on
 -- a car's page (the owner's side, 2026-12-30): a short form that goes
 -- straight to a bank or insurer the owner works with.
 --
@@ -17,7 +17,7 @@
 
 create table if not exists public.quote_partners (
   id uuid primary key default gen_random_uuid(),
-  service text not null check (service in ('finance', 'insurance', 'cost')),
+  service text not null check (service in ('finance', 'insurance')),
   name text not null check (char_length(name) between 1 and 120),
   email text not null check (char_length(email) <= 200),
   whatsapp text check (char_length(whatsapp) <= 40),

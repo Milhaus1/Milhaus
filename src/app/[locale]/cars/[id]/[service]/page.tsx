@@ -1,6 +1,6 @@
 // src/app/[locale]/cars/[id]/[service]/page.tsx
-// The short form behind "Get pre-approved", "Get an insurance quote" and
-// "Get a cost estimate" on a car's page (the owner's side, 2026-12-30). A
+// The short form behind "Get pre-approved" and "Get an insurance quote" on
+// a car's page (the owner's side, 2026-12-30). A
 // page of its own, not a pop-up (Charlie's rule).
 
 import type { Metadata } from "next";

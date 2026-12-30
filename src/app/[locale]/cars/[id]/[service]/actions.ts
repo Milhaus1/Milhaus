@@ -24,13 +24,11 @@ const MAX_PER_PERSON_PER_DAY = 6;
 const SUBJECT: Record<QuoteService, string> = {
   finance: "Pre-approval request",
   insurance: "Insurance quote request",
-  cost: "Cost estimate request",
 };
 
 const ASK: Record<QuoteService, string> = {
   finance: "I'm looking to finance this car.",
   insurance: "I'm looking to insure this car.",
-  cost: "I'd like a cost estimate for this car.",
 };
 
 export async function sendQuoteRequest(_previous: FormResult, formData: FormData): Promise<FormResult> {

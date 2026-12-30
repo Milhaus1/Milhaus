@@ -233,7 +233,7 @@ export default async function CarDetailPage({ params }: { params: Params }) {
                       className="group flex min-h-14 items-center gap-3 rounded-2xl bg-canvas px-3 py-2.5 font-semibold text-ink hover:bg-canvas-deep/70"
                     >
                       <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-ink text-white">
-                        <DetailIconSvg icon={service === "finance" ? "bank" : service === "insurance" ? "shield" : "calculator"} />
+                        <DetailIconSvg icon={service === "finance" ? "bank" : "shield"} />
                       </span>
                       <span className="flex-1 leading-snug">{t(`service_${service}`)}</span>
                       <span aria-hidden="true" className="pr-1 text-xl text-ink-soft transition-transform group-hover:translate-x-1">→</span>

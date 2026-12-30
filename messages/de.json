@@ -630,17 +630,14 @@
     "allCars": "Alle Autos",
     "moneyHeading": "Finanzierung & Versicherung",
     "service_finance": "Finanzierung anfragen",
-    "service_insurance": "Versicherungsangebot",
-    "service_cost": "Kostenschätzung"
+    "service_insurance": "Versicherungsangebot"
   },
   "QuotePage": {
     "back": "Zurück zum Auto",
     "heading_finance": "Finanzierung anfragen",
     "heading_insurance": "Versicherungsangebot anfragen",
-    "heading_cost": "Kostenschätzung anfragen",
     "intro_finance": "Schick deine Angaben an die Bank. Sie meldet sich bei dir wegen der Finanzierung dieses Autos.",
     "intro_insurance": "Schick deine Angaben an die Versicherung. Sie meldet sich bei dir mit einem Angebot für dieses Auto.",
-    "intro_cost": "Schick deine Angaben an das Unternehmen. Es meldet sich bei dir mit einer Schätzung für dieses Auto.",
     "choose": "Wer soll sich bei dir melden?",
     "goesTo": "Deine Anfrage geht an",
     "name": "Vor- und Nachname",
@@ -655,7 +652,6 @@
     "whatsappNote": "Öffnet einen Chat mit {partner}, deine Anfrage steht schon drin. Du drückst nur noch auf Senden.",
     "whatsapp_finance": "Hallo, ich möchte dieses Auto finanzieren. Bitte melden Sie sich bei mir.",
     "whatsapp_insurance": "Hallo, ich möchte dieses Auto versichern. Bitte melden Sie sich bei mir.",
-    "whatsapp_cost": "Hallo, ich hätte gern eine Kostenschätzung für dieses Auto. Bitte melden Sie sich bei mir.",
     "disclaimer": "Milhaus leitet deine Anfrage nur weiter. Wir sind keine Bank und keine Versicherung und beraten nicht. Über ein Angebot oder eine Zusage entscheidet das gewählte Unternehmen.",
     "sentHeading": "Deine Anfrage ist unterwegs",
     "sentBody": "{partner} hat deine Angaben und die Daten des Autos und meldet sich bei dir.",

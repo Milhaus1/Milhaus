@@ -126,8 +126,8 @@ may hire someone else to change it.
   text (`src/lib/car-highlights.ts`); only what's literally there is shown.
   On a phone, price and a contact button stay at the bottom.
 - **Finance & insurance requests** (the owner's side, 2026-12-30): on a
-  car's page, "Get pre-approved", "Get an insurance quote" and "Get a cost
-  estimate" open a short form (`/cars/[id]/finance|insurance|cost`) that
+  car's page, "Get pre-approved" and "Get an insurance quote" open a short form
+  (`/cars/[id]/finance|insurance`; a third, "cost estimate", was dropped) that
   emails the buyer's name, age and contact details and the ad's facts
   (`src/lib/quote-message.ts`) to a company from Admin → Finance &
   insurance, or opens WhatsApp. A button shows only while there's a company
