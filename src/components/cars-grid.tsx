@@ -246,7 +246,7 @@ export function CarsGrid({
               <span className="relative block aspect-[8/5] w-full flex-none overflow-hidden">
                 <Image src={bodyTypePicture(type)} alt="" fill loading="eager" className="object-cover transition-transform duration-300 group-[&:hover]:scale-105" />
               </span>
-              <span className="flex min-h-11 w-full flex-1 items-center justify-center gap-1.5 px-2 py-2 font-semibold leading-tight">
+              <span className="flex min-h-11 w-full flex-1 flex-wrap items-center justify-center gap-x-1.5 px-1.5 py-2 text-[0.95rem] font-semibold leading-tight">
                 {on && <span aria-hidden="true">✓</span>}
                 {CAR_BODY_TYPE_LABELS[type]}
                 <span className={`font-normal ${on ? "text-white/80" : "text-ink-soft"}`}>{count}</span>
