@@ -46,7 +46,8 @@ export function carHighlights(car: { title: string; description: string; feature
   // "95 HP" next to "continuous output" is a rating of electric motors
   // that has little to do with how strong the car is.
   const powerMatch = text.match(/\b(\d{2,4})\s?(HP|PS)\b/i);
-  const isContinuous = powerMatch && /continuous[^\n]{0,40}$/i.test(text.slice(0, powerMatch.index));
+  const around = powerMatch ? text.slice(Math.max(0, powerMatch.index! - 70), powerMatch.index! + 70) : "";
+  const isContinuous = /\b(continuous|nominal|rated)\b/i.test(around);
   const driveHits = DRIVES.map(([drive, pattern]) => ({ drive, at: text.search(pattern) })).filter((hit) => hit.at >= 0);
   const sprint = all.match(/\b(\d{1,2}\.\d)\s?(?:s|sec|seconds)\b[^\n]{0,12}\b0\s?[–-]\s?60\b/i) ?? all.match(/\b0\s?[–-]\s?60(?:\s?mph)?[^\n\d]{0,20}(\d{1,2}\.\d)\s?(?:s|sec|seconds)\b/i);
   const range = all.match(/\((\d{2,3}) miles\) WLTP/i) ?? all.match(/\b(\d{2,3}) miles (?:WLTP |of )?range\b/i);
