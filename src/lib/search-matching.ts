@@ -14,7 +14,7 @@
 // Centralizing it here instead of copy-pasting it again into every grid.
 
 import { BUSINESS_CATEGORY_LABELS, type Business } from "@/lib/businesses";
-import { CAR_BODY_TYPE_LABELS, type CarBodyTypeKey } from "@/lib/car-body-types";
+import { bodyTypeOf, CAR_BODY_TYPE_LABELS, type CarBodyTypeKey } from "@/lib/car-body-types";
 import type { Event } from "@/lib/events";
 import { PRODUCT_CATEGORY_LABELS, type ProductCategoryKey } from "@/lib/product-categories";
 import { SERVICE_CATEGORY_LABELS, type ServiceCategoryKey } from "@/lib/service-categories";
@@ -213,13 +213,14 @@ export function matchesListing(listing: Listing, q: string): boolean {
   if (listing.serviceCategory) {
     fields.push(SERVICE_CATEGORY_LABELS[listing.serviceCategory as ServiceCategoryKey]);
   }
-  if (listing.bodyType) {
-    fields.push(CAR_BODY_TYPE_LABELS[listing.bodyType as CarBodyTypeKey]);
+  const bodyType = listing.type === "car" ? bodyTypeOf(listing) : null;
+  if (bodyType) {
+    fields.push(CAR_BODY_TYPE_LABELS[bodyType as CarBodyTypeKey]);
     // Terry typed "sportscar" as one word — the stored label is two
     // ("Sports car"), and word-boundary matching (by design) won't find
     // a one-word query inside a two-word field, so the one-word form
     // needs its own entry alongside the label.
-    if (listing.bodyType === "sports_car") fields.push("sportscar");
+    if (bodyType === "sports_car") fields.push("sportscar");
   }
   fields.push(...makeAliasFields(listing.make));
   return matchesAllWords(fields, freeTextQuery);

@@ -19,11 +19,15 @@ export function FilterCluster({
   label,
   icon,
   badge,
+  field = false,
   children,
 }: {
   label: string;
   icon?: string;
   badge?: number;
+  /** Looks like the lists beside it and fills its place (the Cars page,
+   * 2026-12-30), instead of a small button. */
+  field?: boolean;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -57,17 +61,27 @@ export function FilterCluster({
   }, [open]);
 
   return (
-    <div ref={containerRef} className="relative inline-block">
+    <div ref={containerRef} className={field ? "relative min-w-0" : "relative inline-block"}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex items-center gap-1.5 whitespace-nowrap rounded-md border border-canvas-deep bg-paper px-3.5 py-2.5 text-sm font-medium text-ink-soft transition-colors hover:border-olive/50 hover:text-ink"
+        className={
+          field
+            ? `flex h-12 w-full items-center gap-2 rounded-xl border bg-white pl-3.5 pr-3 text-left text-base text-ink hover:border-ink/50 focus-visible:outline-2 focus-visible:outline-ink ${badge ? "border-ink font-semibold" : "border-canvas-deep"}`
+            : "flex items-center gap-1.5 whitespace-nowrap rounded-md border border-canvas-deep bg-paper px-3.5 py-2.5 text-sm font-medium text-ink-soft transition-colors hover:border-olive/50 hover:text-ink"
+        }
       >
         {icon && <span aria-hidden="true">{icon}</span>}
-        {label}
-        {badge ? <span className="font-mono text-[0.72rem] text-brass-deep">({badge})</span> : null}
-        <span aria-hidden="true" className="text-[0.65rem] text-ink-soft/60">▼</span>
+        {field ? <span className="min-w-0 flex-1 truncate">{label}</span> : label}
+        {badge && !field ? <span className="font-mono text-[0.72rem] text-brass-deep">({badge})</span> : null}
+        {field ? (
+          <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 flex-none" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+            <path d="m3 6 5 5 5-5" />
+          </svg>
+        ) : (
+          <span aria-hidden="true" className="text-[0.65rem] text-ink-soft/60">▼</span>
+        )}
       </button>
 
       {open && (

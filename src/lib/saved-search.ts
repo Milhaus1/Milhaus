@@ -8,7 +8,8 @@
 
 import { AMENITY_KEYS } from "@/lib/amenities";
 import { BASE_NAMES, DEFAULT_RADIUS_KM, isNearBase, RADIUS_OPTIONS_KM } from "@/lib/bases";
-import { CAR_BODY_TYPE_KEYS, CAR_BODY_TYPE_LABELS, type CarBodyTypeKey } from "@/lib/car-body-types";
+import { bodyTypeOf, CAR_BODY_TYPE_KEYS, CAR_BODY_TYPE_LABELS, type CarBodyTypeKey } from "@/lib/car-body-types";
+import { inUnit } from "@/lib/mileage";
 import {
   CONDITION_KEYS,
   CONDITION_LABELS,
@@ -39,7 +40,12 @@ export type SearchFilters = {
   availableTo?: string[];
   // Cars
   makes?: string[];
+  /** Single years, only in alerts from before 2026-12-30 (now yearMin). */
   years?: string[];
+  /** This year or newer. */
+  yearMin?: number;
+  /** In miles, as every car shows it. */
+  mileageMax?: number;
   bodyTypes?: string[];
   transmissions?: string[];
   specs?: string[];
@@ -100,6 +106,8 @@ export function cleanFilters(kind: SearchKind, input: unknown): SearchFilters {
       // Makes are whatever sellers typed, so only their shape is checked.
       makes: list("makes", /^[\p{L}\p{N} .\-/&]{1,40}$/u),
       years: list("years", /^(19|20)\d{2}$/),
+      yearMin: number("yearMin", 2100),
+      mileageMax: number("mileageMax", 1_000_000),
       bodyTypes: list("bodyTypes", CAR_BODY_TYPE_KEYS),
       transmissions: list("transmissions", ["automatic", "manual"]),
       specs: list("specs", ["us", "eu"]),
@@ -144,9 +152,12 @@ export function matchesFilters(listing: Listing, filters: SearchFilters): boolea
   if (picked(amenities) && amenities.some((key) => !listing.amenities.includes(key))) return false;
   // OR within each group below: ticking two means "either one".
   if (!oneOf(availableTo, listing.availableTo)) return false;
-  if (!oneOf(makes, listing.make)) return false;
+  // Sellers write "Kia" and "KIA".
+  if (picked(makes) && !makes.some((make) => make.toLowerCase() === listing.make?.toLowerCase())) return false;
   if (!oneOf(years, listing.year == null ? null : String(listing.year))) return false;
-  if (!oneOf(bodyTypes, listing.bodyType)) return false;
+  if (filters.yearMin && (listing.year == null || listing.year < filters.yearMin)) return false;
+  if (filters.mileageMax && (listing.mileageKm == null || inUnit(listing.mileageKm, "mi") > filters.mileageMax)) return false;
+  if (picked(bodyTypes) && !oneOf(bodyTypes, bodyTypeOf(listing))) return false;
   if (!oneOf(transmissions, listing.transmission)) return false;
   if (!oneOf(specs, listing.usSpec === true ? "us" : listing.usSpec === false ? "eu" : null)) return false;
   if (!oneOf(categories, listing.productCategory)) return false;
@@ -208,6 +219,8 @@ export function describeSearch(kind: SearchKind, filters: SearchFilters, t: Word
     either(filters.makes),
     either(filters.bodyTypes, (key) => CAR_BODY_TYPE_LABELS[key as CarBodyTypeKey]),
     either(filters.years),
+    filters.yearMin && t("yearMin", { year: String(filters.yearMin) }),
+    filters.mileageMax && t("mileageMax", { miles: filters.mileageMax.toLocaleString("en-US") }),
     either(filters.transmissions, (key) => t(key)),
     either(filters.specs, (key) => t(`spec_${key}`)),
     either(filters.categories, (key) => PRODUCT_CATEGORY_LABELS[key as ProductCategoryKey]),

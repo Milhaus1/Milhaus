@@ -112,8 +112,12 @@ may hire someone else to change it.
   picking a base still sorts nearest first.
   A visitor can also sort by price, newest ad, year or mileage
   (2026-12-29, `src/lib/sort-cars.ts`); then that order alone counts.
-  "New & used | New | Used" above the filters (2026-12-30) works at once and
-  is part of an email alert; a car that doesn't say counts as used.
+- **Cars page filters** (the owner's side, 2026-12-30): a drawn header,
+  types as picture tiles (`public/cars/`), one bar with "New & used | New |
+  Used", and no "Apply": every choice works at once, shows as a chip and
+  lives in the address (`src/components/cars-grid.tsx`). A car that doesn't
+  say new or used counts as used. Dealers often send no body type, so
+  well-known models are recognized for filtering only (`bodyTypeOf`).
 - **Traffic counter** (2026-12-28): every seller sees views and contact
   clicks (WhatsApp, Email, Phone, Website) on their live ads in My
   listings, admins per seller in Admin → Traffic. Daily counts only, in
