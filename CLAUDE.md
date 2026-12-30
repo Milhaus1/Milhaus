@@ -116,7 +116,7 @@ may hire someone else to change it.
   picking a base still sorts nearest first.
   A visitor can also sort by price, newest ad, year or mileage
   (2026-12-29, `src/lib/sort-cars.ts`); then that order alone counts.
-- **Cars page filters** (the owner's side, 2026-12-30): a drawn header,
+- **Cars page filters** (the owner's side, 2026-12-30): a drawn evening scene as header,
   types as navy tiles with a cream side view and an edge in the type's color
   (`src/components/car-type-icon.tsx`), one bar with "New & used | New |
   Used", and no "Apply": every choice works at once, shows as a chip and

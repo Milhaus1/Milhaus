@@ -54,9 +54,11 @@ export default async function CarsPage() {
       <SponsorBannerCarousel />
       <div className="mx-auto max-w-[1600px] px-5 sm:px-8 py-8 sm:py-11 lg:py-14">
         {/* Our own drawing, like the Events page's (the owner's side,
-            2026-12-30: "more visual"). */}
+            2026-12-30: "more visual", then "more classy": an evening
+            scene in navy, wine red and warm light). A changed drawing needs
+            a new file name, or browsers keep showing the old one. */}
         <div className="relative mb-6 overflow-hidden rounded-3xl bg-ink text-white">
-          <Image src="/cars/banner.svg" alt="" fill priority className="object-cover object-[70%_100%] sm:object-right-bottom" />
+          <Image src="/cars/header-evening.svg" alt="" fill priority className="object-cover object-[70%_100%] sm:object-right-bottom" />
           <div className="absolute inset-0 bg-gradient-to-b from-ink/75 via-ink/20 to-transparent sm:bg-gradient-to-r sm:from-ink/70 sm:via-ink/20" />
           <div className="relative px-6 pb-40 pt-7 sm:max-w-[60%] sm:px-10 sm:pb-24 sm:pt-10 lg:max-w-[45%] lg:pb-28 lg:pt-12">
             <h1 className="font-display text-[clamp(2.1rem,9vw,3.25rem)] font-bold leading-tight tracking-tight">{t("heading")}</h1>
