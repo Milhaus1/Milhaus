@@ -16,8 +16,8 @@
 //   listed a home), so every listing is self_listed now.
 //
 // Passing `existing` switches it into edit mode (/edit-listing/[id]):
-// every field starts pre-filled, current photos can be removed or added
-// to, and saving updates the rows in place — status is never touched, so
+// every field starts pre-filled, photos can be removed, added or made the
+// main picture (photo-picker.tsx), and saving updates the rows in place — status is never touched, so
 // a live listing stays live (Terry's call, 2026-11-02, matching the
 // auto-publish setup). Admin-variant edits keep the rental source picker.
 //
@@ -37,6 +37,7 @@ import { BASE_NAMES } from "@/lib/bases";
 import { CAR_BODY_TYPE_KEYS, CAR_BODY_TYPE_LABELS } from "@/lib/car-body-types";
 import { classifyFormError } from "@/lib/friendly-error";
 import { inUnit, toKm } from "@/lib/mileage";
+import { PhotoPicker, photosToSave, type PhotoSelection, type PickedPhoto } from "@/components/photo-picker";
 import { SocialPhotoNote } from "@/components/social-photo-note";
 import { CHIP_CLASS, CHIP_GAP_PX, NARROWEST_CHIP_ROW_PX } from "@/components/card-chip-row";
 import { createListingPhotoUploads, deleteRemovedListingPhotos } from "@/lib/listing-edit";
@@ -244,9 +245,12 @@ export function ListingForm({
   const [carBases, setCarBases] = useState<string[]>(
     prefill?.bases ?? (prefill?.base ? [prefill.base] : []),
   );
-  // Edit mode only — the listing's current photos, minus any the editor
-  // has clicked Remove on (Undo puts one back).
-  const [keptPhotos, setKeptPhotos] = useState<string[]>(existing?.photos ?? []);
+  // The listing's current photos (edit mode) and the ones just chosen,
+  // with the main picture marked — see src/components/photo-picker.tsx.
+  const [photoSelection, setPhotoSelection] = useState<PhotoSelection>({
+    photos: (existing?.photos ?? []).map((src) => ({ src })),
+    mainSrc: null,
+  });
   const isEdit = !!existing;
 
   const isAdminAdd = variant === "admin-add";
@@ -293,9 +297,11 @@ export function ListingForm({
       return;
     }
 
-    const files = (formData.getAll("photos") as File[]).filter((file) => file.size > 0);
+    // Main picture first: that's the order they're uploaded and saved in.
+    const chosenPhotos = photosToSave(photoSelection);
+    const files = chosenPhotos.flatMap((photo) => (photo.file ? [photo.file] : []));
     if (existing) {
-      await saveEdit(existing, formData, files);
+      await saveEdit(existing, formData, chosenPhotos, files);
       return;
     }
     const source: ListingSource = "self_listed";
@@ -431,7 +437,7 @@ export function ListingForm({
     router.refresh();
   }
 
-  async function saveEdit(listing: Listing, formData: FormData, files: File[]) {
+  async function saveEdit(listing: Listing, formData: FormData, chosenPhotos: PickedPhoto[], files: File[]) {
     const supabase = createClient();
     setProgress(t("progressSaving"));
 
@@ -458,6 +464,10 @@ export function ListingForm({
       return;
     }
 
+    // The uploaded files' addresses, each in its photo's place.
+    const uploaded = newPhotoUrls.values();
+    const photoUrls = chosenPhotos.map((photo) => (photo.file ? uploaded.next().value! : photo.src));
+
     // Saving any old housing-office listing turns it into a normal one.
     const sourceUpdate = { source: "self_listed" as ListingSource };
     const { error: listingError } = await supabase
@@ -471,7 +481,7 @@ export function ListingForm({
         bases: isCar && carBases.length > 1 ? carBases : null,
         distance_to_base: formData.get("distanceToBase") || null,
         price_eur_month: Number(formData.get("priceEurMonth")),
-        photos: [...keptPhotos, ...newPhotoUrls],
+        photos: photoUrls,
         ...socialAnswer(formData),
         ...sourceUpdate,
       })
@@ -497,7 +507,7 @@ export function ListingForm({
       return;
     }
 
-    const removed = listing.photos.filter((url) => !keptPhotos.includes(url));
+    const removed = listing.photos.filter((url) => !photoUrls.includes(url));
     if (removed.length > 0) {
       try {
         await deleteRemovedListingPhotos(listing.id, removed);
@@ -1424,55 +1434,7 @@ export function ListingForm({
 
       <p className={sectionHeadingClass}>{t("sectionPhotos")}</p>
 
-      {existing && existing.photos.length > 0 && (
-        <div>
-          <span className={labelClass}>{t("currentPhotos")}</span>
-          <div className="flex flex-wrap gap-3">
-            {existing.photos.map((url, index) => {
-              const kept = keptPhotos.includes(url);
-              return (
-                <div key={url} className="flex w-24 flex-col items-center gap-1.5">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- tiny preview thumbnails */}
-                  <img
-                    src={url}
-                    alt={t("photoNumber", { number: index + 1 })}
-                    className={`h-24 w-24 rounded-md border border-canvas-deep object-cover ${kept ? "" : "opacity-30 grayscale"}`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setKeptPhotos((prev) =>
-                        kept ? prev.filter((u) => u !== url) : existing.photos.filter((u) => u === url || prev.includes(u)),
-                      )
-                    }
-                    className={`w-full rounded-md border px-2 py-1 text-xs font-semibold ${
-                      kept
-                        ? "border-canvas-deep text-ink-soft hover:border-rust hover:text-rust"
-                        : "border-olive text-olive-deep"
-                    }`}
-                  >
-                    {kept ? t("removePhoto") : t("undoRemovePhoto")}
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      <div>
-        <label htmlFor="photos" className={labelClass}>
-          {isEdit ? t("addPhotos") : t("photos")}
-        </label>
-        <input
-          id="photos"
-          name="photos"
-          type="file"
-          accept="image/*"
-          multiple
-          className="w-full text-sm text-ink-soft file:mr-3 file:rounded-md file:border-0 file:bg-canvas-deep file:px-3 file:py-2 file:text-sm file:font-medium file:text-ink"
-        />
-      </div>
+      <PhotoPicker selection={photoSelection} onChange={setPhotoSelection} disabled={status === "submitting"} />
 
       {!isAdminAdd && <SocialPhotoNote defaultDeclined={existing?.socialOk === false} />}
 

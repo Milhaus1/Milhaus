@@ -270,7 +270,6 @@
     "submitAdminAddService": "Dienstleistung veröffentlichen",
     "successSelfListServiceTitle": "Live geschaltet!",
     "successSelfListServiceBody": "Ihre Dienstleistung ist bereits auf der Dienstleistungen-Seite live — keine Prüfung nötig.",
-    "photos": "Fotos",
     "rightsConfirmation": "Ich bestätige, dass ich zur Veröffentlichung dieser Anzeige berechtigt bin und das Recht habe, die hier angegebenen Fotos, Bilder und Kontaktdaten zu verwenden.",
     "submitSelfList": "Zuhause inserieren",
     "submitSelfListCar": "Auto inserieren",
@@ -313,11 +312,6 @@
     "successEditTitle": "Änderungen gespeichert",
     "successEditBody": "Ihr Inserat wurde aktualisiert — die Änderungen sind jetzt online.",
     "viewListing": "Inserat ansehen",
-    "currentPhotos": "Aktuelle Fotos",
-    "removePhoto": "Entfernen",
-    "undoRemovePhoto": "Rückgängig",
-    "addPhotos": "Weitere Fotos hinzufügen",
-    "photoNumber": "Foto {number}",
     "availableToNotSaved": "Alles andere wurde gespeichert, aber „Verfügbar für“ noch nicht — die Datenbank der Website braucht noch ein einmaliges Update. Danach dieses Inserat bearbeiten und die Auswahl erneut setzen.",
     "salePrice": "Kaufpreis (€)",
     "highlightHint": "★ Markieren Sie bis zu 3, die auf der Karte Ihres Inserats erscheinen (bei langen Namen weniger — die Karte hat eine Zeile).",
@@ -1499,5 +1493,18 @@
   "SocialPhotoNote": {
     "note": "Wir dürfen Ihre Fotos, den Titel, den Preis und den Ort auf Instagram und Facebook von Milhaus zeigen, um für Ihre Anzeige und Milhaus zu werben. Laden Sie nur Fotos hoch, die Sie selbst gemacht haben oder so weitergeben dürfen, ohne erkennbare Personen, die nicht zugestimmt haben. Mit dem Einstellen stimmen Sie unseren <terms>Nutzungsbedingungen</terms> zu.",
     "decline": "Meine Fotos nicht in sozialen Medien verwenden"
+  },
+  "PhotoPicker": {
+    "hint": "Tippen Sie auf das Foto, das Ihr Hauptbild sein soll. Dieses sehen alle zuerst.",
+    "photo": "Foto {number}",
+    "main": "Hauptbild",
+    "makeMain": "Als Hauptbild",
+    "remove": "Entfernen",
+    "removeNumber": "Foto {number} entfernen",
+    "undo": "Rückgängig",
+    "undoNumber": "Foto {number} zurückholen",
+    "removed": "Entfernt",
+    "add": "Fotos hinzufügen",
+    "addMore": "Weitere Fotos hinzufügen"
   }
 }
