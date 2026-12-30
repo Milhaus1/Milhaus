@@ -56,7 +56,7 @@ export default async function QuotePage({ params }: { params: Params }) {
 
         <QuoteForm
           carId={car.id}
-          carFacts={await carFacts(car, seller?.displayName ?? null, await getLocale())}
+          carFacts={await carFacts(car, seller, await getLocale())}
           service={service}
           // Not their email address.
           partners={partners.map(({ id: partnerId, name: partnerName, note, whatsapp, privacyUrl }) => ({ id: partnerId, name: partnerName, note, whatsapp, privacyUrl }))}

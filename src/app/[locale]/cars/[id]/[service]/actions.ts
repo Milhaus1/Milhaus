@@ -99,7 +99,7 @@ export async function sendQuoteRequest(_previous: FormResult, formData: FormData
       .join("");
   const table = (pairs: [string, string][]) => `<table role="presentation" style="border-collapse:collapse;font-size:14px;">${rows(pairs)}</table>`;
   const seller = await getSellerProfile(car.ownerId);
-  const facts = await carFacts(car, seller?.displayName ?? null, "en");
+  const facts = await carFacts(car, seller, "en");
 
   // In the buyer's own words, short, then the facts (the owner's side,
   // 2026-12-30). English: it goes to companies that work with Americans.

@@ -676,7 +676,8 @@
     "factFullPrice": "Endpreis inkl. Gebühren",
     "factLocation": "Ort",
     "factSeller": "Verkäufer",
-    "factLink": "Anzeige"
+    "factLink": "Anzeige",
+    "factDealer": "Händler"
   },
   "PostCarPage": {
     "heading": "Auto verkaufen",

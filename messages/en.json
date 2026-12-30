@@ -676,7 +676,8 @@
     "factFullPrice": "Out-the-door price",
     "factLocation": "Location",
     "factSeller": "Seller",
-    "factLink": "Ad"
+    "factLink": "Ad",
+    "factDealer": "Dealer"
   },
   "PostCarPage": {
     "heading": "Sell your car",
