@@ -1,6 +1,6 @@
 // src/app/[locale]/cars/[id]/[service]/actions.ts
 // Sends a buyer's request to the bank or insurer they picked, with the
-// car's details (the owner's side, 2026-12-30). Name, email and phone go
+// car's details (the owner's side, 2026-12-30). Name, age, email and phone go
 // into that one email and are stored nowhere: the lead belongs to the
 // company, not to Milhaus. Replying to the email reaches the buyer.
 
@@ -11,10 +11,9 @@ import { getTranslations } from "next-intl/server";
 import type { FormResult } from "@/components/keep-form";
 import { trySendEmail } from "@/lib/email";
 import { emailFrame, escapeHtml } from "@/lib/escape-html";
-import { getListingById } from "@/lib/listings";
-import { formatMileage } from "@/lib/mileage";
+import { getListingById, getSellerProfile } from "@/lib/listings";
+import { carFacts } from "@/lib/quote-message";
 import { getActiveQuotePartners, type QuoteService } from "@/lib/quote-partners";
-import { SITE_URL } from "@/lib/site-url";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // The form is free and needs no account, so these keep a bot from flooding
@@ -28,6 +27,12 @@ const SUBJECT: Record<QuoteService, string> = {
   cost: "Cost estimate request",
 };
 
+const ASK: Record<QuoteService, string> = {
+  finance: "I'm looking to finance this car.",
+  insurance: "I'm looking to insure this car.",
+  cost: "I'd like a cost estimate for this car.",
+};
+
 export async function sendQuoteRequest(_previous: FormResult, formData: FormData): Promise<FormResult> {
   const t = await getTranslations("QuotePage");
   const text = (name: string, max: number) => String(formData.get(name) ?? "").replace(/\s+/g, " ").trim().slice(0, max);
@@ -37,8 +42,10 @@ export async function sendQuoteRequest(_previous: FormResult, formData: FormData
   const name = text("name", 120);
   const email = text("email", 200).toLowerCase();
   const phone = text("phone", 40);
-  const message = String(formData.get("message") ?? "").trim().slice(0, 1000);
+  const age = Number(text("age", 3));
   if (name.length < 2) return { error: t("problemName") };
+  // Loans and car insurance are for adults.
+  if (!Number.isInteger(age) || age < 18 || age > 110) return { error: t("problemAge") };
   if (!/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]{2,}$/.test(email)) return { error: t("problemEmail") };
   if (phone.replace(/\D/g, "").length < 6) return { error: t("problemPhone") };
   if (formData.get("agree") !== "yes") return { error: t("problemAgree") };
@@ -83,43 +90,35 @@ export async function sendQuoteRequest(_previous: FormResult, formData: FormData
 
   const carName = [car.year, car.make, car.model].filter(Boolean).join(" ");
   const price = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(car.priceEurMonth);
-  const url = `${SITE_URL}/cars/${car.id}`;
-  const rows = (pairs: [string, string | null | undefined][]) =>
+  const rows = (pairs: [string, string][]) =>
     pairs
-      .filter(([, value]) => value)
       .map(
         ([label, value]) =>
-          `<tr><td style="padding:5px 16px 5px 0;color:#2C345E;vertical-align:top;white-space:nowrap;">${label}</td><td style="padding:5px 0;font-weight:600;">${escapeHtml(value!).replace(/\n/g, "<br>")}</td></tr>`,
+          `<tr><td style="padding:5px 16px 5px 0;color:#2C345E;vertical-align:top;white-space:nowrap;">${label}</td><td style="padding:5px 0;font-weight:600;">${escapeHtml(value)}</td></tr>`,
       )
       .join("");
-  const heading = (words: string) => `<h2 style="margin:22px 0 6px;font-size:16px;color:#101842;">${words}</h2>`;
+  const table = (pairs: [string, string][]) => `<table role="presentation" style="border-collapse:collapse;font-size:14px;">${rows(pairs)}</table>`;
+  const seller = await getSellerProfile(car.ownerId);
+  const facts = await carFacts(car, seller?.displayName ?? null, "en");
 
+  // In the buyer's own words, short, then the facts (the owner's side,
+  // 2026-12-30). English: it goes to companies that work with Americans.
   const sent = await trySendEmail({
     to: partner.email,
     replyTo: email,
     subject: `${SUBJECT[partner.service]}: ${carName}, ${price} (Milhaus)`,
     html: emailFrame(
       SUBJECT[partner.service],
-      `<p style="margin:0;">A buyer on Milhaus asked you to contact them about this car. You can reply to this email to reach them.</p>
-      ${heading("The buyer")}
-      <table role="presentation" style="border-collapse:collapse;font-size:14px;">${rows([
+      `<p style="margin:0 0 18px;font-size:16px;">Hello,<br><br>${ASK[partner.service]} Please contact me.</p>
+      ${table([
         ["Name", name],
-        ["Email", email],
+        ["Age", String(age)],
         ["Phone", phone],
-        ["Message", message],
-      ])}</table>
-      ${heading("The car")}
-      <table role="presentation" style="border-collapse:collapse;font-size:14px;">${rows([
-        ["Car", car.title || carName],
-        ["Price", price],
-        ["Year", car.year != null ? String(car.year) : null],
-        ["Mileage", car.mileageKm != null ? formatMileage(car.mileageKm, true) : null],
-        ["Transmission", car.transmission],
-        ["Spec", car.usSpec === true ? "US spec" : car.usSpec === false ? "EU spec" : null],
-        ["Location", car.city],
-      ])}</table>
-      <p style="margin:22px 0 0;"><a href="${url}" style="display:inline-block;background:#7B101A;color:#FBFAF6;padding:12px 24px;border-radius:6px;font-weight:600;text-decoration:none;">See the car</a></p>
-      <p style="margin:22px 0 0;font-size:12px;color:#2C345E;">The buyer agreed on Milhaus to be contacted by you about this request. Please use their details for this request only.</p>`,
+        ["Email", email],
+      ])}
+      <h2 style="margin:22px 0 6px;font-size:16px;color:#101842;">The car</h2>
+      ${table(facts)}
+      <p style="margin:22px 0 0;font-size:12px;color:#2C345E;">Sent through Milhaus. Reply to this email to reach the buyer, who agreed to be contacted by you about this request. Please use their details for this request only.</p>`,
     ),
   });
   if (!sent.ok) {

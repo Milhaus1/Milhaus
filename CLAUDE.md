@@ -128,7 +128,8 @@ may hire someone else to change it.
 - **Finance & insurance requests** (the owner's side, 2026-12-30): on a
   car's page, "Get pre-approved", "Get an insurance quote" and "Get a cost
   estimate" open a short form (`/cars/[id]/finance|insurance|cost`) that
-  emails the buyer's details and the car to a company from Admin → Finance &
+  emails the buyer's name, age and contact details and the ad's facts
+  (`src/lib/quote-message.ts`) to a company from Admin → Finance &
   insurance, or opens WhatsApp. A button shows only while there's a company
   for it. The buyer must tick their consent, and **who asked is never
   stored** (`quote_requests` has only counts). Milhaus gives no rates or

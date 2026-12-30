@@ -1,5 +1,5 @@
 // src/components/quote-form.tsx
-// Name, email and phone, sent to the bank or insurer someone picks for a
+// Name, age, email and phone, sent to the bank or insurer someone picks for a
 // car (the owner's side, 2026-12-30). Either Milhaus emails them, or the
 // buyer opens a WhatsApp chat with the company, already written for them;
 // then nothing passes through Milhaus at all.
@@ -20,7 +20,7 @@ const label = "mb-1.5 block font-semibold text-ink";
 const input =
   "h-12 w-full rounded-xl border border-ink-soft/30 bg-white px-3.5 text-base text-ink placeholder:text-ink-soft/60 focus:border-ink focus:outline-2 focus:outline-ink";
 
-export function QuoteForm({ carId, carLine, service, partners }: { carId: string; carLine: string; service: QuoteService; partners: Partner[] }) {
+export function QuoteForm({ carId, carFacts, service, partners }: { carId: string; carFacts: [string, string][]; service: QuoteService; partners: Partner[] }) {
   const t = useTranslations("QuotePage");
   const form = useRef<HTMLFormElement>(null);
   const [partnerId, setPartnerId] = useState(partners[0].id);
@@ -43,15 +43,10 @@ export function QuoteForm({ carId, carLine, service, partners }: { carId: string
     // itself tells the company who's writing.
     const data = new FormData(form.current!);
     const value = (name: string) => String(data.get(name) ?? "").trim();
-    const lines = [
-      t(`whatsapp_${service}`),
-      carLine,
-      value("name") && `${t("name")}: ${value("name")}`,
-      value("email") && `${t("email")}: ${value("email")}`,
-      value("phone") && `${t("phone")}: ${value("phone")}`,
-      value("message"),
-    ].filter(Boolean);
-    const href = whatsappLink(partner.whatsapp, lines.join("\n"));
+    const buyer = (["name", "age", "phone", "email"] as const).filter(value).map((field) => `${t(field)}: ${value(field)}`);
+    const facts = carFacts.map(([fact, detail]) => `${fact}: ${detail}`);
+    const message = [t(`whatsapp_${service}`), buyer.join("\n"), facts.join("\n")].filter(Boolean).join("\n\n");
+    const href = whatsappLink(partner.whatsapp, message);
     if (href) window.open(href, "_blank", "noopener,noreferrer");
   }
 
@@ -93,9 +88,15 @@ export function QuoteForm({ carId, carLine, service, partners }: { carId: string
         </div>
       )}
 
-      <div>
-        <label htmlFor="name" className={label}>{t("name")}</label>
-        <input id="name" name="name" required maxLength={120} autoComplete="name" className={input} />
+      <div className="grid grid-cols-[1fr_5.5rem] gap-4 sm:gap-5">
+        <div>
+          <label htmlFor="name" className={label}>{t("name")}</label>
+          <input id="name" name="name" required maxLength={120} autoComplete="name" className={input} />
+        </div>
+        <div>
+          <label htmlFor="age" className={label}>{t("age")}</label>
+          <input id="age" name="age" type="number" inputMode="numeric" min={18} max={110} required className={input} />
+        </div>
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
@@ -106,12 +107,6 @@ export function QuoteForm({ carId, carLine, service, partners }: { carId: string
           <label htmlFor="phone" className={label}>{t("phone")}</label>
           <input id="phone" name="phone" type="tel" required maxLength={40} autoComplete="tel" className={input} />
         </div>
-      </div>
-      <div>
-        <label htmlFor="message" className={label}>
-          {t("message")} <span className="font-normal text-ink-soft">{t("optional")}</span>
-        </label>
-        <textarea id="message" name="message" rows={3} maxLength={1000} placeholder={t("messagePlaceholder")} className={`${input} h-auto py-3`} />
       </div>
       <div className="hidden" aria-hidden="true">
         <label htmlFor="website">Website</label>

@@ -4,15 +4,15 @@
 // page of its own, not a pop-up (Charlie's rule).
 
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { QuoteForm } from "@/components/quote-form";
 import { Link } from "@/i18n/navigation";
-import { getListingById } from "@/lib/listings";
+import { getListingById, getSellerProfile } from "@/lib/listings";
 import { formatMileage } from "@/lib/mileage";
+import { carFacts } from "@/lib/quote-message";
 import { getActiveQuotePartners, isQuoteService } from "@/lib/quote-partners";
-import { SITE_URL } from "@/lib/site-url";
 
 type Params = Promise<{ id: string; service: string }>;
 
@@ -29,7 +29,7 @@ export default async function QuotePage({ params }: { params: Params }) {
   const partners = active.filter((partner) => partner.service === service);
   if (!car || car.type !== "car" || car.status !== "active" || partners.length === 0) notFound();
 
-  const t = await getTranslations("QuotePage");
+  const [t, seller] = await Promise.all([getTranslations("QuotePage"), getSellerProfile(car.ownerId)]);
   const name = [car.year, car.make, car.model].filter(Boolean).join(" ");
   const price = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(car.priceEurMonth);
 
@@ -56,7 +56,7 @@ export default async function QuotePage({ params }: { params: Params }) {
 
         <QuoteForm
           carId={car.id}
-          carLine={`${name}, ${price}, ${SITE_URL}/cars/${car.id}`}
+          carFacts={await carFacts(car, seller?.displayName ?? null, await getLocale())}
           service={service}
           // Not their email address.
           partners={partners.map(({ id: partnerId, name: partnerName, note, whatsapp, privacyUrl }) => ({ id: partnerId, name: partnerName, note, whatsapp, privacyUrl }))}
