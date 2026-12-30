@@ -162,7 +162,7 @@ export function DetailPage({
                 {priceNotes}
                 {seller && sellerName && (
                   <Link href={`/sellers/${listing.ownerId}`} className="group mt-5 flex items-center gap-3 border-t border-canvas-deep pt-5">
-                    <Avatar name={sellerName} photoUrl={seller.photoUrl} size="md" />
+                    <Avatar name={sellerName} photoUrl={seller.photoUrl} size="md" square={seller.sellerType === "business"} />
                     <span className="min-w-0">
                       <span className="block font-semibold leading-snug text-ink group-hover:underline">{sellerName}</span>
                       {seller.sellerType && (

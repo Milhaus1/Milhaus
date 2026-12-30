@@ -56,7 +56,7 @@ export function SellerCard({
   return (
     <div className="mt-8 rounded-md border border-canvas-deep bg-paper p-5">
       <div className="flex flex-wrap items-start gap-4">
-        <Avatar name={name} photoUrl={seller.photoUrl} size="md" />
+        <Avatar name={name} photoUrl={seller.photoUrl} size="md" square={seller.sellerType === "business"} />
 
         <div className="min-w-0 flex-1">
           <p className="font-body text-[0.68rem] uppercase tracking-wider text-ink-soft/75">

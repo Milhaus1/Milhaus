@@ -106,6 +106,10 @@ may hire someone else to change it.
   to them. Their ads are free (billed directly). They can only sign in once
   he allows it, and then see just their own My listings
   (`src/lib/dealers.ts`, `src/app/admin/dealers/`).
+  Logo and banner are uploaded there too (2026-12-30), made smaller in the
+  browser first (`src/components/dealer-picture-field.tsx`). Dealers' logos
+  are square with rounded corners like the businesses'; people stay round
+  (`src/components/avatar.tsx`).
 - **Cars page order** (2026-12-28): sellers are mixed at random on every
   visit, one car per seller per round, so no dealer owns the first row
   (`src/lib/mix-sellers.ts`). A visitor's favorites still come first, and
@@ -164,6 +168,7 @@ may hire someone else to change it.
   stay and one for sale. Temporary
   living had its own row from 2026-12-14. The navy button still says
   "Homes". The businesses row is headed "Services", like its button.
+  Every row's heading links to its section (2026-12-30).
 - **New look** (the owner's side, 2026-12-29): calm cards everywhere — photo
   with at most one white label (`src/components/card-photo.tsx`), price,
   name and facts as plain text; no "Available" badge. The homepage has one
@@ -218,6 +223,10 @@ may hire someone else to change it.
 - **Ads:** businesses buy spots on `/advertise` (cart + Stripe Checkout), or
   Charlie emails an itemized Stripe invoice from Admin → Ad orders. A bought
   spot's time starts when it first goes live with artwork.
+- **"New" on a home** (the owner's side, 2026-12-30): the lister ticks it,
+  and it goes by itself 7 days after the first posting (`NEW_BADGE_DAYS` in
+  `src/lib/listings.ts`). Admin's lists show when everything was posted
+  (`src/components/posted-date.tsx`).
 - **Main picture** (the owner's side, 2026-12-30): in every post and edit form
   the lister taps the photo that should be the main picture
   (`src/components/photo-picker.tsx`). It's saved first in

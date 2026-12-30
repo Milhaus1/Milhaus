@@ -14,6 +14,11 @@ import type { Listing, ListingType, OfferType } from "@/lib/types";
 // that table's PK/FK).
 export const LISTING_SELECT = "*, rental_details(*), car_details(*), product_details(*), service_details(*)";
 
+/** How long a home may say "New" after it was first posted. The lister
+ * ticks it and it used to stay for good, so homes were "New" for weeks (the
+ * owner's side, 2026-12-30). Renewing or editing doesn't start it again. */
+const NEW_BADGE_DAYS = 7;
+
 // Supabase returns snake_case columns; the app's Listing type is camelCase.
 // The type-specific fields now live on a joined details row rather than
 // directly on `row` — mapRow flattens whichever of the three is present
@@ -66,7 +71,7 @@ export function mapRow(row: Record<string, unknown>): Listing {
         : Number(details.internet_speed_mbps),
     heatType: (details.heat_type as Listing["heatType"]) ?? null,
     stoveType: (details.stove_type as Listing["stoveType"]) ?? null,
-    isNew: Boolean(details.is_new),
+    isNew: Boolean(details.is_new) && Date.now() - Date.parse(row.created_at as string) < NEW_BADGE_DAYS * 86_400_000,
     availableTo: (details.available_to as Listing["availableTo"]) ?? null,
     energyCertificateType: (details.energy_certificate_type as Listing["energyCertificateType"]) ?? null,
     energyValueKwh:
@@ -317,7 +322,8 @@ export async function getLiveListings(): Promise<Listing[]> {
     .from("listings")
     .select(LISTING_SELECT)
     .in("status", ["active", "rented"])
-    .order("status_changed_at", { ascending: false });
+    // Newest posting first, matching the "Posted" column (2026-12-30).
+    .order("created_at", { ascending: false });
 
   if (error) {
     console.error("getLiveListings failed:", error.message);

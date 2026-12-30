@@ -13,6 +13,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { approveAllEvents, approveEvent, deleteEvent, setEventCategory, toggleEventActive } from "@/app/admin/events/actions";
+import { PostedDate } from "@/components/posted-date";
 import { EventCategoryForm } from "@/components/event-category-form";
 import { firstDay, lastDay } from "@/lib/event-list";
 import { EVENT_CATEGORY_ADMIN_LABELS } from "@/lib/events";
@@ -131,6 +132,9 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                       </a>
                     )}
                     {event.description && <p className="mt-1 text-ink">{event.description}</p>}
+                    <p className="mt-1 text-sm text-ink-soft">
+                      Sent in <PostedDate at={event.createdAt} inline />
+                    </p>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <form action={approveEvent}>
@@ -159,10 +163,11 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
           <p className="text-ink-soft">None added yet.</p>
         ) : (
           <div className="overflow-x-auto rounded-md border border-canvas-deep bg-paper">
-            <table className="w-full min-w-[900px] border-collapse text-sm">
+            <table className="w-full min-w-[1000px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-canvas-deep text-left font-mono text-xs uppercase tracking-wider text-ink-soft/75">
                   <th className="px-4 py-3 font-medium">Title</th>
+                  <th className="px-4 py-3 font-medium">Added</th>
                   <th className="px-4 py-3 font-medium">Organizer</th>
                   <th className="px-4 py-3 font-medium">Category</th>
                   <th className="px-4 py-3 font-medium">City / base</th>
@@ -175,6 +180,9 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                 {events.map((event) => (
                   <tr key={event.id} className="border-b border-canvas-deep last:border-0">
                     <td className="px-4 py-3 font-medium text-ink">{event.title}</td>
+                    <td className="px-4 py-3">
+                      <PostedDate at={event.createdAt} />
+                    </td>
                     <td className="px-4 py-3 text-ink-soft">{event.organizerName}</td>
                     <td className="px-4 py-3">
                       <EventCategoryForm

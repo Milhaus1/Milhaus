@@ -19,6 +19,7 @@ import {
   relistListing,
   setFeatured,
 } from "@/app/admin/actions";
+import { PostedDate } from "@/components/posted-date";
 import { TakedownForm } from "@/components/takedown-form";
 import { getOpenReports } from "@/lib/listing-reports";
 import { getArchivedListings, getLiveListings, getPendingListings } from "@/lib/listings";
@@ -298,8 +299,7 @@ export default async function AdminPage() {
                           </>
                         )}
                         <span className="text-ink-soft">
-                          Submitted{" "}
-                          {dateFormatter.format(new Date(listing.createdAt))}
+                          Submitted <PostedDate at={listing.createdAt} inline />
                         </span>
                       </div>
                     </div>
@@ -365,10 +365,11 @@ export default async function AdminPage() {
             <p className="text-sm text-ink-soft">Nothing live yet.</p>
           ) : (
             <div className="overflow-x-auto rounded-md border border-canvas-deep bg-paper">
-              <table className="w-full min-w-[640px] border-collapse text-sm">
+              <table className="w-full min-w-[740px] border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-canvas-deep text-left font-mono text-xs uppercase tracking-wider text-ink-soft/75">
                     <th className="px-4 py-3 font-medium">Listing</th>
+                    <th className="px-4 py-3 font-medium">Posted</th>
                     <th className="px-4 py-3 font-medium">Price</th>
                     <th className="px-4 py-3 font-medium">Views</th>
                     <th className="px-4 py-3 font-medium">Status</th>
@@ -397,6 +398,9 @@ export default async function AdminPage() {
                           {listing.base ? ` · ${listing.base}` : ""}
                         </p>
                         <p className="text-xs text-ink-soft/70">{posterNameById.get(listing.ownerId) ?? "Unknown"}</p>
+                      </td>
+                      <td className="px-4 py-3">
+                        <PostedDate at={listing.createdAt} />
                       </td>
                       <td className="px-4 py-3 font-mono">
                         {formatListingPrice(listing)}
@@ -501,10 +505,11 @@ export default async function AdminPage() {
             <p className="text-sm text-ink-soft">Nothing archived.</p>
           ) : (
             <div className="overflow-x-auto rounded-md border border-canvas-deep bg-paper">
-              <table className="w-full min-w-[640px] border-collapse text-sm">
+              <table className="w-full min-w-[740px] border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-canvas-deep text-left font-mono text-xs uppercase tracking-wider text-ink-soft/75">
                     <th className="px-4 py-3 font-medium">Listing</th>
+                    <th className="px-4 py-3 font-medium">Posted</th>
                     <th className="px-4 py-3 font-medium">Price</th>
                     <th className="px-4 py-3 font-medium">Views</th>
                     <th className="px-4 py-3 font-medium">Archived</th>
@@ -528,6 +533,9 @@ export default async function AdminPage() {
                           {listing.base ? ` · ${listing.base}` : ""}
                         </p>
                         <p className="text-xs text-ink-soft/70">{posterNameById.get(listing.ownerId) ?? "Unknown"}</p>
+                      </td>
+                      <td className="px-4 py-3">
+                        <PostedDate at={listing.createdAt} />
                       </td>
                       <td className="px-4 py-3 font-mono">
                         {formatListingPrice(listing)}

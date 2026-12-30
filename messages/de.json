@@ -296,7 +296,7 @@
     "saveFailed": "Das Angebot konnte nicht gespeichert werden.",
     "photoUploadFailed": "Foto-Upload fehlgeschlagen: {message}",
     "lowMileageLabel": "Als niedrige Laufleistung markieren",
-    "isNewLabel": "Als neues Angebot markieren",
+    "isNewLabel": "Als neues Angebot markieren (in den ersten 7 Tagen sichtbar)",
     "sectionBasics": "Grundlagen",
     "sectionVehicleDetails": "Fahrzeugdetails",
     "sectionItemDetails": "Artikeldetails",
