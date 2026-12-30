@@ -27,6 +27,7 @@
 //     needs Charlie's sign-off or a professional translation, not a
 //     generated guess.
 
+// 2026-12-30: 2.10 (finance and insurance requests).
 // 2026-12-29: 2.9 (Google map on event pages), 2.8 (photos on Instagram and Facebook), 2.7, 9.4 and wording in 3.1, 4.4, 6.1, 8.1, 9.2 and 9.3 were
 // added for email alerts, saved searches and the "my base" cookie. Drafted
 // by Claude; the owner was told to have it checked before it goes live.
@@ -76,6 +77,7 @@ const SECTIONS: Section[] = [
       "2.7. Saved ads and email alerts: if you are signed in, we store the ads you mark with the heart, the searches you ask us to email you about, when you asked, the language for the emails, which ads we have already told you about, and the date of the last email.",
       "2.8. Social media: unless you decline when posting, we may show the photos, title, price and town of your listing on Milhaus's own Instagram and Facebook pages to advertise it and Milhaus (see section 12 of the Terms). We store your answer and when you gave it. What we post there is also processed by Meta Platforms Ireland Ltd. under its own privacy policy. The legal bases are the permission you give under the Terms (Art. 6(1)(b)) and our legitimate interest in advertising (Art. 6(1)(f)). You can object at any time by editing your listing or emailing info@milhaus.de; we then delete our posts.",
       "2.9. Maps: an event's page can show a map from Google Maps. It loads only when you click \"Show map\"; by clicking you agree (Art. 6(1)(a)) that your IP address and technical details of your browser are sent to Google Ireland Ltd., which may also process them in the USA under its own privacy policy. We don't store your click, so you are asked again on the next page.",
+      "2.10. Finance and insurance requests: on a car's page you can ask a bank or insurance company to contact you. When you send the form, we email your name, age, email address, phone number and the car's details to the one company you chose, at your request and with your consent (Art. 6(1)(a) and (b)). We don't keep these details. We only record that a request was sent, together with a code made from your email address that prevents misuse. The email passes through our email provider (Resend). From then on the company is responsible for your data under its own privacy policy, and you can withdraw your consent there at any time. If you choose WhatsApp instead, you write to the company directly and we receive nothing.",
     ],
   },
   {
