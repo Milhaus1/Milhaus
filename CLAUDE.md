@@ -117,7 +117,8 @@ may hire someone else to change it.
   A visitor can also sort by price, newest ad, year or mileage
   (2026-12-29, `src/lib/sort-cars.ts`); then that order alone counts.
 - **Cars page filters** (the owner's side, 2026-12-30): a drawn header,
-  types as picture tiles (`public/cars/`), one bar with "New & used | New |
+  types as navy tiles with a cream side view
+  (`src/components/car-type-icon.tsx`), one bar with "New & used | New |
   Used", and no "Apply": every choice works at once, shows as a chip and
   lives in the address (`src/components/cars-grid.tsx`). A car that doesn't
   say new or used counts as used. Dealers often send no body type, so
@@ -204,10 +205,11 @@ may hire someone else to change it.
 - **Events page** (the owner's side, 2026-12-29): a list by day.
   Longer than 7 days = "Running all season", not in the daily list; a shorter
   one is listed once, on its first day. Time of day is optional
-  (`time_known`). Rules: `src/lib/event-list.ts`. Tidy but
-  colorful (both the owner's side's wish): types are picture tiles in their
-  own color, every event shows its photo or our drawing for its type
-  (`public/events/`), other filters sit in one bar. "Add your event" appears
+  (`time_known`). Rules: `src/lib/event-list.ts`. Color is only
+  a marker for the type (2026-12-30, "less like a kindergarten"): navy tiles
+  with a cream pictogram and a colored edge, the same color as dots in the
+  month calendar (`src/components/event-calendar.tsx`) and as the frame of
+  each event's picture (`src/components/event-icon.tsx`); other filters sit in one bar. "Add your event" appears
   once, in the header, and never says "free". An event with a place has a
   Google map that loads only after a tap (`src/components/event-map.tsx`).
   An event's page must look right with only title, date, place and link. "Add your event"

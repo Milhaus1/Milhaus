@@ -14,13 +14,13 @@ import { notFound } from "next/navigation";
 import { DetailIconSvg, type DetailIcon } from "@/components/detail-layout";
 import { EventMap } from "@/components/event-map";
 import { LightboxTrigger } from "@/components/photo-lightbox";
+import { EventIcon } from "@/components/event-icon";
 import { PostSections } from "@/components/post-sections";
 import { ShareButton } from "@/components/share-button";
 import { Link } from "@/i18n/navigation";
 import { isNearBase, DEFAULT_RADIUS_KM } from "@/lib/bases";
 import { dayCount, eventHours, firstDay, lastDay } from "@/lib/event-list";
 import { eventDay } from "@/lib/event-times";
-import { EVENT_ICONS } from "@/lib/events";
 import { getActiveEvents, getEvent } from "@/lib/events-queries";
 import { jsonLdHtml, pageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site-url";
@@ -179,18 +179,7 @@ export default async function EventDetailPage({ params }: { params: Params }) {
                   <Image src={mainPhoto} alt={event.title} fill sizes="(min-width: 768px) 420px, 100vw" className="object-contain" priority />
                 </LightboxTrigger>
               ) : (
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={0.9}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="absolute -bottom-10 -right-6 h-64 w-64 text-white/[0.09]"
-                  aria-hidden="true"
-                >
-                  <path d={EVENT_ICONS[event.category ?? "other"]} />
-                </svg>
+                <EventIcon category={event.category} className="absolute -bottom-10 -right-6 h-64 w-64 text-white/[0.09]" />
               )}
             </div>
           </header>

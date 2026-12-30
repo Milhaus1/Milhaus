@@ -5,8 +5,8 @@
 // This has the text to give Claude, reads what comes back and finds events
 // that are already on the site.
 //
-// No pictures in the file on purpose: the site shows its own drawing for
-// each type (src/lib/events.ts), while photos from the web belong to
+// No pictures in the file on purpose: the site shows its own pictogram for
+// each type (src/components/event-icon.tsx), while photos from the web belong to
 // someone. A photo we may use can be added in Admin → Events → Edit.
 //
 // No database imports, so the upload page (a browser component) can use it.
@@ -28,6 +28,8 @@ const TYPE_WORDS: Record<string, EventCategory> = {
   culture: "culture",
   show: "culture",
   community: "community",
+  party: "party",
+  nightlife: "party",
   outdoors: "sports",
   sports: "sports",
   food: "food",
@@ -39,14 +41,14 @@ export const CLAUDE_INSTRUCTIONS = `Find upcoming events for Americans living in
 
 WHERE: up to about 50 km around these U.S. bases: ${BASE_NAMES.join(", ")}.
 WHEN: from today through the next 6 weeks.
-WHAT: fests and markets, family and kids events, concerts and shows, community events, outdoor activities and sports, food and drink. Aim for 3 to 5 good events per base. Choose events that are easy to enjoy without speaking German.
+WHAT: fests and markets, family and kids events, concerts and shows, parties and nightlife, community events, outdoor activities and sports, food and drink. Aim for 3 to 5 good events per base. Choose events that are easy to enjoy without speaking German.
 
 RULES
 - Search the web. Use official pages only: the organizer, the town or the tourist office.
 - Open the page of every event and check that the date is for this year's event. If you can't confirm the date, the town and the link, leave the event out. Never guess.
 - Write everything in English and in your own words: one to three short sentences. Don't copy text from the page.
 - No pictures and no links to pictures. The website adds a fitting picture by itself.
-- No political events, no private parties, nothing for adults only.
+- No political events, no private parties, nothing sexual. A club night or bar event for 18+ is fine: say the age limit in "goodToKnow".
 - Never say or suggest that an event is approved or recommended by the U.S. military or the Housing Office.
 - List each event once. If it runs for several days or weeks, give the first and the last day.
 
@@ -73,7 +75,7 @@ OUTPUT: one file called milhaus-events.json that contains only this, with no oth
   ]
 }
 
-- "type" is one of: festival (fests and markets), family, music (concerts, shows, art, theater), community, outdoors (outdoor activities and sports), food, other.
+- "type" is one of: festival (fests and markets), family, music (concerts, shows, art, theater), party (club nights, karaoke, bar events), community, outdoors (outdoor activities and sports), food, other.
 - "base" is the nearest one, spelled exactly as in the list above.
 - Dates are YYYY-MM-DD. Times are 24-hour German time, HH:MM.
 - Needed for every event: title, type, startDate, city, base, link, description. If you don't know one of the others, leave that line out.`;

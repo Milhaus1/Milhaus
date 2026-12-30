@@ -59,6 +59,3 @@ export function bodyTypeOf(car: { bodyType: string | null; make: string | null; 
   }
   return null;
 }
-
-/** Our own drawing of a type (public/cars/), no photo rights involved. */
-export const bodyTypePicture = (type: CarBodyTypeKey) => `/cars/${type}.svg`;
