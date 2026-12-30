@@ -270,7 +270,6 @@
     "submitAdminAddService": "Publish service",
     "successSelfListServiceTitle": "You're live!",
     "successSelfListServiceBody": "Your service is already live on the Services page — no review needed.",
-    "photos": "Photos",
     "rightsConfirmation": "I confirm I have the right to post this listing, and the right to use the photos, images, and contact information I'm submitting here.",
     "submitSelfList": "Post home",
     "submitSelfListCar": "Post car ad",
@@ -313,11 +312,6 @@
     "successEditTitle": "Changes saved",
     "successEditBody": "Your listing has been updated — the changes are live now.",
     "viewListing": "View listing",
-    "currentPhotos": "Current photos",
-    "removePhoto": "Remove",
-    "undoRemovePhoto": "Undo",
-    "addPhotos": "Add more photos",
-    "photoNumber": "Photo {number}",
     "availableToNotSaved": "Everything else was saved, but \"Available to\" couldn't be yet — the site's database still needs a one-time update. Once that's done, edit this listing and set it again.",
     "salePrice": "Asking price (€)",
     "highlightHint": "★ Star up to 3 to show on your listing's card (fewer if the names are long — the card has one line).",
@@ -1499,5 +1493,18 @@
   "SocialPhotoNote": {
     "note": "We may show your photos, title, price and town on Milhaus's Instagram and Facebook to advertise your ad and Milhaus. Only upload photos you took or may share this way, without recognizable people who haven't agreed. By posting, you agree to our <terms>Terms</terms>.",
     "decline": "Don't use my photos on social media"
+  },
+  "PhotoPicker": {
+    "hint": "Tap the photo you want as your main picture. It's the one people see first.",
+    "photo": "Photo {number}",
+    "main": "Main picture",
+    "makeMain": "Make main picture",
+    "remove": "Remove",
+    "removeNumber": "Remove photo {number}",
+    "undo": "Undo",
+    "undoNumber": "Put photo {number} back",
+    "removed": "Removed",
+    "add": "Add photos",
+    "addMore": "Add more photos"
   }
 }

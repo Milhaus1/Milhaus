@@ -218,6 +218,10 @@ may hire someone else to change it.
 - **Ads:** businesses buy spots on `/advertise` (cart + Stripe Checkout), or
   Charlie emails an itemized Stripe invoice from Admin → Ad orders. A bought
   spot's time starts when it first goes live with artwork.
+- **Main picture** (the owner's side, 2026-12-30): in every post and edit form
+  the lister taps the photo that should be the main picture
+  (`src/components/photo-picker.tsx`). It's saved first in
+  `listings.photos`; the first photo is the main one everywhere.
 - **Photo uploads go through the server** (signed upload URLs or the
   service-role client after an ownership check). The live `listing-photos`
   storage policy refuses users' direct uploads.
