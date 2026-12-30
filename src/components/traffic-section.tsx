@@ -2,7 +2,8 @@
 // "Your traffic" on My listings (2026-12-28, from the mockup the owner's
 // side approved): views and contact clicks in total, per button and per
 // ad, for the last 7 or 30 days. The same for every seller, whatever they
-// post. Only ever shows the signed-in seller's own ads.
+// post. Also a dealer's report behind a private link (2026-12-30, see
+// traffic-report/[token]/page.tsx).
 
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -65,9 +66,19 @@ function AdTable({ ads, traffic }: { ads: TrafficAd[]; traffic: SellerTraffic })
   );
 }
 
-export function TrafficSection({ traffic, ads }: { traffic: SellerTraffic; ads: TrafficAd[] }) {
+export function TrafficSection({
+  traffic,
+  ads,
+  path = "/my-listings",
+}: {
+  traffic: SellerTraffic;
+  ads: TrafficAd[];
+  /** The page it's on, for the 7 | 30 days switch. */
+  path?: string;
+}) {
   const t = useTranslations("Traffic");
-  const format = new Intl.NumberFormat(useLocale()).format;
+  const locale = useLocale();
+  const format = new Intl.NumberFormat(locale).format;
   const { totals, previous, days } = traffic;
   const clicks = contactClicks(totals);
   const sorted = [...ads].sort((a, b) => {
@@ -86,7 +97,7 @@ export function TrafficSection({ traffic, ads }: { traffic: SellerTraffic; ads: 
           {TRAFFIC_PERIODS.map((period) => (
             <Link
               key={period}
-              href={`/my-listings?traffic=${period}`}
+              href={`${path}?traffic=${period}`}
               scroll={false}
               aria-current={period === days ? "true" : undefined}
               className={`rounded-md border border-ink px-4 py-2.5 text-sm font-semibold ${
@@ -120,6 +131,11 @@ export function TrafficSection({ traffic, ads }: { traffic: SellerTraffic; ads: 
           </div>
         ))}
       </dl>
+      {traffic.startedOn && (
+        <p className="mt-3 text-sm font-semibold text-ink-soft">
+          {t("startedOn", { date: new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(traffic.startedOn)) })}
+        </p>
+      )}
       <p className="mt-3 text-sm text-ink-soft">{t("explain")}</p>
       {totals.views === 0 && clicks === 0 && <p className="mt-1 text-sm font-semibold text-ink-soft">{t("empty")}</p>}
 

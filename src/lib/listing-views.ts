@@ -14,10 +14,14 @@
 // wants sellers to trust as "how many people have looked" — not "how
 // many times I've refreshed this page myself."
 
+import { headers } from "next/headers";
+import { isBot } from "@/lib/bots";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function recordListingView(listingId: string, viewerId: string | null, ownerId: string): Promise<void> {
   if (viewerId === ownerId) return;
+  // Search engines and link previews aren't people (2026-12-30).
+  if (isBot((await headers()).get("user-agent"))) return;
   const admin = createAdminClient();
   const { error } = await admin.rpc("increment_listing_view_count", { listing_id: listingId });
   if (error) console.error("recordListingView failed:", error.message);

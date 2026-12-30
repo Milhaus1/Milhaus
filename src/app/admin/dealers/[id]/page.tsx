@@ -6,17 +6,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { moveCars, saveFeed, setSignIn, takeCarsOffline, updateDealer, updateSocialNote } from "@/app/admin/dealers/actions";
+import { moveCars, saveFeed, setReportLink, setSignIn, takeCarsOffline, updateDealer, updateSocialNote } from "@/app/admin/dealers/actions";
 import { Avatar } from "@/components/avatar";
 import { adminButtonClass, adminInputClass } from "@/components/dealer-form-styles";
+import { CopyLinkButton } from "@/components/copy-link-button";
 import { DealerFields } from "@/components/dealer-form";
 import { RefreshWhileRunning } from "@/components/refresh-while-running";
 import type { ImportResult } from "@/lib/car-feed-import";
 import { getDealer } from "@/lib/dealers";
 import { isAdminRole } from "@/lib/roles";
+import { SITE_URL } from "@/lib/site-url";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { contactClicks, getSellerTraffic } from "@/lib/traffic";
+import { whatsappLink } from "@/lib/whatsapp";
 
 // "Save and import now" runs in the background of this page's request.
 export const maxDuration = 300;
@@ -116,13 +119,17 @@ export default async function AdminDealerPage({ params, searchParams }: { params
   // eslint-disable-next-line react-hooks/purity -- server component, rendered per request
   const soon = new Date(Date.now() + SOON_MS).toISOString();
   const liveAds = () => supabase.from("listings").select("id", { count: "exact", head: true }).eq("owner_id", id).eq("status", "active");
-  const [{ count: live }, { count: runningOut }, traffic, { data: account }, sources] = await Promise.all([
+  const [{ count: live }, { count: runningOut }, traffic, { data: account }, sources, { data: report }] = await Promise.all([
     liveAds(),
     liveAds().lte("expires_at", soon),
     getSellerTraffic(id, 30),
     admin.auth.admin.getUserById(id),
     accountsWithLoadedCars(id),
+    admin.from("dealers").select("report_token").eq("id", id).maybeSingle(),
   ]);
+  const reportUrl = report?.report_token ? `${SITE_URL}/traffic-report/${report.report_token}` : null;
+  const reportMessage = `Hello, here you can see how often your cars are viewed on Milhaus and how often buyers contact you: ${reportUrl}`;
+  const reportWhatsapp = whatsappLink(dealer.contactWhatsapp ?? dealer.contactPhone, reportMessage);
   const signInEmail = account?.user?.email ?? dealer.contactEmail;
 
   return (
@@ -276,6 +283,50 @@ export default async function AdminDealerPage({ params, searchParams }: { params
               Save profile
             </button>
           </form>
+        </Section>
+
+        <Section title="Traffic report for the dealer">
+          <p className="mb-3 max-w-[65ch] text-sm text-ink-soft">
+            A private page with the views and contact clicks on their ads, always up to date. They need no sign-in, just the
+            link. Nothing is sent by itself: you decide when they get it.
+          </p>
+          {reportUrl ? (
+            <>
+              <p className="mb-3 break-all rounded-md border border-canvas-deep bg-canvas/40 p-3 text-sm text-ink">{reportUrl}</p>
+              <div className="flex flex-wrap items-center gap-3">
+                <CopyLinkButton url={reportUrl} label="Copy link" className={adminButtonClass} />
+                <a href={reportUrl} target="_blank" rel="noopener noreferrer" className={quietButton}>
+                  Open report
+                </a>
+                {reportWhatsapp && (
+                  <a href={reportWhatsapp} target="_blank" rel="noopener noreferrer" className={quietButton}>
+                    Send by WhatsApp
+                  </a>
+                )}
+                {dealer.contactEmail && (
+                  <a href={`mailto:${dealer.contactEmail}?subject=${encodeURIComponent("Your traffic on Milhaus")}&body=${encodeURIComponent(reportMessage)}`} className={quietButton}>
+                    Send by email
+                  </a>
+                )}
+              </div>
+              <form action={setReportLink} className="mt-4 flex flex-wrap gap-3">
+                <input type="hidden" name="id" value={id} />
+                <button type="submit" name="then" value="new" className="text-sm font-semibold text-ink-soft underline hover:text-ink">
+                  Make a new link (the old one stops working)
+                </button>
+                <button type="submit" name="then" value="off" className="text-sm font-semibold text-ink-soft underline hover:text-rust">
+                  Turn the link off
+                </button>
+              </form>
+            </>
+          ) : (
+            <form action={setReportLink}>
+              <input type="hidden" name="id" value={id} />
+              <button type="submit" name="then" value="new" className={adminButtonClass}>
+                Create report link
+              </button>
+            </form>
+          )}
         </Section>
 
         <Section title="Dealer's own sign-in">

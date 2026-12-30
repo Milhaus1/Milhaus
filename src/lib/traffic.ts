@@ -4,6 +4,7 @@
 // and the reads; counting is TrafficTracker → /api/track →
 // record_traffic() (see the 20261228120000_add_traffic_counter migration).
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 
 export const TRAFFIC_EVENTS = ["view", "whatsapp", "email", "phone", "website"] as const;
@@ -28,6 +29,8 @@ export function contactClicks(counts: TrafficCounts): number {
 
 export type SellerTraffic = {
   days: TrafficPeriod;
+  /** The first counted day, while that's less than `days` ago. */
+  startedOn: string | null;
   totals: TrafficCounts;
   /** The same number of days before, or null while counting hasn't been
    * running long enough to compare. */
@@ -58,8 +61,9 @@ function add(a: TrafficCounts, b: TrafficCounts): TrafficCounts {
 
 /** Null if it can't be read, e.g. before the migration has run: the page
  * then simply leaves the section out. */
-export async function getSellerTraffic(ownerId: string, days: TrafficPeriod): Promise<SellerTraffic | null> {
-  const supabase = await createClient();
+export async function getSellerTraffic(ownerId: string, days: TrafficPeriod, client?: SupabaseClient): Promise<SellerTraffic | null> {
+  // `client`: the service-role one, for a dealer's report link only.
+  const supabase = client ?? (await createClient());
   const [{ data, error }, { data: first }] = await Promise.all([
     supabase.rpc("traffic_per_ad", { p_owner: ownerId, p_days: days }),
     supabase.from("traffic_daily").select("day").order("day").limit(1),
@@ -74,6 +78,7 @@ export async function getSellerTraffic(ownerId: string, days: TrafficPeriod): Pr
   const comparable = countingSince !== null && Date.now() - countingSince >= 2 * days * 24 * 60 * 60 * 1000;
   return {
     days,
+    startedOn: countingSince !== null && Date.now() - countingSince < days * 24 * 60 * 60 * 1000 ? (first![0].day as string) : null,
     totals: [...byAd.values()].reduce(add, NO_TRAFFIC),
     previous: comparable
       ? {

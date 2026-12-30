@@ -46,8 +46,10 @@ export default async function AdminTrafficPage({ searchParams }: { searchParams:
         <h1 className="mb-1 font-display text-3xl font-semibold text-ink">Traffic</h1>
         <p className="mb-6 max-w-[65ch] text-ink-soft">
           How often each seller&apos;s ads were viewed, and how often someone tapped a contact button. A click doesn&apos;t
-          show whether they sent a message. Only visitors who accepted the cookie banner are counted, so the real numbers are
-          higher. Visits by the seller or by admins don&apos;t count.
+          show whether they sent a message. Not counted: search engines, visitors who declined on the cookie banner, and visits by
+          the seller or by admins. One person opening three ads is three views. Until December 30, 2026 only visitors who had
+          accepted the cookie banner were counted, so earlier numbers are too low. The &quot;Views&quot; in the listings on the
+          main Admin page are something else: the total since the ad was posted, which until then included search engines.
         </p>
         <div className="mb-5 flex gap-2">
           {TRAFFIC_PERIODS.map((period) => (
