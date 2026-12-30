@@ -22,6 +22,7 @@ import {
   toggleBusinessActive,
   toggleBusinessFeatured,
 } from "@/app/admin/businesses/actions";
+import { PostedDate } from "@/components/posted-date";
 import { BUSINESS_CATEGORY_LABELS, type BusinessCategoryKey } from "@/lib/businesses";
 import { getAllBusinesses } from "@/lib/businesses-queries";
 import { isAdminRole } from "@/lib/roles";
@@ -105,10 +106,11 @@ export default async function AdminBusinessesPage({
           <p className="text-ink-soft">None added yet.</p>
         ) : (
           <div className="overflow-x-auto rounded-md border border-canvas-deep bg-paper">
-            <table className="w-full min-w-[800px] border-collapse text-sm">
+            <table className="w-full min-w-[900px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-canvas-deep text-left font-mono text-xs uppercase tracking-wider text-ink-soft/75">
                   <th className="px-4 py-3 font-medium">Name</th>
+                  <th className="px-4 py-3 font-medium">Added</th>
                   <th className="px-4 py-3 font-medium">Category</th>
                   <th className="px-4 py-3 font-medium">City / base</th>
                   <th className="px-4 py-3 font-medium">Rating</th>
@@ -122,6 +124,9 @@ export default async function AdminBusinessesPage({
                   <Fragment key={b.id}>
                   <tr className="border-b border-canvas-deep last:border-0">
                     <td className="px-4 py-3 font-medium text-ink">{b.name}</td>
+                    <td className="px-4 py-3">
+                      <PostedDate at={b.createdAt} />
+                    </td>
                     <td className="px-4 py-3 text-ink-soft">
                       {BUSINESS_CATEGORY_LABELS[b.category as BusinessCategoryKey]}
                     </td>

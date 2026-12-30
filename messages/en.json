@@ -296,7 +296,7 @@
     "saveFailed": "Could not save the listing.",
     "photoUploadFailed": "Photo upload failed: {message}",
     "lowMileageLabel": "Mark as Low Mileage",
-    "isNewLabel": "Mark as a New listing",
+    "isNewLabel": "Mark as a New listing (shown for the first 7 days)",
     "sectionBasics": "Basics",
     "sectionVehicleDetails": "Vehicle details",
     "sectionItemDetails": "Item details",
