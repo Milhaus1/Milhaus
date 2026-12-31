@@ -1,46 +1,69 @@
 // src/components/listings-grid.tsx
-// The "Open right now" section — the Unified Category UX spec's top
-// filter bar (Base / Category Specifics / Price / Features dropdown
-// clusters, a keyword box, and an explicit Apply Filters button) plus
-// the listing grid. Each dropdown cluster holds its own *pending*
-// selections locally; nothing actually re-filters the grid until Apply
-// is clicked — that's the one behavioral difference from the single
-// "Filters" dropdown this replaced, which applied each checkbox
-// instantly. Keyword search is the exception: it filters live, since
-// gating a text box behind a button click isn't how search boxes work
-// anywhere else on this site.
+// The Homes page below its heading: one bar with For rent | For sale |
+// Temporary and the filters, then the homes.
 //
-// Filter state lives in the URL (?base=...&bedrooms=...) once Applied —
-// useListingFilters is the read/write logic for that "applied" layer.
+// Rebuilt like the Cars page on 2026-12-31 (the owner's side). Before, it
+// was four small drop-down buttons with pictograms and an "Apply Filters"
+// button (the "Unified Category UX" spec). Now every choice works at once,
+// shows as a chip that can be taken off, and is kept in the address, the
+// only place filters live: coming back from a home shows the same list.
+// The shared pieces are in src/components/filter-parts.tsx.
 //
 // Base (Terry's ask, 2026-11-25): a home counts as "near" a picked base
 // when it's within 30 or 50 km of it (the visitor's choice, 50 by
 // default), or when its lister picked that base — see isNearBase in
 // src/lib/bases.ts. With a base picked, the nearest homes come first.
 //
-// On the Temporary living tab (2026-11-25) the Specifics cluster also
-// asks how many guests, and prices are per night — the Price filter
-// compares the same number, so it just works on nightly prices there.
+// Prices are per night on the Temporary tab (2026-11-25), which also asks
+// how many guests. Switching tabs keeps base, bedrooms and features, not
+// the price: a rent isn't a sale price.
 
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { FilterBar } from "@/components/filter-bar";
-import { FilterCheckboxList } from "@/components/filter-checkbox-list";
 import { FilterCluster } from "@/components/filter-cluster";
+import {
+  CheckRow,
+  DraftInput,
+  type FilterChip,
+  FilterChips,
+  filterField,
+  FilterSelect,
+  MoreFiltersButton,
+  PriceChoice,
+  type PriceStep,
+  SortSelect,
+  toggle,
+  writeParams,
+} from "@/components/filter-parts";
 import { ListingCard } from "@/components/listing-card";
-import { PriceRangeFields } from "@/components/price-range-fields";
 import { RadiusChoice } from "@/components/radius-choice";
 import { SaveAlertButton } from "@/components/save-alert-button";
-import { SearchNoResultsAlert } from "@/components/search-no-results-alert";
 import { Link } from "@/i18n/navigation";
 import { AMENITY_KEYS, type AmenityKey } from "@/lib/amenities";
 import { BASE_NAMES, DEFAULT_RADIUS_KM, nearestKm } from "@/lib/bases";
+import { isPriceOnRequest } from "@/lib/home-price";
 import { firstPhotoIndices } from "@/lib/priority-indices";
-import { cleanFilters, matchesFilters, type SearchFilters } from "@/lib/saved-search";
+import { AVAILABLE_TO_FILTER_KEYS, cleanFilters, homeFiltersFrom, matchesFilters, searchPath, type SearchFilters } from "@/lib/saved-search";
+import { HOME_SORTS, isHomeSort, sortHomes } from "@/lib/sort-homes";
 import type { Listing, OfferType } from "@/lib/types";
-import { AVAILABLE_TO_FILTER_KEYS, type AvailableToFilterKey, useListingFilters } from "@/lib/use-listing-filters";
+
+const TABS = ["rent", "sale", "temporary"] as const;
+const TAB_LABELS = { rent: "tabRent", sale: "tabSale", temporary: "tabTemporary" } as const;
+
+// Quick choices; any other price can be typed.
+const upTo = (...prices: number[]): PriceStep[] => [...prices.map((priceMax) => ({ priceMax })), { priceMin: prices[prices.length - 1] }];
+const PRICE_STEPS: Record<OfferType, PriceStep[]> = {
+  rent: upTo(1_000, 1_500, 2_000, 2_500, 3_000),
+  sale: upTo(300_000, 400_000, 500_000, 700_000, 1_000_000),
+  temporary: upTo(75, 100, 150, 200, 300),
+};
+const PRICE_ARROW: Record<OfferType, number> = { rent: 50, sale: 10_000, temporary: 5 };
+const GUESTS = [2, 3, 4, 5, 6, 8];
+
+const euros = new Intl.NumberFormat("en-US", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
 const PHOTO_GRADIENTS = [
   "linear-gradient(135deg,#D8C9A8,#A9AE83)",
@@ -71,11 +94,11 @@ function PlaceholderCard({ variant, offer }: { variant: 0 | 1 | 2; offer: OfferT
   const { heading, body, ctaLabel, ctaHref } = content[variant];
 
   return (
-    <div className="flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-md border border-dashed border-canvas-deep bg-canvas/40 p-6 text-center">
+    <div className="flex min-h-[260px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-ink/25 p-6 text-center">
       <p className="font-display text-base font-semibold text-ink">{heading}</p>
       <p className="text-sm text-ink-soft">{body}</p>
       {ctaHref && (
-        <Link href={ctaHref} className="mt-2 text-sm font-semibold text-olive-deep hover:underline">
+        <Link href={ctaHref} className="mt-2 text-sm font-semibold text-brass hover:underline">
           {ctaLabel} →
         </Link>
       )}
@@ -85,312 +108,254 @@ function PlaceholderCard({ variant, offer }: { variant: 0 | 1 | 2; offer: OfferT
 
 export function ListingsGrid({
   listings,
+  counts,
   favoriteIds,
-  initialQuery = "",
+  basePicker,
   offer = "rent",
 }: {
+  /** Only this tab's homes. */
   listings: Listing[];
-  /** Which Homes tab this is — the page already passes only that tab's
-   * homes. Changes where "List your home" links go, hides Available to
-   * and Pet friendly for sale, and adds Guests for temporary living. */
-  offer?: OfferType;
+  /** How many homes each tab has. */
+  counts: Record<OfferType, number>;
   /** null = signed-out visitor (empty hearts that lead to sign-in); array (possibly
    * empty) = signed in, these listing IDs are favorited. */
   favoriteIds: string[] | null;
-  /** Carried over from the homepage's unified search bar (?q=) when a
-   * visitor picks "Rentals" and hits Search there — lands them here
-   * with the same keyword already typed in, instead of on the generic
-   * cross-category /search page. See search/page.tsx's redirect. */
-  initialQuery?: string;
+  /** "Near my base first", shown beside the sorting. */
+  basePicker: React.ReactNode;
+  /** Which tab this is. Changes where "List your home" links go, hides
+   * Available to and Pet friendly for sale, and adds Guests for temporary
+   * living. */
+  offer?: OfferType;
 }) {
-  const favoriteIdSet = useMemo(() => new Set(favoriteIds ?? []), [favoriteIds]);
   const t = useTranslations("ListingsGrid");
-  const tHome = useTranslations("HomePage");
+  const tPage = useTranslations("ListingsPage");
   const tAmenities = useTranslations("Amenities");
   const tFilter = useTranslations("FilterModal");
   const locale = useLocale();
-  const forSale = offer === "sale";
-  const isTemporary = offer === "temporary";
-  const {
-    activeBases,
-    radiusKm,
-    minBedrooms,
-    minGuests,
-    moveIn,
-    activeAmenities,
-    priceMin,
-    priceMax,
-    activeAvailableTo,
-    activeCount,
-    applyFilters,
-    clearAll,
-  } = useListingFilters();
+  const searchParams = useSearchParams();
+  const [showAll, setShowAll] = useState(false);
+  const favoriteIdSet = useMemo(() => new Set(favoriteIds ?? []), [favoriteIds]);
+  const filters = useMemo(() => homeFiltersFrom(offer, searchParams), [offer, searchParams]);
+  const sortParam = searchParams.get("sort");
+  const sort = isHomeSort(sortParam) ? sortParam : null;
 
-  const [keyword, setKeyword] = useState(initialQuery);
-  // A *new* search that also finds nothing needs to re-show the alert
-  // even after a previous one was dismissed — reset on every change
-  // that could affect the result set, not tracked by the alert itself.
-  const [alertDismissed, setAlertDismissed] = useState(false);
-
-  function handleKeywordChange(value: string) {
-    setKeyword(value);
-    setAlertDismissed(false);
-  }
-
-  // Pending — what's checked/typed in the (still-open or just-closed)
-  // dropdowns, not yet applied to the grid. Re-synced from the applied
-  // values whenever Apply or Clear actually changes them.
-  const [pendingBases, setPendingBases] = useState(activeBases);
-  const [pendingRadius, setPendingRadius] = useState(radiusKm);
-  const [pendingAmenities, setPendingAmenities] = useState<AmenityKey[]>(activeAmenities);
-  const [pendingBedrooms, setPendingBedrooms] = useState(minBedrooms);
-  const [pendingGuests, setPendingGuests] = useState(minGuests);
-  const [pendingMoveIn, setPendingMoveIn] = useState(moveIn);
-  const [pendingPriceMin, setPendingPriceMin] = useState(priceMin);
-  const [pendingPriceMax, setPendingPriceMax] = useState(priceMax);
-  const [pendingAvailableTo, setPendingAvailableTo] = useState<AvailableToFilterKey[]>(activeAvailableTo);
-
-  function handleApply() {
-    applyFilters({
-      bases: pendingBases,
-      radiusKm: pendingRadius,
-      amenities: pendingAmenities,
-      minBedrooms: pendingBedrooms,
-      minGuests: pendingGuests,
-      moveIn: pendingMoveIn,
-      priceMin: pendingPriceMin,
-      priceMax: pendingPriceMax,
-      availableTo: pendingAvailableTo,
+  /** Changes some filters; undefined or an empty list takes one off, null
+   * takes all of them off. */
+  function setFilters(change: SearchFilters | null) {
+    writeParams((params) => {
+      // From the address, not from the last render: two quick changes in a
+      // row would lose the first.
+      const next = change === null ? {} : cleanFilters(offer, { ...homeFiltersFrom(offer, params), ...change });
+      const order = params.get("sort");
+      for (const key of [...params.keys()]) params.delete(key);
+      for (const [key, value] of new URLSearchParams(searchPath(offer, next).split("?")[1] ?? "")) params.set(key, value);
+      if (order) params.set("sort", order);
     });
-    setAlertDismissed(false);
   }
 
-  function handleClearAll() {
-    setPendingBases([]);
-    setPendingRadius(DEFAULT_RADIUS_KM);
-    setPendingAmenities([]);
-    setPendingBedrooms(0);
-    setPendingGuests(0);
-    setPendingMoveIn("");
-    setPendingPriceMin(null);
-    setPendingPriceMax(null);
-    setPendingAvailableTo([]);
-    setKeyword("");
-    setAlertDismissed(false);
-    clearAll();
-  }
-
-  function toggleIn<T>(list: T[], value: T): T[] {
-    return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
-  }
-
-  // The search as it's applied right now: filters the grid and is what
-  // "Email me new matches" saves.
-  const search = useMemo<SearchFilters>(
-    () => ({
-      q: keyword,
-      bases: activeBases,
-      km: radiusKm,
-      bedrooms: minBedrooms,
-      guests: minGuests,
-      moveIn,
-      amenities: activeAmenities,
-      priceMin: priceMin ?? undefined,
-      priceMax: priceMax ?? undefined,
-      availableTo: activeAvailableTo,
-    }),
-    [keyword, activeBases, radiusKm, minBedrooms, minGuests, moveIn, activeAmenities, priceMin, priceMax, activeAvailableTo],
-  );
-  const filtered = useMemo(() => listings.filter((listing) => matchesFilters(listing, search)), [listings, search]);
-
-  // Favorited listings first — a stable sort (Array.prototype.sort is
-  // stable per spec) so everything else keeps its existing relative
-  // order, just with favorites pulled to the front.
-  // With a base picked, nearest first (to whichever picked base is
-  // closest); homes with no map position go after those that have one.
   const sorted = useMemo(() => {
-    const nearest = (listing: Listing) => nearestKm(listing, activeBases);
-    return [...filtered].sort(
+    const matching = listings.filter((listing) => matchesFilters(listing, filters));
+    // A picked order is followed to the letter: no favorites first.
+    if (sort) return sortHomes(matching, sort);
+    const bases = filters.bases ?? [];
+    const byPrice = filters.priceMin != null || filters.priceMax != null;
+    // Favorites first, then those with a price if that was asked for, then,
+    // with a base picked, nearest first (homes with no map position last).
+    return matching.sort(
       (a, b) =>
         Number(favoriteIdSet.has(b.id)) - Number(favoriteIdSet.has(a.id)) ||
-        (activeBases.length > 0 ? nearest(a) - nearest(b) || 0 : 0),
+        (byPrice ? Number(isPriceOnRequest(a.priceEurMonth)) - Number(isPriceOnRequest(b.priceEurMonth)) : 0) ||
+        (bases.length > 0 ? nearestKm(a, bases) - nearestKm(b, bases) || 0 : 0),
     );
-  }, [filtered, favoriteIdSet, activeBases]);
+  }, [listings, filters, favoriteIdSet, sort]);
 
-  const hasActiveFilters = activeCount > 0;
+  // How many homes each feature would leave.
+  const features = useMemo(
+    () =>
+      // Homes for sale never say Pet friendly — see ListingCard.
+      AMENITY_KEYS.filter((key) => !(offer === "sale" && key === "pet_friendly")).map((key) => ({
+        key,
+        count: listings.filter((listing) => matchesFilters(listing, { ...filters, amenities: [...new Set([...(filters.amenities ?? []), key])] })).length,
+      })),
+    [listings, filters, offer],
+  );
+
+  const priceOf = ({ priceMin, priceMax }: PriceStep) =>
+    priceMin
+      ? priceMax
+        ? `${euros.format(priceMin)} – ${euros.format(priceMax)}`
+        : t("priceFrom", { price: euros.format(priceMin) })
+      : priceMax
+        ? t("priceUpTo", { price: euros.format(priceMax) })
+        : null;
+  const priceText = priceOf(filters);
+  const moveInText = filters.moveIn
+    ? t("moveInBy", { date: new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(filters.moveIn)) })
+    : null;
+  const availableLabel = (key: string) => tFilter(key === "military_only" ? "availableToMilitaryOnly" : "availableToMilitaryAndExpats");
+  const amenityLabel = (key: string) => tAmenities(key as AmenityKey);
+
+  const chips: FilterChip[] = [
+    ...(filters.bases ?? []).map((base) => ({ label: t("chipBase", { base, km: filters.km ?? DEFAULT_RADIUS_KM }), off: { bases: toggle(filters.bases, base) } })),
+    ...(priceText ? [{ label: priceText, off: { priceMin: undefined, priceMax: undefined } }] : []),
+    ...(filters.bedrooms ? [{ label: t("bedroomsFrom", { count: filters.bedrooms }), off: { bedrooms: undefined } }] : []),
+    ...(filters.guests ? [{ label: t("guestsFrom", { count: filters.guests }), off: { guests: undefined } }] : []),
+    ...(moveInText ? [{ label: moveInText, off: { moveIn: undefined } }] : []),
+    ...(filters.amenities ?? []).map((key) => ({ label: amenityLabel(key), off: { amenities: toggle(filters.amenities, key) } })),
+    ...(filters.availableTo ?? []).map((key) => ({ label: availableLabel(key), off: { availableTo: toggle(filters.availableTo, key) } })),
+    ...(filters.q ? [{ label: `“${filters.q}”`, off: { q: undefined } }] : []),
+  ];
+
   // Only pad the *unfiltered* view — see PlaceholderCard's comment for why.
-  const placeholderCount = hasActiveFilters || keyword ? 0 : Math.max(0, 3 - filtered.length);
-  const noResults = sorted.length === 0 && (hasActiveFilters || Boolean(keyword));
+  const placeholderCount = chips.length > 0 ? 0 : Math.max(0, 3 - sorted.length);
   // Whichever card actually renders a photo first is a real LCP
   // candidate on this page — see ListingCard's same-named prop.
   const priorityIndices = firstPhotoIndices(sorted, (listing) => listing.photos.length > 0, 3);
-  const noResultsMessage = [
-    t("emptyPrefix"),
-    activeBases.length > 0 ? t("emptyNear", { base: activeBases.join(", "), radius: radiusKm }) : "",
-    minBedrooms > 0 ? t("emptyBedrooms", { count: minBedrooms }) : "",
-    minGuests > 0 ? t("emptyGuests", { count: minGuests }) : "",
-    moveIn
-      ? t("emptyMoveIn", { date: new Date(`${moveIn}T00:00:00`).toLocaleDateString(locale, { month: "long", day: "numeric" }) })
-      : "",
-    activeAmenities.length > 0 ? t("emptyAmenities", { list: activeAmenities.map((key) => tAmenities(key)).join(", ") }) : "",
-    t("emptySuffix"),
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const kept: SearchFilters = { bases: filters.bases, km: filters.km, bedrooms: filters.bedrooms, amenities: filters.amenities };
 
   return (
     <>
-      <div className="mb-5">
-        <h2 className="font-display text-[clamp(1.5rem,7.5vw,2rem)] font-semibold text-ink">{t("heading")}</h2>
+      <div className="mb-6 rounded-2xl bg-white p-3.5 shadow-[0_2px_12px_rgba(16,24,66,0.07)] sm:p-5">
+        <div className="flex flex-col gap-3 lg:flex-row">
+          <nav aria-label={t("tabsLabel")} className="flex flex-none rounded-xl bg-canvas-deep/50 p-1">
+            {TABS.map((tab) => (
+              <Link
+                key={tab}
+                href={searchPath(tab, cleanFilters(tab, kept))}
+                scroll={false}
+                aria-current={offer === tab ? "page" : undefined}
+                className={`flex min-h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ink max-[380px]:text-[0.92rem] sm:px-5 ${
+                  offer === tab ? "bg-ink text-white" : "text-ink hover:bg-white"
+                }`}
+              >
+                {tPage(TAB_LABELS[tab])}
+                <span className={`font-normal ${offer === tab ? "text-white/80" : "text-ink-soft"}`}>{counts[tab]}</span>
+              </Link>
+            ))}
+          </nav>
+          {listings.length > 0 && (
+            <DraftInput
+              type="search"
+              value={filters.q ?? ""}
+              onValue={(q) => setFilters({ q })}
+              placeholder={t("searchPlaceholder")}
+              aria-label={t("searchPlaceholder")}
+              className={`${filterField} border-canvas-deep lg:h-[3.25rem] lg:flex-1`}
+            />
+          )}
+        </div>
+
+        {listings.length > 0 && (
+          <>
+            <MoreFiltersButton open={showAll} count={chips.length} label={t(showAll ? "hideFilters" : "showFilters")} onClick={() => setShowAll(!showAll)} />
+
+            <div className={`mt-3 grid-cols-2 gap-2.5 md:grid md:grid-cols-3 xl:grid-cols-[repeat(auto-fit,minmax(9.75rem,1fr))] ${showAll ? "grid" : "hidden"}`}>
+              <FilterCluster field label={filters.bases?.join(", ") ?? t("filterBase")} badge={filters.bases?.length}>
+                {/* A distance means nothing until there's a base to measure from. */}
+                {filters.bases && <RadiusChoice value={filters.km ?? DEFAULT_RADIUS_KM} onChange={(km) => setFilters({ km })} />}
+                <div className={filters.bases ? "mt-3" : ""}>
+                  {BASE_NAMES.map((base) => (
+                    <CheckRow key={base} label={base} checked={filters.bases?.includes(base) ?? false} onChange={() => setFilters({ bases: toggle(filters.bases, base) })} />
+                  ))}
+                </div>
+              </FilterCluster>
+
+              <FilterCluster field label={priceText ?? t("filterPrice")} badge={priceText ? 1 : undefined}>
+                <PriceChoice
+                  filters={filters}
+                  steps={PRICE_STEPS[offer]}
+                  step={PRICE_ARROW[offer]}
+                  words={{ of: (step) => priceOf(step)!, priceMin: t("priceMin"), priceMax: t("priceMax") }}
+                  onChange={setFilters}
+                />
+                <p className="mt-3 text-sm text-ink-soft">{t("priceHint")}</p>
+              </FilterCluster>
+
+              <FilterSelect
+                label={t("filterBedrooms")}
+                value={filters.bedrooms?.toString() ?? ""}
+                onValue={(value) => setFilters({ bedrooms: value ? Number(value) : undefined })}
+                choices={[...new Set([1, 2, 3, 4, 5, ...(filters.bedrooms ? [filters.bedrooms] : [])])].map((count) => [String(count), t("bedroomsFrom", { count })])}
+              />
+
+              {offer === "temporary" && (
+                <FilterSelect
+                  label={t("filterGuests")}
+                  value={filters.guests?.toString() ?? ""}
+                  onValue={(value) => setFilters({ guests: value ? Number(value) : undefined })}
+                  choices={[...new Set([...GUESTS, ...(filters.guests ? [filters.guests] : [])])].map((count) => [String(count), t("guestsFrom", { count })])}
+                />
+              )}
+
+              <FilterCluster field label={moveInText ?? t("filterMoveIn")} badge={moveInText ? 1 : undefined}>
+                <label className="font-medium text-ink">
+                  {t("moveInLabel")}
+                  <input
+                    type="date"
+                    value={filters.moveIn ?? ""}
+                    onChange={(event) => setFilters({ moveIn: event.target.value || undefined })}
+                    className={`${filterField} mt-1.5 border-canvas-deep`}
+                  />
+                </label>
+                <p className="mt-2 text-sm text-ink-soft">{t("moveInHint")}</p>
+              </FilterCluster>
+
+              <FilterCluster field label={filters.amenities?.map(amenityLabel).join(", ") ?? t("filterFeatures")} badge={filters.amenities?.length}>
+                {features.map(({ key, count }) => (
+                  <CheckRow key={key} label={amenityLabel(key)} count={count} checked={filters.amenities?.includes(key) ?? false} onChange={() => setFilters({ amenities: toggle(filters.amenities, key) })} />
+                ))}
+              </FilterCluster>
+
+              {/* Anyone can buy a home, so not for sale. */}
+              {offer !== "sale" && (
+                <FilterSelect
+                  label={t("filterAvailableTo")}
+                  value={filters.availableTo?.length === 1 ? filters.availableTo[0] : ""}
+                  onValue={(value) => setFilters({ availableTo: value ? [value] : undefined })}
+                  choices={AVAILABLE_TO_FILTER_KEYS.map((key) => [key, availableLabel(key)])}
+                />
+              )}
+            </div>
+
+            <FilterChips chips={chips} words={{ chosen: t("chosenFilters"), remove: (filter) => t("removeFilter", { filter }), clearAll: t("clearAll") }} onChange={setFilters} />
+          </>
+        )}
       </div>
 
-      {noResults && !alertDismissed && (
-        <SearchNoResultsAlert message={noResultsMessage} onDismiss={() => setAlertDismissed(true)} />
-      )}
+      {/* key: another search is another alert. */}
+      <SaveAlertButton key={JSON.stringify(filters)} kind={offer} filters={filters} signedIn={favoriteIds !== null} />
 
-      <FilterBar
-        keyword={keyword}
-        onKeywordChange={handleKeywordChange}
-        keywordPlaceholder={t("searchPlaceholder")}
-        activeCount={activeCount}
-        activeLabel={(count) => tFilter("activeFiltersLabel", { count })}
-        onApply={handleApply}
-        applyLabel={tFilter("applyFilters")}
-        onClear={handleClearAll}
-        clearLabel={tFilter("clearAll")}
-      >
-        <FilterCluster label={t("filterBase")} icon="📍" badge={pendingBases.length || undefined}>
-          <div className="flex flex-col gap-3">
-            <RadiusChoice value={pendingRadius} onChange={setPendingRadius} />
-            <FilterCheckboxList
-              options={BASE_NAMES.map((base) => ({ value: base, label: base }))}
-              selected={pendingBases}
-              onToggle={(value) => setPendingBases((prev) => toggleIn(prev, value))}
+      {listings.length > 0 && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <p className="font-display text-xl font-bold text-ink" role="status">
+            {t("count", { count: sorted.length })}
+          </p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            {basePicker}
+            <SortSelect
+              label={t("sort")}
+              value={sort ?? ""}
+              choices={[["", t("sort_none")], ...HOME_SORTS.map((option): [string, string] => [option, t(`sort_${option}`)])]}
+              onValue={(value) =>
+                writeParams((params) => {
+                  if (value) params.set("sort", value);
+                  else params.delete("sort");
+                })
+              }
             />
           </div>
-        </FilterCluster>
+        </div>
+      )}
 
-        <FilterCluster
-          label={tFilter("filterCategorySpecifics")}
-          icon="🏷"
-          badge={(pendingBedrooms > 0 ? 1 : 0) + (pendingGuests > 0 ? 1 : 0) + (pendingMoveIn ? 1 : 0) || undefined}
-        >
-          <div className="flex flex-col gap-3">
-            <div>
-              <label htmlFor="filter-movein" className="mb-1 block font-mono text-[0.68rem] uppercase tracking-wider text-ink-soft/75">
-                {tHome("searchMoveIn")}
-              </label>
-              <input
-                id="filter-movein"
-                type="date"
-                value={pendingMoveIn}
-                onChange={(event) => setPendingMoveIn(event.target.value)}
-                className="w-full rounded-md border border-canvas-deep bg-paper px-3 py-2 text-[0.95rem] text-charcoal focus:border-olive focus:outline-none"
-              />
-            </div>
-            <div>
-              <label htmlFor="filter-bedrooms" className="mb-1 block font-mono text-[0.68rem] uppercase tracking-wider text-ink-soft/75">
-                {tHome("searchBedrooms")}
-              </label>
-              <select
-                id="filter-bedrooms"
-                value={pendingBedrooms || ""}
-                onChange={(event) => setPendingBedrooms(Number(event.target.value))}
-                className="w-full rounded-md border border-canvas-deep bg-paper px-3 py-2 text-[0.95rem] text-charcoal focus:border-olive focus:outline-none"
-              >
-                <option value="">{tHome("searchAnyBedrooms")}</option>
-                <option value="1">1+</option>
-                <option value="2">2+</option>
-                <option value="3">3+</option>
-              </select>
-            </div>
-            {isTemporary && (
-              <div>
-                <label htmlFor="filter-guests" className="mb-1 block font-mono text-[0.68rem] uppercase tracking-wider text-ink-soft/75">
-                  {t("filterGuests")}
-                </label>
-                <select
-                  id="filter-guests"
-                  value={pendingGuests || ""}
-                  onChange={(event) => setPendingGuests(Number(event.target.value))}
-                  className="w-full rounded-md border border-canvas-deep bg-paper px-3 py-2 text-[0.95rem] text-charcoal focus:border-olive focus:outline-none"
-                >
-                  <option value="">{t("anyGuests")}</option>
-                  {[2, 3, 4, 5, 6, 8].map((count) => (
-                    <option key={count} value={count}>
-                      {count}+
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-          </div>
-        </FilterCluster>
-
-        <FilterCluster
-          label={tFilter("filterPrice")}
-          icon="💰"
-          badge={(pendingPriceMin != null ? 1 : 0) + (pendingPriceMax != null ? 1 : 0) || undefined}
-        >
-          <PriceRangeFields
-            min={pendingPriceMin}
-            max={pendingPriceMax}
-            onMinChange={setPendingPriceMin}
-            onMaxChange={setPendingPriceMax}
-            minLabel={tFilter("priceMin")}
-            maxLabel={tFilter("priceMax")}
-          />
-        </FilterCluster>
-
-        <FilterCluster
-          label={tFilter("filterFeatures")}
-          icon="⭐"
-          badge={pendingAmenities.length + pendingAvailableTo.length || undefined}
-        >
-          <div className="flex flex-col gap-4">
-            {/* Homes for sale: no Available to (anyone can buy) and no
-                Pet friendly — see ListingCard. */}
-            {!forSale && (
-              <div>
-                <span className="mb-1.5 block font-mono text-[0.68rem] uppercase tracking-wider text-ink-soft/75">
-                  {tFilter("availableToHeading")}
-                </span>
-                <FilterCheckboxList
-                  options={AVAILABLE_TO_FILTER_KEYS.map((key) => ({
-                    value: key,
-                    label: key === "military_only" ? tFilter("availableToMilitaryOnly") : tFilter("availableToMilitaryAndExpats"),
-                  }))}
-                  selected={pendingAvailableTo}
-                  onToggle={(value) => setPendingAvailableTo((prev) => toggleIn(prev, value as AvailableToFilterKey))}
-                />
-              </div>
-            )}
-            <div>
-              <span className="mb-1.5 block font-mono text-[0.68rem] uppercase tracking-wider text-ink-soft/75">
-                {t("filterAmenities")}
-              </span>
-              <FilterCheckboxList
-                options={AMENITY_KEYS.filter((key) => !(forSale && key === "pet_friendly")).map((key) => ({
-                  value: key,
-                  label: tAmenities(key),
-                }))}
-                selected={pendingAmenities}
-                onToggle={(value) => setPendingAmenities((prev) => toggleIn(prev, value as AmenityKey))}
-              />
-            </div>
-          </div>
-        </FilterCluster>
-      </FilterBar>
-
-      {/* key: another search is another alert. */}
-      <SaveAlertButton
-        key={JSON.stringify(cleanFilters(offer, search))}
-        kind={offer}
-        filters={cleanFilters(offer, search)}
-        signedIn={favoriteIds !== null}
-      />
-
-      {!noResults && (
+      {listings.length > 0 && sorted.length === 0 ? (
+        <div className="rounded-2xl bg-white px-6 py-10 text-center shadow-[0_2px_12px_rgba(16,24,66,0.07)]">
+          <p className="font-display text-xl font-bold text-ink">{t("emptyNoMatch")}</p>
+          <p className="mt-1 text-ink-soft">{t("emptyHint")}</p>
+          <button type="button" onClick={() => setFilters(null)} className="mt-5 min-h-12 rounded-full bg-ink px-7 font-semibold text-white hover:bg-ink-soft">
+            {t("showAllHomes")}
+          </button>
+        </div>
+      ) : (
         <div className="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
           {sorted.map((listing, index) => (
             <ListingCard

@@ -11,7 +11,7 @@
 // fix: a real separate page, same as every other category gets.
 //
 // Two halves since 2026-11-04 (Charlie's homes-for-sale ask): a
-// For rent | For sale switch at the top, each with its own address
+// For rent | For sale switch (in the filter bar since 2026-12-31), each with its own address
 // (/listings and /listings?for=sale) so both can be linked and found on
 // their own. The filters below only ever see one half, so a rent price
 // range never gets mixed up with sale prices.
@@ -33,8 +33,9 @@ import { offerFromParam } from "@/lib/listing-prices";
 import { getActiveListings } from "@/lib/listings";
 import { getMyBase, nearFirst } from "@/lib/my-base";
 import { createClient } from "@/lib/supabase/server";
+import type { OfferType } from "@/lib/types";
 
-type SearchParams = Promise<{ q?: string; for?: string }>;
+type SearchParams = Promise<{ for?: string }>;
 
 const TAB_PATHS = { rent: "/listings", sale: "/listings?for=sale", temporary: "/listings?for=temporary" } as const;
 const POST_PATHS = { rent: "/post", sale: "/post?for=sale", temporary: "/post?for=temporary" } as const;
@@ -60,7 +61,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 
 export default async function ListingsPage({ searchParams }: { searchParams: SearchParams }) {
   const t = await getTranslations("ListingsPage");
-  const { q, for: forParam } = await searchParams;
+  const { for: forParam } = await searchParams;
   const offer = offerFromParam(forParam);
   const supabase = await createClient();
   const {
@@ -73,26 +74,12 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
   ]);
   const listings = allHomes.filter((home) => home.offerType === offer);
 
-  const tabClass = (active: boolean) =>
-    `flex-1 rounded-[5px] px-5 py-2 text-center text-sm font-semibold transition-colors sm:flex-none ${
-      active ? "bg-ink text-paper" : "text-ink-soft hover:text-ink"
-    }`;
+  const count = (tab: OfferType) => allHomes.filter((home) => home.offerType === tab).length;
 
   return (
     <main className="flex-1">
       <SponsorBannerCarousel />
       <div className="mx-auto max-w-[1600px] px-5 sm:px-8 py-8 sm:py-11 lg:py-14">
-        <nav
-          aria-label={t("tabsLabel")}
-          className="mb-6 flex w-full rounded-md border border-canvas-deep bg-paper p-1 sm:inline-flex sm:w-auto"
-        >
-          {(["rent", "sale", "temporary"] as const).map((tab) => (
-            <Link key={tab} href={TAB_PATHS[tab]} aria-current={offer === tab ? "page" : undefined} className={tabClass(offer === tab)}>
-              {tab === "rent" ? t("tabRent") : tab === "sale" ? t("tabSale") : t("tabTemporary")}
-            </Link>
-          ))}
-        </nav>
-
         <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
           <div>
             <h1 className="font-display text-[clamp(1.5rem,7.5vw,2rem)] font-semibold text-ink">
@@ -104,23 +91,20 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
           </div>
           <Link
             href={POST_PATHS[offer]}
-            className="whitespace-nowrap rounded-md bg-brass px-5 py-2.5 text-sm font-semibold text-paper transition-[transform,box-shadow] hover:-translate-y-px hover:bg-brass-deep"
+            className="whitespace-nowrap rounded-full bg-brass px-6 py-3 font-semibold text-paper hover:bg-brass-deep"
           >
             {offer === "sale" ? t("postAHomeForSale") : offer === "temporary" ? t("postTemporary") : t("postAHome")}
           </Link>
         </div>
 
-        <MyBasePicker base={myBase} className="mb-6" />
-
-
         <Suspense fallback={null}>
-          {/* key: switching tabs starts the grid's typed-in search and
-              pending filters fresh rather than carrying them across. */}
           <ListingsGrid
-            key={offer}
+            // A new base starts afresh with its homes first.
+            key={`${offer}-${myBase}`}
             listings={nearFirst(listings, myBase)}
+            counts={{ rent: count("rent"), sale: count("sale"), temporary: count("temporary") }}
             favoriteIds={user ? Array.from(favoriteIds) : null}
-            initialQuery={q}
+            basePicker={<MyBasePicker base={myBase} />}
             offer={offer}
           />
         </Suspense>
