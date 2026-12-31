@@ -229,7 +229,8 @@ export function ListingsGrid({
                 }`}
               >
                 {tPage(TAB_LABELS[tab])}
-                <span className={`font-normal ${offer === tab ? "text-white/80" : "text-ink-soft"}`}>{counts[tab]}</span>
+                {/* No "0": an empty tab just shows its name (the owner's side, 2026-12-31). */}
+                {counts[tab] > 0 && <span className={`font-normal ${offer === tab ? "text-white/80" : "text-ink-soft"}`}>{counts[tab]}</span>}
               </Link>
             ))}
           </nav>
