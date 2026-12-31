@@ -62,14 +62,15 @@ export function AdBanner({
             {!whole && <div className="absolute inset-y-0 right-0 w-[60.5%]" style={{ background: `linear-gradient(90deg, ${background} 2%, ${background}00 42%)` }} />}
           </>
         )}
-        <div className={`absolute inset-y-0 left-0 flex flex-col items-start p-[5%] pr-0 ${photo ? (whole ? "w-[54%]" : "w-[58%]") : "w-[92%]"}`}>
+        <div className={`absolute inset-y-0 left-0 flex flex-col items-start p-[5%] pr-0 ${photo ? (whole ? "w-[54%]" : "w-[58%] @md:w-[51%]") : "w-[92%]"}`}>
           {banner.logo ? (
-            <span className="block h-[21%] w-[78%] flex-none">
+            // Gives way when a long sentence needs the room.
+            <span className="flex h-[27%] min-h-0 w-[86%] items-start">
               {/* eslint-disable-next-line @next/next/no-img-element -- already small, and its white box has to be as wide as the logo */}
               <img
                 src={banner.logo}
                 alt={banner.name}
-                className={`h-full w-auto max-w-full object-contain object-left ${banner.logoBox ? "rounded-md bg-white px-2.5 py-1.5" : ""}`}
+                className={`max-h-full max-w-full object-contain object-left-top ${banner.logoBox ? "rounded-md bg-white px-2.5 py-1.5" : ""}`}
               />
             </span>
           ) : (
