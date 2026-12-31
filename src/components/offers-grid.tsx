@@ -1,7 +1,8 @@
 // src/components/offers-grid.tsx
 // The banners on /offers with a filter by industry (the owner's side,
-// 2026-12-31: there should be many more ads here later). Only industries
-// with an ad are offered, and no filter at all while there's just one. The
+// 2026-12-31: there should be many more ads here later). With only a few ads
+// there's no filter: "not another choice to make, we have five". It comes
+// by itself from FILTER_FROM ads on, for the industries that have one. The
 // last spot is always free: it leads to /advertise.
 
 "use client";
@@ -13,11 +14,13 @@ import { Link } from "@/i18n/navigation";
 import { AD_INDUSTRIES } from "@/lib/ad-banner";
 import type { AdSlot } from "@/lib/ad-slots";
 
+const FILTER_FROM = 12;
+
 export function OffersGrid({ offers }: { offers: AdSlot[] }) {
   const t = useTranslations("OffersPage");
   const tIndustry = useTranslations("AdIndustries");
   const params = useSearchParams();
-  const industries = AD_INDUSTRIES.filter((industry) => offers.some((offer) => offer.industry === industry));
+  const industries = AD_INDUSTRIES.filter((industry) => offers.length >= FILTER_FROM && offers.some((offer) => offer.industry === industry));
   const chosen = industries.find((industry) => industry === params.get("type")) ?? null;
   const shown = chosen ? offers.filter((offer) => offer.industry === chosen) : offers;
 

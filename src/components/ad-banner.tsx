@@ -55,22 +55,21 @@ export function AdBanner({
       <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[20px] @md:aspect-[2/1]" style={{ background, color: textOn(background) }}>
         {photo && (
           <>
-            <div className={`absolute inset-y-0 right-0 ${whole ? "w-[44%] bg-white" : "w-[60%]"}`}>
+            <div className={`absolute inset-y-0 right-0 ${whole ? "w-[44%] bg-white" : "w-[68%]"}`}>
               {picture(photo, "", whole ? "object-contain p-[7%]" : "object-cover", whole ? 50 : banner.focus)}
             </div>
-            {/* The color stays solid as far as the text goes, so it can be
-                read on a bright photo too: further on narrow cards, where
-                the text takes more room. A hair wider than the photo, or
-                its edge would show. */}
-            {!whole && (
-              <div
-                className="absolute inset-y-0 right-0 w-[60.5%] [--clear:62%] [--solid:26%] @md:[--clear:46%] @md:[--solid:12%]"
-                style={{ background: `linear-gradient(90deg, ${background} var(--solid), ${background}00 var(--clear))` }}
-              />
-            )}
+            {/* The photo takes two thirds and fades in early: with the color
+                solid all the way behind the text there was hardly any
+                photo left (the owner's side, 2026-12-31). A hair wider
+                than the photo, or its edge would show. */}
+            {!whole && <div className="absolute inset-y-0 right-0 w-[68.5%]" style={{ background: `linear-gradient(90deg, ${background} 2%, ${background}00 48%)` }} />}
           </>
         )}
-        <div className={`absolute inset-y-0 left-0 flex flex-col items-start p-[5%] pr-0 ${photo ? (whole ? "w-[54%]" : "w-[58%] @md:w-[51%]") : "w-[92%]"}`}>
+        <div className={`absolute inset-y-0 left-0 flex flex-col items-start p-[5%] pr-0 ${photo ? (whole ? "w-[54%]" : "w-[56%] @md:w-[50%]") : "w-[92%]"}`}
+          // A glow in the banner's own color keeps the text readable where
+          // it reaches onto the photo, bright ones too.
+          style={photo && !whole ? { textShadow: `0 0 3px ${background}, 0 0 10px ${background}, 0 0 18px ${background}` } : undefined}
+        >
           {banner.logo ? (
             // Gives way when a long sentence needs the room.
             <span className="flex h-[27%] min-h-0 w-[86%] items-start">
@@ -99,7 +98,7 @@ export function AdBanner({
           )}
           <span
             className="mt-[4%] inline-block max-w-full truncate rounded-full px-[1.4em] py-[0.6em] font-semibold leading-tight"
-            style={{ background: accent, color: textOn(accent), fontSize: "clamp(13px, 2.4cqw, 17px)" }}
+            style={{ background: accent, color: textOn(accent), fontSize: "clamp(13px, 2.4cqw, 17px)", textShadow: "none" }}
           >
             {banner.button}
           </span>

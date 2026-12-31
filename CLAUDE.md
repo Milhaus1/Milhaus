@@ -237,8 +237,8 @@ may hire someone else to change it.
   enforces it; cards never show half a label.
 - **Homepage rows** show 4 cards (`CARDS_PER_ROW`, Terry 2026-11-10 — was 3); Which ads they show changes on every visit, sellers taking turns (2026-12-29); a star in Admin only adds the "Featured" label there. Every row (Homes, Cars, Buy & Sell, Businesses, Special Offers) fills empty spots with "Your … could be here" cards, never demo listings.
 - **Special Offers are banners** (the owner's side, 2026-12-31; spots are to
-  be sold monthly): wide 2:1, two in a row on `/offers` with a filter by
-  industry, three on the homepage, in a new order on every visit. Each is
+  be sold monthly): wide 2:1, two in a row on `/offers` (a filter by
+  industry appears from 12 ads on), three on the homepage, in a new order on every visit. Each is
   put together from logo, photo, colors, one sentence and a button
   (`src/components/banner-form.tsx`, in Admin → Ads and My ads; parts in
   `ad_slots.banner`, look in `src/components/ad-banner.tsx`), or uploaded

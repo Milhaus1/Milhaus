@@ -2,7 +2,7 @@
 // "Special Offers": paid banners from local businesses (moved here from
 // /products on 2026-10-26). Bought on /advertise or added in Admin → Ads
 // (placement: special_offers). Since 2026-12-31 wide banners, two in a row,
-// with a filter by industry (offers-grid.tsx). The order is new on every
+// with a filter by industry once there are many (offers-grid.tsx). The order is new on every
 // visit, so nobody who pays is always at the bottom.
 
 import { pageMetadata } from "@/lib/seo";
