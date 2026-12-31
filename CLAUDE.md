@@ -96,6 +96,14 @@ may hire someone else to change it.
   (`src/components/place-map.tsx`, in the Location section) show only the
   area. A postal code typed into the wrong field is moved
   (`src/lib/home-address.ts`).
+- **Map of all homes: later** (the owner's side, 2026-12-31): a "List | Map"
+  switch on Homes was previewed and liked, but put off until there are more
+  homes: with 33, nearly all near Ramstein and without a price, it would
+  look empty. Suggested: from about 80 to 100, at least 20 of them around
+  Stuttgart. Plan: MapLibre with OpenFreeMap (free, no key), loaded after a
+  tap; nearby homes grouped, prices on the pins, the bases marked, a circle
+  instead of a pin for homes without a street. Positions are already there
+  (`listings.latitude` / `longitude`).
 - **Bulk car upload** (2026-12-07): `/post-car/bulk`, linked from Post a
   car, takes a JSON file of cars (format: `docs/car-feed.md`). Each new
   car is its own ad and its own charge (the "I'm an individual" free pass
