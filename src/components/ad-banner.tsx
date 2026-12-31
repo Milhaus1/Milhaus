@@ -58,8 +58,16 @@ export function AdBanner({
             <div className={`absolute inset-y-0 right-0 ${whole ? "w-[44%] bg-white" : "w-[60%]"}`}>
               {picture(photo, "", whole ? "object-contain p-[7%]" : "object-cover", whole ? 50 : banner.focus)}
             </div>
-            {/* A hair wider than the photo, or its edge would show. */}
-            {!whole && <div className="absolute inset-y-0 right-0 w-[60.5%]" style={{ background: `linear-gradient(90deg, ${background} 2%, ${background}00 42%)` }} />}
+            {/* The color stays solid as far as the text goes, so it can be
+                read on a bright photo too: further on narrow cards, where
+                the text takes more room. A hair wider than the photo, or
+                its edge would show. */}
+            {!whole && (
+              <div
+                className="absolute inset-y-0 right-0 w-[60.5%] [--clear:62%] [--solid:26%] @md:[--clear:46%] @md:[--solid:12%]"
+                style={{ background: `linear-gradient(90deg, ${background} var(--solid), ${background}00 var(--clear))` }}
+              />
+            )}
           </>
         )}
         <div className={`absolute inset-y-0 left-0 flex flex-col items-start p-[5%] pr-0 ${photo ? (whole ? "w-[54%]" : "w-[58%] @md:w-[51%]") : "w-[92%]"}`}>
