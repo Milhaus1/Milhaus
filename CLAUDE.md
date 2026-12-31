@@ -99,7 +99,8 @@ may hire someone else to change it.
 - **Homes filters are like Cars'** (the owner's side, 2026-12-31): For rent |
   For sale | Temporary with counts in the same white bar as the filters,
   every choice works at once, shows as a chip and lives in the address.
-  Shared pieces: `src/components/filter-parts.tsx`. A price filter never
+  Shared pieces: `src/components/filter-parts.tsx`. The header is a drawn
+  evening street (`public/homes/header-evening.svg`), like Cars' and Events'. A price filter never
   hides "price on request"; those come after the ones with a price.
 - **Map of all homes: later** (the owner's side, 2026-12-31): a "List | Map"
   switch on Homes was previewed and liked, but put off until there are more

@@ -224,7 +224,7 @@ export function ListingsGrid({
                 href={searchPath(tab, cleanFilters(tab, kept))}
                 scroll={false}
                 aria-current={offer === tab ? "page" : undefined}
-                className={`flex min-h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ink max-[380px]:text-[0.92rem] sm:px-5 ${
+                className={`flex min-h-11 flex-auto items-center justify-center gap-1.5 whitespace-nowrap rounded-lg px-2 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-ink max-[380px]:gap-1 max-[380px]:px-1.5 max-[380px]:text-[0.92rem] max-[340px]:text-[0.8rem] sm:px-5 ${
                   offer === tab ? "bg-ink text-white" : "text-ink hover:bg-white"
                 }`}
               >
