@@ -29,7 +29,7 @@ import { EventCalendar } from "@/components/event-calendar";
 import { EventIcon, EventPicture } from "@/components/event-icon";
 import { Link } from "@/i18n/navigation";
 import { BASE_NAMES, isNearBase, RADIUS_OPTIONS_KM } from "@/lib/bases";
-import { dayCount, eventHours, firstDay, groupByDay, lastDay, monthOf, seasonEvents, weekendOf } from "@/lib/event-list";
+import { dayCount, eventHours, firstDay, groupByDay, isSeason, lastDay, monthOf, seasonEvents, weekendOf } from "@/lib/event-list";
 import { addDays } from "@/lib/event-times";
 import { EVENT_CATEGORIES, EVENT_COLORS, EVENT_TYPES, type Event } from "@/lib/events";
 import { matchesEvent } from "@/lib/search-matching";
@@ -109,8 +109,9 @@ export function EventsBrowser({ events, today, myBase }: { events: Event[]; toda
       ),
     [events, today, type, base, radius, query],
   );
-  const groups = groupByDay(matching, from, to);
-  const season = seasonEvents(matching, from, to);
+  const groups = groupByDay(matching, from, to, day !== null);
+  // A picked day has them in its own list.
+  const season = day ? [] : seasonEvents(matching, from, to);
   const shown = groups.slice(0, daysShown);
   // The owner's list, plus older types still in use.
   const types = [
@@ -121,7 +122,7 @@ export function EventsBrowser({ events, today, myBase }: { events: Event[]; toda
         (category === type || events.some((event) => event.category === category && lastDay(event) >= today)),
     ),
   ];
-  const lastMonth = events.reduce((latest, event) => (firstDay(event) > latest ? firstDay(event) : latest), month[0]).slice(0, 7) + "-01";
+  const lastMonth = events.reduce((latest, event) => (lastDay(event) > latest ? lastDay(event) : latest), month[0]).slice(0, 7) + "-01";
   const calendar = (
     <EventCalendar
       month={calendarMonth}
@@ -149,12 +150,15 @@ export function EventsBrowser({ events, today, myBase }: { events: Event[]; toda
     dates: t("dates"),
   };
 
-  /** "19:30–21:30", "Sat + Sun" or nothing, and "Town hall, Stuttgart". */
+  /** "19:30–21:30", "Sat + Sun", "until Jan 6" or nothing, and "Town hall, Stuttgart". */
   function info(event: Event): { when: string | null; where: string } {
+    const where = [event.venue, event.city].filter(Boolean).join(", ");
+    if (event.weekly) return { when: [eventHours(event), t("everyWeek")].filter(Boolean).join(" · "), where };
+    if (isSeason(event)) return { when: t("untilDate", { date: shortDate(lastDay(event)) }), where };
     const several = dayCount(event);
     const short = (value: string) => format(value, { weekday: "short" });
     const range = several === 2 ? `${short(firstDay(event))} + ${short(lastDay(event))}` : `${short(firstDay(event))} – ${short(lastDay(event))}`;
-    return { when: several > 1 ? range : eventHours(event), where: [event.venue, event.city].filter(Boolean).join(", ") };
+    return { when: several > 1 ? range : eventHours(event), where };
   }
 
   function dayLabel(value: string): string | null {

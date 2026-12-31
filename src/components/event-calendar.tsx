@@ -3,12 +3,14 @@
 // (the owner's side, 2026-12-30: "a colored dot per category in the
 // calendar, like we originally had"). It replaced a strip of the next 14
 // days. Tapping a day shows only that day; tapping it again, everything.
-// "Running all season" events have no dots: they'd mark every single day.
+// Every event has its dot on each day it's on. Until 2026-12-31 those longer
+// than 7 days had none, so the Wintertraum and the Spring Festival were
+// missing here (the owner's side noticed).
 
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { isSeason, runsBetween, weekday } from "@/lib/event-list";
+import { runsBetween, weekday } from "@/lib/event-list";
 import { addDays } from "@/lib/event-times";
 import { EVENT_CATEGORIES, EVENT_COLORS, EVENT_TYPES, type Event } from "@/lib/events";
 
@@ -52,7 +54,6 @@ export function EventCalendar({
   const next = shiftMonth(month, 1);
   const days: string[] = [];
   for (let value = month; value < next; value = addDays(value, 1)) days.push(value);
-  const listed = events.filter((event) => !isSeason(event));
   const arrow = "flex h-11 w-11 items-center justify-center rounded-full text-ink hover:bg-canvas-deep/60 disabled:opacity-25 disabled:hover:bg-transparent";
 
   return (
@@ -89,7 +90,7 @@ export function EventCalendar({
           <span key={`blank-${index}`} />
         ))}
         {days.map((value) => {
-          const list = listed.filter((event) => runsBetween(event, value, value));
+          const list = events.filter((event) => runsBetween(event, value, value));
           const types = DOT_ORDER.filter((category) => list.some((event) => (event.category ?? "other") === category));
           const on = day === value;
           const past = value < today;

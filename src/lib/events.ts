@@ -82,6 +82,9 @@ export interface Event {
    * first day, and no time is shown. */
   timeKnown: boolean;
   endsAt: string | null;
+  /** On startsAt's weekday every week, until endsAt's day (2026-12-31).
+   * endsAt's time is when each evening ends. */
+  weekly: boolean;
   coverImageUrl: string | null;
   /** The gallery Charlie asked for ("Pictures") — additional photos
    * beyond the cover image, same array-of-storage-URLs shape as

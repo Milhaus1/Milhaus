@@ -52,6 +52,8 @@ RULES
 - No political events, no private parties, nothing sexual. A club night or bar event for 18+ is fine: say the age limit in "goodToKnow".
 - Never say or suggest that an event is approved or recommended by the U.S. military or the Housing Office.
 - List each event once. If it runs for several days or weeks, give the first and the last day.
+- If it happens every week on the same weekday (a pub quiz every Monday), list it once: add "repeats": "weekly", give the next date as "startDate" (it must be on that weekday) and the last known date as "endDate". If no last date is known, use a day about 6 months later. "startTime" and "endTime" are those of one evening. Without "repeats" the website would show it as open every day.
+- If it happens on some dates only (once a month), list each date as an event of its own.
 
 OUTPUT: one file called milhaus-events.json that contains only this, with no other text:
 
@@ -80,6 +82,7 @@ OUTPUT: one file called milhaus-events.json that contains only this, with no oth
 - "type" is one of: festival (fests and markets), family, music (concerts, shows, art, theater), party (club nights, karaoke, bar events), community, outdoors (outdoor activities and sports), food, other.
 - "base" is the nearest one, spelled exactly as in the list above.
 - Dates are YYYY-MM-DD. Times are 24-hour German time, HH:MM.
+- "repeats" is only for weekly events, see the rules. Leave it out for all others.
 - Needed for every event: title, type, startDate, city, base, link, description. If you don't know one of the others, leave that line out.`;
 
 export type EventRow = Extract<ReturnType<typeof readEventInput>, { ok: true }>["row"] & { good_to_know: string | null };
@@ -121,6 +124,7 @@ export function readUploadedEvent(item: unknown, today: string): { ok: true; row
   form.set("title", text("title"));
   form.set("titleGerman", text("titleGerman"));
   form.set("category", TYPE_WORDS[text("type").toLowerCase()] ?? "other");
+  if (text("repeats").toLowerCase() === "weekly") form.set("weekly", "on");
   form.set("startDate", text("startDate"));
   form.set("startTime", time("startTime"));
   form.set("endDate", text("endDate"));

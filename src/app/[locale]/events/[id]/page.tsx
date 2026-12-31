@@ -20,8 +20,8 @@ import { PostSections } from "@/components/post-sections";
 import { ShareButton } from "@/components/share-button";
 import { Link } from "@/i18n/navigation";
 import { isNearBase, DEFAULT_RADIUS_KM } from "@/lib/bases";
-import { dayCount, eventHours, firstDay, lastDay } from "@/lib/event-list";
-import { eventDay } from "@/lib/event-times";
+import { dayCount, eventHours, firstDay, lastDay, nextDay, weeklyTimes } from "@/lib/event-list";
+import { eventDay, eventTime } from "@/lib/event-times";
 import { getActiveEvents, getEvent } from "@/lib/events-queries";
 import { jsonLdHtml, pageMetadata } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site-url";
@@ -54,6 +54,12 @@ export default async function EventDetailPage({ params }: { params: Params }) {
   const event = await getEvent(id);
   if (!event) notFound();
 
+  const today = eventDay(new Date());
+  // A weekly event's next date, or its last once it's over.
+  const [first, last] = [firstDay(event), lastDay(event)];
+  const next = nextDay(event, today) ?? last;
+  const nextTimes = event.weekly ? weeklyTimes(event, next) : event;
+
   // Structured data for search/AI answer engines — same reasoning as
   // every other detail page's own JSON-LD block.
   const jsonLd = {
@@ -63,8 +69,19 @@ export default async function EventDetailPage({ params }: { params: Params }) {
     alternateName: event.titleGerman || undefined,
     description: event.description || undefined,
     url: `${SITE_URL}/events/${event.id}`,
-    startDate: event.timeKnown ? event.startsAt : firstDay(event),
-    endDate: event.timeKnown ? event.endsAt || undefined : lastDay(event),
+    startDate: event.timeKnown ? nextTimes.startsAt : event.weekly ? next : first,
+    endDate: event.timeKnown ? nextTimes.endsAt || undefined : event.weekly ? next : last,
+    eventSchedule: event.weekly
+      ? {
+          "@type": "Schedule",
+          repeatFrequency: "P1W",
+          byDay: `https://schema.org/${new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" }).format(new Date(first))}`,
+          startDate: first,
+          endDate: last,
+          startTime: event.timeKnown ? eventTime(event.startsAt) : undefined,
+          scheduleTimezone: "Europe/Berlin",
+        }
+      : undefined,
     image: event.coverImageUrl || (event.photos.length > 0 ? event.photos : undefined),
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     location: {
@@ -95,14 +112,13 @@ export default async function EventDetailPage({ params }: { params: Params }) {
     new Intl.DateTimeFormat(language, { ...options, timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
   const longDay = (day: string) => format(day, { weekday: "long", month: "long", day: "numeric" });
 
-  const today = eventDay(new Date());
-  const [first, last] = [firstDay(event), lastDay(event)];
   const several = dayCount(event) > 1;
   const over = last < today;
   // The calendar sheet: the day it starts, or how long it still runs.
   const running = several && first < today && !over;
-  const sheet = running ? last : first;
-  const dates = several ? `${longDay(first)} – ${longDay(last)}` : longDay(first);
+  const sheet = running ? last : event.weekly ? next : first;
+  const fullDay = (day: string) => format(day, { month: "long", day: "numeric", year: "numeric" });
+  const dates = event.weekly ? t("everyWeekday", { weekday: format(first, { weekday: "long" }) }) : several ? `${longDay(first)} – ${longDay(last)}` : longDay(first);
   const hours = eventHours(event);
   const where = [event.venue, event.city].filter(Boolean).join(", ");
   const place = `${where}, Germany`;
@@ -115,7 +131,9 @@ export default async function EventDetailPage({ params }: { params: Params }) {
   const otherPhotos = allPhotos.slice(1);
 
   // Soonest first, those near the same base before the rest.
-  const others = (await getActiveEvents()).filter((other) => other.id !== event.id && lastDay(other) >= today);
+  const others = (await getActiveEvents())
+    .filter((other) => other.id !== event.id && lastDay(other) >= today)
+    .sort((a, b) => nextDay(a, today)!.localeCompare(nextDay(b, today)!));
   const near = event.base ? others.filter((other) => isNearBase(other, event.base!, DEFAULT_RADIUS_KM)) : [];
   const more = (near.length > 0 ? near : others).slice(0, MORE_EVENTS);
 
@@ -127,6 +145,11 @@ export default async function EventDetailPage({ params }: { params: Params }) {
         <>
           {dates}
           {hours && <span className="block font-normal text-ink-soft">{hours}</span>}
+          {event.weekly && !over && (
+            <span className="block font-normal text-ink-soft">
+              {first > today ? `${fullDay(first)} – ${fullDay(last)}` : `${t("until")} ${fullDay(last)}`}
+            </span>
+          )}
         </>
       ),
     },
@@ -273,7 +296,7 @@ export default async function EventDetailPage({ params }: { params: Params }) {
             </h2>
             <ul className="grid gap-3 sm:grid-cols-2">
               {more.map((other) => {
-                const day = firstDay(other) < today ? null : firstDay(other);
+                const day = firstDay(other) < today && !other.weekly ? null : nextDay(other, today);
                 return (
                   <li key={other.id}>
                     <Link

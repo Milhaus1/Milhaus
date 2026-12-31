@@ -26,6 +26,7 @@ function mapRow(row: Record<string, unknown>): Event {
     startsAt: row.starts_at as string,
     timeKnown: row.time_known !== false,
     endsAt: (row.ends_at as string | null) ?? null,
+    weekly: row.repeats_weekly === true,
     coverImageUrl: (row.cover_image_url as string | null) ?? null,
     photos: (row.photos as string[]) ?? [],
     isActive: Boolean(row.is_active),

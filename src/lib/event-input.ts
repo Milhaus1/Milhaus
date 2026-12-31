@@ -14,6 +14,7 @@ export type EventInputProblem =
   | "endDate"
   | "endBeforeStart"
   | "endTimeAlone"
+  | "weeklyUntil"
   | "city"
   | "link"
   | "organizer";
@@ -25,6 +26,7 @@ const PROBLEM_TEXT: Record<EventInputProblem, string> = {
   endDate: "The last day isn't a real date.",
   endBeforeStart: "The end has to be after the start.",
   endTimeAlone: "Enter the start time too, or leave both times empty.",
+  weeklyUntil: "It repeats every week, so enter the last day too.",
   city: "City is required.",
   link: "The organizer link isn't a full web address.",
   organizer: "Enter the organizer's name or their website (or both).",
@@ -66,6 +68,10 @@ export function readEventInput(formData: FormData) {
   if (!startDate || !startsAt) return problem("startDate");
   if (endTime && !startTime) return problem("endTimeAlone");
   const severalDays = endDate !== null && endDate !== startDate;
+  // "Repeats every week" (2026-12-31): the end is the last day it can be on,
+  // with the time each one ends (which may be after midnight).
+  const weekly = formData.get("weekly") === "on";
+  if (weekly && !severalDays) return problem("weeklyUntil");
   let endsAt: Date | null = null;
   if (severalDays || endTime) {
     // No closing time: the last day counts as a whole.
@@ -96,6 +102,7 @@ export function readEventInput(formData: FormData) {
       base: base && (BASE_NAMES as readonly string[]).includes(base) ? base : null,
       starts_at: startsAt.toISOString(),
       ends_at: endsAt ? endsAt.toISOString() : null,
+      repeats_weekly: weekly,
       time_known: startTime !== null,
       organizer_name: organizerName,
       organizer_url: organizerUrl,

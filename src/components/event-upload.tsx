@@ -165,7 +165,7 @@ export function EventUpload() {
                   </li>
                 );
               const { row } = event;
-              const ends = row.ends_at && eventDay(row.ends_at) !== eventDay(row.starts_at) ? ` to ${showDay(row.ends_at)}` : "";
+              const ends = row.ends_at && eventDay(row.ends_at) !== eventDay(row.starts_at) ? ` ${row.repeats_weekly ? "and every week until" : "to"} ${showDay(row.ends_at)}` : "";
               return (
                 <li key={index} className={`flex items-start gap-3 py-3 ${event.status === "same" ? "opacity-60" : ""}`}>
                   <input

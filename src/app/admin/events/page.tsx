@@ -65,6 +65,8 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
   const when = (event: (typeof all)[number]) =>
     (event.timeKnown ? dateFormatter : dayFormatter).format(new Date(event.startsAt));
 
+  const weekly = (event: (typeof all)[number]) => `every week until ${dayFormatter.format(new Date(`${lastDay(event)}T12:00:00Z`))}`;
+
   return (
     <main className="flex-1 py-12">
       <div className="mx-auto max-w-[1200px] px-8">
@@ -130,7 +132,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                     <p className="text-ink-soft">
                       {[
                         event.category ? EVENT_CATEGORY_ADMIN_LABELS[event.category] : null,
-                        when(event) + (event.endsAt && lastDay(event) !== firstDay(event) ? ` to ${dayFormatter.format(new Date(event.endsAt))}` : ""),
+                        when(event) + (event.weekly ? `, ${weekly(event)}` : event.endsAt && lastDay(event) !== firstDay(event) ? ` to ${dayFormatter.format(new Date(event.endsAt))}` : ""),
                         event.venue,
                         event.city,
                         event.base,
@@ -222,6 +224,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                     </td>
                     <td className="px-3 py-3 text-ink-soft">
                       {when(event)}
+                      {event.weekly && <span className="block font-semibold text-ink">{weekly(event)}</span>}
                       <span className="block">
                         {event.city}
                         {event.base ? ` · ${event.base}` : ""}
