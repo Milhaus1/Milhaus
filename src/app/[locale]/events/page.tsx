@@ -35,7 +35,7 @@ export default async function EventsPage() {
     <main className="flex-1">
       <TrafficTracker kind="events" id="events" />
       <SponsorBannerCarousel />
-      <div className="mx-auto max-w-[1200px] px-5 pb-10 pt-3 sm:px-8 sm:pb-14 sm:pt-4">
+      <div className="mx-auto max-w-[1600px] px-5 pb-10 pt-3 sm:px-8 sm:pb-14 sm:pt-4">
         {/* A fair in the evening: our own drawing, no photo rights involved.
             The page's only "Add your event" is here. */}
         <PageHero image="/events/header-evening.svg" heading={t("heading")} subhead={t("subhead")} href="/post-event" button={`+ ${t("add")}`} />

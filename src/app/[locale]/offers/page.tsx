@@ -36,6 +36,16 @@ export default async function OffersPage() {
         {/* A shopping street in the evening. The button leads to the ad spots. */}
         <PageHero image="/offers/header-evening.svg" heading={t("heading")} subhead={t("subhead")} href="/advertise" button={t("advertise")} />
 
+        {/* A light, quiet strip, where the other sections have their filters:
+            the ads straight under the header were picture on picture (the
+            owner's side, 2026-12-31). */}
+        {offers.length > 0 && (
+          <div className="mb-6 flex flex-wrap items-baseline gap-x-6 gap-y-1 rounded-2xl bg-white px-5 py-4 shadow-[0_2px_12px_rgba(16,24,66,0.07)] sm:px-7 sm:py-5">
+            <h2 className="font-display text-xl font-bold text-ink">{t("count", { count: offers.length })}</h2>
+            <p className="text-ink-soft">{t("hint")}</p>
+          </div>
+        )}
+
         {/* Suspense because the grid reads the filter from the address. */}
         <Suspense fallback={null}>
           <OffersGrid offers={offers} />

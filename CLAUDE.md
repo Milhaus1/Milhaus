@@ -108,7 +108,8 @@ may hire someone else to change it.
   `public/<section>/header-evening.svg`), categories as navy tiles
   (`src/components/type-tiles.tsx`, `category-icons.tsx`; no 0 on a tile)
   and the same instant filter bar. Special Offers has no tiles or bar while
-  there are few ads. Services shows only kinds that have a business, and
+  there are few ads, but a light strip ("5 offers right now"), so its banners
+  don't touch the picture. All headers have the same size. Services shows only kinds that have a business, and
   its rating and "English friendly" filters only once a business has one.
 - **Map of all homes: later** (the owner's side, 2026-12-31): a "List | Map"
   switch on Homes was previewed and liked, but put off until there are more

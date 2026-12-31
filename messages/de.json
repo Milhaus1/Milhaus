@@ -708,7 +708,9 @@
     "yourAd": "Ihr Unternehmen hier",
     "yourAdBody": "Erreichen Sie Amerikaner in Deutschland",
     "yourAdCta": "Platz buchen",
-    "advertise": "Hier werben"
+    "advertise": "Hier werben",
+    "count": "{count, plural, one {# Angebot} other {# Angebote}} im Moment",
+    "hint": "Ein Klick führt direkt zum Unternehmen."
   },
   "ProductsPage": {
     "metaTitle": "Kaufen & Verkaufen",

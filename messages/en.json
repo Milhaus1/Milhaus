@@ -708,7 +708,9 @@
     "yourAd": "Your business here",
     "yourAdBody": "Reach Americans living in Germany",
     "yourAdCta": "Book this spot",
-    "advertise": "Advertise here"
+    "advertise": "Advertise here",
+    "count": "{count, plural, one {# offer} other {# offers}} right now",
+    "hint": "Tap one to go straight to the business."
   },
   "ProductsPage": {
     "metaTitle": "Buy & Sell",

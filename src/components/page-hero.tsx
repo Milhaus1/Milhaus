@@ -14,15 +14,16 @@ import { Link } from "@/i18n/navigation";
 export function PageHero({ image, heading, subhead, href, button }: { image: string; heading: string; subhead: string; href: string; button: string }) {
   return (
     // The picture sits on the right and fades into the plain night sky, so
-    // it shows whole however wide the page is. On phones it's a strip under
-    // the text.
+    // it shows whole however wide the page is. On phones and tablets it's a
+    // strip at the bottom, and a long text may reach into it: every section's
+    // header has the same size (the owner's side, 2026-12-31).
     <div className="relative mb-5 overflow-hidden rounded-3xl bg-[#0E1438] text-white">
-      <div className="absolute inset-x-0 bottom-0 h-[170px] [mask-image:linear-gradient(to_bottom,transparent,black_45%)] md:left-auto md:h-full md:w-[62%] md:[mask-image:linear-gradient(to_right,transparent,black_38%)] lg:w-[min(66%,1000px)]">
+      <div className="absolute inset-x-0 bottom-0 h-[170px] [mask-image:linear-gradient(to_bottom,transparent,black_45%)] lg:left-auto lg:h-full lg:w-[min(66%,1000px)] lg:[mask-image:linear-gradient(to_right,transparent,black_38%)]">
         <Image src={image} alt="" fill priority className="object-cover object-[74%_100%]" />
       </div>
-      <div className="relative flex flex-col items-start px-5 pb-[128px] pt-5 md:min-h-[232px] md:max-w-[47%] md:justify-center md:px-9 md:py-6 lg:max-w-[44%]">
-        <h1 className="font-display text-[clamp(1.75rem,7.5vw,2.6rem)] font-bold leading-tight tracking-tight">{heading}</h1>
-        <p className="mt-1.5 leading-snug text-white/90 lg:text-lg lg:leading-snug">{subhead}</p>
+      <div className="relative flex min-h-[300px] flex-col items-start px-5 pb-14 pt-5 sm:px-8 sm:pt-7 lg:min-h-[240px] lg:max-w-[50%] lg:justify-center lg:px-9 lg:py-5 xl:max-w-[44%]">
+        <h1 className="font-display text-[clamp(1.75rem,7.5vw,2.6rem)] font-bold lg:max-xl:text-[2.2rem] leading-tight tracking-tight">{heading}</h1>
+        <p className="mt-1.5 leading-snug text-white/90 2xl:text-lg 2xl:leading-snug">{subhead}</p>
         <Link
           href={href}
           className="mt-4 inline-flex min-h-11 items-center rounded-full bg-white px-6 py-2 font-semibold text-ink transition-colors hover:bg-canvas-deep"
