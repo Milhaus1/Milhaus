@@ -1401,6 +1401,8 @@
     "optional": "(optional)",
     "title": "What's it called?",
     "titlePlaceholder": "e.g. Winter Market Vaihingen",
+    "titleGerman": "German name",
+    "titleGermanPlaceholder": "e.g. Vaihinger Wintermarkt",
     "type": "What kind of event?",
     "firstDay": "Date",
     "lastDay": "Last day",

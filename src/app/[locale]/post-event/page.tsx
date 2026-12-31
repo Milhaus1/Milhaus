@@ -56,6 +56,14 @@ export default async function PostEventPage() {
             <input id="title" name="title" required maxLength={200} placeholder={t("titlePlaceholder")} className={input} />
           </div>
 
+          <div>
+            <label htmlFor="titleGerman" className={label}>
+              {t("titleGerman")}
+              {optional}
+            </label>
+            <input id="titleGerman" name="titleGerman" lang="de" maxLength={200} placeholder={t("titleGermanPlaceholder")} className={input} />
+          </div>
+
           <fieldset>
             <legend className={label}>{t("type")}</legend>
             <div className="flex flex-wrap gap-2">

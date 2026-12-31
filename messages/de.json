@@ -1401,6 +1401,8 @@
     "optional": "(freiwillig)",
     "title": "Wie heißt sie?",
     "titlePlaceholder": "z. B. Wintermarkt Vaihingen",
+    "titleGerman": "Deutscher Name",
+    "titleGermanPlaceholder": "z. B. Vaihinger Wintermarkt",
     "type": "Was für eine Veranstaltung?",
     "firstDay": "Datum",
     "lastDay": "Letzter Tag",

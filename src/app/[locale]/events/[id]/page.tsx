@@ -59,6 +59,7 @@ export default async function EventDetailPage({ params }: { params: Params }) {
     "@context": "https://schema.org",
     "@type": "Event",
     name: event.title,
+    alternateName: event.titleGerman || undefined,
     description: event.description || undefined,
     url: `${SITE_URL}/events/${event.id}`,
     startDate: event.timeKnown ? event.startsAt : firstDay(event),
@@ -168,6 +169,11 @@ export default async function EventDetailPage({ params }: { params: Params }) {
                   <h1 className="font-display text-[clamp(1.55rem,6.5vw,2.35rem)] font-bold leading-[1.15] tracking-tight [overflow-wrap:anywhere] [text-wrap:balance]">
                     {event.title}
                   </h1>
+                  {event.titleGerman && (
+                    <p lang="de" className="mt-1.5 text-lg font-medium text-white/65 [overflow-wrap:anywhere]">
+                      {event.titleGerman}
+                    </p>
+                  )}
                   <p className="mt-2 text-lg text-white/85">{where}</p>
                   {over && <p className="mt-3 inline-block rounded-full bg-white/15 px-4 py-1.5 font-semibold">{t("over")}</p>}
                 </div>
@@ -278,6 +284,7 @@ export default async function EventDetailPage({ params }: { params: Params }) {
                       </span>
                       <span className="min-w-0 border-l border-canvas-deep pl-4">
                         <span className="block font-semibold leading-snug text-ink group-hover:text-brass">{other.title}</span>
+                        {other.titleGerman && <span lang="de" className="block text-[0.9rem] leading-snug text-ink-soft/85">{other.titleGerman}</span>}
                         <span className="mt-0.5 block text-ink-soft">{[other.venue, other.city].filter(Boolean).join(", ")}</span>
                       </span>
                     </Link>

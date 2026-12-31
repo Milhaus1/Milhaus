@@ -88,6 +88,14 @@ export default async function AdminEditEventPage({
           </div>
 
           <div>
+            <label htmlFor="titleGerman" className={labelClass}>
+              German name (optional)
+            </label>
+            <input id="titleGerman" name="titleGerman" lang="de" maxLength={200} placeholder="e.g. Stuttgarter Frühlingsfest" defaultValue={event.titleGerman ?? ""} className={inputClass} />
+            <p className="mt-1 text-sm text-ink-soft">Shown in small gray letters under the title.</p>
+          </div>
+
+          <div>
             <label htmlFor="category" className={labelClass}>
               Category
             </label>

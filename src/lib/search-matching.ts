@@ -233,7 +233,7 @@ export function matchesBusiness(business: Business, q: string): boolean {
   return matchesAllWords(fields, q);
 }
 
-/** Search match for an event (title, organizer, city, base, description). */
+/** Search match for an event (both titles, organizer, city, base, description). */
 export function matchesEvent(event: Event, q: string): boolean {
-  return matchesAllWords([event.title, event.organizerName, event.venue, event.city, event.base, event.description], q);
+  return matchesAllWords([event.title, event.titleGerman, event.organizerName, event.venue, event.city, event.base, event.description], q);
 }

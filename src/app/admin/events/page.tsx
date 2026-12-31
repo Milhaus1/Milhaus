@@ -115,6 +115,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                 <li key={event.id} className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-brass/40 bg-paper p-5">
                   <div className="min-w-0 max-w-[60ch]">
                     <p className="text-lg font-semibold text-ink">{event.title}</p>
+                    {event.titleGerman && <p lang="de" className="text-sm text-ink-soft">{event.titleGerman}</p>}
                     <p className="text-ink-soft">
                       {[
                         event.category ? EVENT_CATEGORY_ADMIN_LABELS[event.category] : null,
@@ -179,7 +180,10 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
               <tbody>
                 {events.map((event) => (
                   <tr key={event.id} className="border-b border-canvas-deep last:border-0">
-                    <td className="px-4 py-3 font-medium text-ink">{event.title}</td>
+                    <td className="px-4 py-3 font-medium text-ink">
+                      {event.title}
+                      {event.titleGerman && <span lang="de" className="block text-sm font-normal text-ink-soft">{event.titleGerman}</span>}
+                    </td>
                     <td className="px-4 py-3">
                       <PostedDate at={event.createdAt} />
                     </td>

@@ -179,6 +179,7 @@ export function EventsBrowser({ events, today, myBase }: { events: Event[]; toda
               <EventPicture event={event} className="h-[4.5rem] w-[4.5rem] border-3" iconClassName="h-8 w-8" />
               <span className="min-w-0">
                 <span className="block font-semibold leading-snug text-ink group-hover:text-brass">{event.title}</span>
+                {event.titleGerman && <span lang="de" className="block text-[0.9rem] leading-snug text-ink-soft/85">{event.titleGerman}</span>}
                 <span className="mt-0.5 block text-[0.95rem] leading-snug text-ink-soft">{[event.venue, event.city].filter(Boolean).join(", ")}</span>
                 <span className="mt-0.5 block text-[0.95rem] font-semibold text-brass">
                   {firstDay(event) > today
@@ -343,6 +344,7 @@ export function EventsBrowser({ events, today, myBase }: { events: Event[]; toda
                               </span>
                             )}
                             <span className="block text-[1.08rem] font-bold leading-snug text-ink [overflow-wrap:anywhere] group-hover:text-brass sm:text-[1.2rem]">{event.title}</span>
+                            {event.titleGerman && <span lang="de" className="block text-[0.95rem] leading-snug text-ink-soft/85 [overflow-wrap:anywhere]">{event.titleGerman}</span>}
                             <span className="mt-1 block leading-snug text-ink-soft">
                               {time && <span className="font-semibold text-ink">{time} · </span>}
                               {where}
