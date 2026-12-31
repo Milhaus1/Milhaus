@@ -8,7 +8,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
-import { saveMyAdSpot } from "@/app/[locale]/my-ads/actions";
+import { saveMyAdSpot, saveMyBanner } from "@/app/[locale]/my-ads/actions";
+import { BannerForm } from "@/components/banner-form";
 import { getPathname, Link, redirect } from "@/i18n/navigation";
 import { mapAdSlotRow } from "@/lib/ad-slots-queries";
 import { AD_PLACEMENT_SIZES, type AdSlot } from "@/lib/ad-slots";
@@ -103,13 +104,26 @@ export default async function MyAdsPage() {
                         </p>
                       </div>
 
-                      {spot.imageUrl && (
+                      {spot.imageUrl && spot.placement !== "special_offers" && (
                         <div className="relative mb-4 h-24 w-full overflow-hidden rounded bg-canvas">
                           <Image src={spot.imageUrl} alt="" fill sizes="700px" className="object-contain" />
                         </div>
                       )}
 
-                      {!finished(spot) && (
+                      {!finished(spot) && spot.placement === "special_offers" && (
+                        <BannerForm
+                          action={saveMyBanner}
+                          id={spot.id}
+                          current={spot.banner}
+                          imageUrl={spot.imageUrl}
+                          linkUrl={spot.linkUrl}
+                          industry={spot.industry}
+                          name={spot.advertiserName}
+                          submitLabel={spot.isActive ? t("saveChanges") : t("putLive")}
+                        />
+                      )}
+
+                      {!finished(spot) && spot.placement !== "special_offers" && (
                         <form action={saveMyAdSpot} className="flex flex-col gap-3">
                           <input type="hidden" name="id" value={spot.id} />
                           <div>

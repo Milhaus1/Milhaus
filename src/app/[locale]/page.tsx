@@ -73,6 +73,8 @@ const CAR_PHOTO_GRADIENTS = [
 ];
 // One photo shape for every card on the page.
 const FEATURED_CARD_ASPECT = "aspect-[3/2]";
+/** Special Offers banners are wide; between phone and large screen two. */
+const BANNERS_IN_ROW = 3;
 
 type SearchParams = Promise<{ searchFailed?: string }>;
 
@@ -303,13 +305,14 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
 
       {/* "Special promotions", Charlie's own idea and separate from the
           banner ads; he manages them at /admin/ads (placement:
-          special_offers). Up to CARDS_PER_ROW, no rotation. */}
-      <HomeRow heading={t("specialOffersHeading")} href="/offers" note={t("adsNote")}>
-        {shuffled(specialOffers).slice(0, CARDS_PER_ROW).map((offer) => (
-          <SpecialOfferCard key={offer.id} offer={offer} compact />
+          special_offers). Three wide banners (2026-12-31), others on
+          every visit so all advertisers take turns. */}
+      <HomeRow heading={t("specialOffersHeading")} href="/offers" note={t("adsNote")} wide>
+        {shuffled(specialOffers).slice(0, BANNERS_IN_ROW).map((offer, index) => (
+          <SpecialOfferCard key={offer.id} offer={offer} className={index === 2 ? "md:max-xl:hidden" : ""} />
         ))}
-        {placeholderSpots(Math.min(specialOffers.length, CARDS_PER_ROW), CARDS_PER_ROW).map((spot, index) => (
-          <PlaceholderCard key={`empty-${index}`} kind="offer" href="/advertise" heading={t("placeholderOfferHeading")} body={t("placeholderOfferBody")} cta={t("placeholderOfferCta")} tall className={spot} />
+        {placeholderSpots(Math.min(specialOffers.length, BANNERS_IN_ROW), BANNERS_IN_ROW).map((spot, index) => (
+          <PlaceholderCard key={`empty-${index}`} kind="offer" href="/advertise" heading={t("placeholderOfferHeading")} body={t("placeholderOfferBody")} cta={t("placeholderOfferCta")} wide className={spot} />
         ))}
       </HomeRow>
 

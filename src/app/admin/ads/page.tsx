@@ -63,6 +63,12 @@ export default async function AdminAdsPage() {
             >
               Add an ad
             </Link>
+            <Link
+              href="/admin/ads/banner"
+              className="whitespace-nowrap rounded-md bg-brass px-5 py-2.5 text-sm font-semibold text-paper transition-[transform,box-shadow] hover:-translate-y-px hover:bg-brass-deep"
+            >
+              Add a Special Offers banner
+            </Link>
           </div>
         </div>
 
@@ -99,7 +105,7 @@ export default async function AdminAdsPage() {
                     <td className="px-4 py-3 font-medium text-ink">{ad.advertiserName}</td>
                     <td className="px-4 py-3 text-ink-soft">{AD_PLACEMENT_LABELS[ad.placement]}</td>
                     <td className="px-4 py-3 text-ink-soft">
-                      {ad.imageUrl ? "Image" : ad.heading ? `Text: "${ad.heading}"` : "—"}
+                      {ad.banner ? `Banner: "${ad.banner.headline}"` : ad.imageUrl ? "Image" : ad.heading ? `Text: "${ad.heading}"` : "—"}
                     </td>
                     <td className="px-4 py-3">
                       <AdStatus ad={ad} />

@@ -5,6 +5,7 @@
 // transitively.
 
 import { createClient } from "@/lib/supabase/server";
+import { isAdIndustry, toBanner } from "@/lib/ad-banner";
 import type { AdSlot, AdPlacement } from "@/lib/ad-slots";
 
 /** Turns an ad_slots database row into the app's AdSlot shape. */
@@ -16,6 +17,8 @@ export function mapAdSlotRow(row: Record<string, unknown>): AdSlot {
     imageUrl: (row.image_url as string | null) ?? null,
     heading: (row.heading as string | null) ?? null,
     bodyText: (row.body_text as string | null) ?? null,
+    banner: toBanner(row.banner),
+    industry: isAdIndustry(row.industry) ? row.industry : null,
     // Only a bought spot still waiting on artwork has no link, and that
     // one is never live (ad_slots_live_needs_link).
     linkUrl: (row.link_url as string | null) ?? "",

@@ -8,7 +8,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { saveBanner } from "@/app/admin/ads/banner/actions";
 import { AdImagePicker } from "@/components/ad-image-picker";
+import { BannerForm } from "@/components/banner-form";
 import { updateAdSlot } from "@/app/admin/ads/actions";
 import { adTermLabel } from "@/lib/ad-pricing";
 import { mapAdSlotRow } from "@/lib/ad-slots-queries";
@@ -47,6 +49,36 @@ export default async function AdminEditAdPage({
   if (!row) notFound();
   const ad = mapAdSlotRow(row);
   const neverLive = Boolean(ad.durationDays) && !ad.endsAt;
+
+  // A Special Offers banner has its own form (2026-12-31).
+  if (ad.placement === "special_offers")
+    return (
+      <main className="flex-1 py-12">
+        <div className="mx-auto max-w-[720px] px-5 sm:px-8">
+          <Link href="/admin/ads" className="mb-4 inline-block text-ink-soft hover:text-ink">
+            ← Back to ad slots
+          </Link>
+          <h1 className="mb-1 font-display text-3xl font-semibold text-ink">Special Offers banner: {ad.advertiserName}</h1>
+          {ad.durationDays && (
+            <p className="mb-4 text-ink-soft">
+              {neverLive
+                ? `Bought for ${adTermLabel(ad.durationDays)}. It goes live when you save, and the ${adTermLabel(ad.durationDays)} start then.`
+                : `Runs until ${new Date(ad.endsAt!).toLocaleDateString("en-US", { dateStyle: "long" })}.`}
+            </p>
+          )}
+          <BannerForm
+            action={saveBanner}
+            id={ad.id}
+            current={ad.banner}
+            imageUrl={ad.imageUrl}
+            linkUrl={ad.linkUrl}
+            industry={ad.industry}
+            name={ad.advertiserName}
+            submitLabel={neverLive ? "Save and put live" : "Save"}
+          />
+        </div>
+      </main>
+    );
 
   return (
     <main className="flex-1 py-14">

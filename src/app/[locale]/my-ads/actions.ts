@@ -12,7 +12,10 @@
 
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { revalidatePath } from "next/cache";
+import type { FormResult } from "@/components/keep-form";
+import { bannerColumns } from "@/lib/ad-banner-save";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -74,4 +77,36 @@ export async function saveMyAdSpot(formData: FormData) {
 
   revalidatePath("/my-ads");
   revalidatePath("/", "layout");
+}
+
+/** The same for a Special Offers banner, made with the form
+ * (banner-form.tsx, 2026-12-31). Mistakes are shown on the form. */
+export async function saveMyBanner(_previous: FormResult, formData: FormData): Promise<FormResult> {
+  const t = await getTranslations("BannerForm");
+  const id = String(formData.get("id") ?? "");
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: t("problem_save") };
+  const { data: spot } = await supabase
+    .from("ad_slots")
+    .select("banner, image_url, ends_at")
+    .eq("id", id)
+    .eq("owner_id", user.id)
+    .eq("placement", "special_offers")
+    .maybeSingle();
+  if (!spot || (spot.ends_at && new Date(spot.ends_at as string) <= new Date())) return { error: t("problem_save") };
+
+  const admin = createAdminClient();
+  const result = await bannerColumns(admin, id, spot, formData);
+  if (!result.ok) return { error: t(`problem_${result.problem}`) };
+  const { error } = await admin.from("ad_slots").update({ ...result.row, is_active: true }).eq("id", id);
+  if (error) {
+    console.error("saveMyBanner failed:", error.message);
+    return { error: t("problem_save") };
+  }
+  revalidatePath("/my-ads");
+  revalidatePath("/", "layout");
+  return { done: true };
 }

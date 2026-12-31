@@ -35,6 +35,8 @@ const FALLBACK_AD: AdSlot = {
   imageUrl: null,
   heading: "Advertise here",
   bodyText: "Click to find out how",
+  banner: null,
+  industry: null,
   linkUrl: "/advertise",
   isActive: true,
   sortOrder: 0,
