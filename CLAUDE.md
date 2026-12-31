@@ -97,7 +97,7 @@ may hire someone else to change it.
   area. A postal code typed into the wrong field is moved
   (`src/lib/home-address.ts`).
 - **Homes filters are like Cars'** (the owner's side, 2026-12-31): For rent |
-  For sale | Temporary with counts in the same white bar as the filters,
+  For sale | Temporary with counts (never a 0) in the same white bar as the filters,
   every choice works at once, shows as a chip and lives in the address.
   Shared pieces: `src/components/filter-parts.tsx`. The header is a drawn
   evening street (`public/homes/header-evening.svg`), like Cars' and Events'. A price filter never
