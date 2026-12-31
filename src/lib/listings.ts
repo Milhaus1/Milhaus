@@ -42,6 +42,7 @@ export function mapRow(row: Record<string, unknown>): Listing {
     whatsappNumber: (details.whatsapp_number as string | null) ?? null,
     externalUrl: (details.external_url as string | null) ?? null,
     address: (details.address as string | null) ?? null,
+    postalCode: (details.postal_code as string | null) ?? null,
     city: row.city as string,
     base: (row.base as string | null) ?? null,
     bases: (row.bases as string[] | null) ?? null,

@@ -59,8 +59,10 @@ export interface Listing {
    * website (asked for by a temporary-living customer). */
   whatsappNumber: string | null;
   externalUrl: string | null;
-  /** Rental only — null on a car listing. */
+  /** Homes only: the street, null when the lister left it out so that only
+   * the area is shown (2026-12-31), and the postal code. */
   address: string | null;
+  postalCode: string | null;
   city: string;
   /** The base this listing is closest to — used for filtering. Nullable:
    * populated by the post-a-listing form, or unset on a car ad. */

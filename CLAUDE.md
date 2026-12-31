@@ -91,6 +91,11 @@ may hire someone else to change it.
   picked that base. Homes are placed on the map from their address via
   OpenStreetMap (`src/lib/geocode.ts`) after each save, with a daily cron
   catch-up; base positions live in `src/lib/bases.ts`.
+- **A home's address** (the owner's side, 2026-12-31): postal code and city
+  are required, the street isn't: without it the page and its Google map
+  (`src/components/place-map.tsx`, in the Location section) show only the
+  area. A postal code typed into the wrong field is moved
+  (`src/lib/home-address.ts`).
 - **Bulk car upload** (2026-12-07): `/post-car/bulk`, linked from Post a
   car, takes a JSON file of cars (format: `docs/car-feed.md`). Each new
   car is its own ad and its own charge (the "I'm an individual" free pass
@@ -214,7 +219,7 @@ may hire someone else to change it.
   month calendar (`src/components/event-calendar.tsx`) and as the frame of
   each event's picture (`src/components/event-icon.tsx`); other filters sit in one bar. "Add your event" appears
   once, in the header, and never says "free". An event with a place has a
-  Google map that loads only after a tap (`src/components/event-map.tsx`).
+  Google map that loads only after a tap (`src/components/place-map.tsx`).
   An event's page must look right with only title, date, place and link. "Add your event"
   (`/post-event`) is free, needs no account, and waits in Admin → Events
   (`pending`) until approved.

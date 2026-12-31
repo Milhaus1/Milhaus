@@ -20,6 +20,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { after } from "next/server";
 import { BASE_COORDINATES, type BaseName } from "@/lib/bases";
+import { tidyHomeAddress } from "@/lib/home-address";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const USER_AGENT = "Milhaus/1.0 (+https://www.milhaus.de)";
@@ -30,7 +31,7 @@ const USER_AGENT = "Milhaus/1.0 (+https://www.milhaus.de)";
 // already told us about is searched before the whole country.
 const BASE_BOX_DEGREES = 0.8;
 
-type Found = { point: [number, number]; places: string[] };
+type Found = { point: [number, number]; places: string[]; postalCode: string | null };
 
 async function lookUp(params: Record<string, string>): Promise<Found | null> {
   const query = new URLSearchParams({ ...params, format: "jsonv2", limit: "1", countrycodes: "de", addressdetails: "1" });
@@ -47,7 +48,7 @@ async function lookUp(params: Record<string, string>): Promise<Found | null> {
     const point: [number, number] = [Number(first.lat), Number(first.lon)];
     if (!Number.isFinite(point[0]) || !Number.isFinite(point[1])) return null;
     const a = first.address ?? {};
-    return { point, places: [a.city, a.town, a.village, a.municipality, a.suburb].filter(Boolean) as string[] };
+    return { point, places: [a.city, a.town, a.village, a.municipality, a.suburb].filter(Boolean) as string[], postalCode: a.postcode ?? null };
   } catch {
     return null;
   } finally {
@@ -67,15 +68,20 @@ function inTown(found: Found, city: string): boolean {
   return found.places.some((place) => word(place) === wanted);
 }
 
-/** Where a home is: its street in its town, searched near its base first;
- * failing that, the town itself (plenty for 30–50 km). Null if neither is
- * found. */
+/** Where a home is: its street in its postal code or town, searched near
+ * its base first; failing that, the postal code or town itself (plenty for
+ * 30–50 km). Null if nothing is found. The postal code (2026-12-31) also
+ * finds towns written in a way OpenStreetMap doesn't know ("Leinfelden
+ * Echterdingen Stetten"). */
 export async function locateAddress(
-  address: string | null,
-  city: string | null,
+  givenAddress: string | null,
+  givenCity: string | null,
   base: string | null,
+  givenPostalCode: string | null = null,
 ): Promise<[number, number] | null> {
-  if (!city) return null;
+  // Cars and older homes may still have "71229 Leonberg" as the city.
+  const { street: address, postalCode, city } = tidyHomeAddress({ street: givenAddress, postalCode: givenPostalCode, city: givenCity });
+  if (!city && !postalCode) return null;
   const near = base ? BASE_COORDINATES[base as BaseName] : undefined;
   const box = near
     ? {
@@ -85,9 +91,15 @@ export async function locateAddress(
     : null;
 
   const attempts: Record<string, string>[] = [];
+  // A postal code exists once, so there's no need to search near the base.
+  if (address && postalCode) attempts.push({ street: address, postalcode: postalCode });
   if (address && box) attempts.push({ street: address, city, ...box });
+  if (postalCode && !city) attempts.push({ postalcode: postalCode });
+  // The street in the town as well, in case the postal code has a typo.
+  if (address && !box) attempts.push({ street: address, city });
+  if (postalCode && city) attempts.push({ postalcode: postalCode, city });
   if (box) attempts.push({ city, ...box });
-  if (address) attempts.push({ street: address, city });
+  if (address && box) attempts.push({ street: address, city });
   attempts.push({ city });
   // "Stuttgart / Sindelfingen" (an event in two towns) isn't a place
   // OpenStreetMap knows — try the first town on its own.
@@ -97,13 +109,19 @@ export async function locateAddress(
     attempts.push({ city: firstTown });
   }
 
+  // Last, not first: a postal code can cover several villages.
+  if (postalCode && city) attempts.push({ postalcode: postalCode });
+
   for (const params of attempts) {
     const found = await lookUp(params);
     // A street result must be in the right town; a town result is the town.
-    if (found && (!params.street || inTown(found, city))) return found.point;
+    const right = !params.street || (params.postalcode ? found?.postalCode === params.postalcode : found && inTown(found, city));
+    if (found && right) return found.point;
   }
   return null;
 }
+
+type HomeRow = { address: string | null; postal_code: string | null };
 
 /** The tables that have a map position (2026-11-25): listings (homes
  * and cars), businesses and events. */
@@ -115,21 +133,21 @@ export type PlaceTable = "listings" | "businesses" | "events";
  * km. `admin` is the service-role client — the caller has already
  * checked who's allowed to trigger this. */
 export async function locatePlace(admin: SupabaseClient, table: PlaceTable, id: string): Promise<void> {
-  const columns = table === "listings" ? "city, base, bases, rental_details(address)" : "city, base";
+  const columns = table === "listings" ? "city, base, bases, rental_details(address, postal_code)" : "city, base";
   const { data } = await admin.from(table).select(columns).eq("id", id).maybeSingle();
   if (!data) return;
   const row = data as unknown as {
     city: string | null;
     base: string | null;
     bases?: string[] | null;
-    rental_details?: { address: string | null } | { address: string | null }[] | null;
+    rental_details?: HomeRow | HomeRow[] | null;
   };
 
   const details = row.rental_details;
-  const address = Array.isArray(details) ? (details[0]?.address ?? null) : (details?.address ?? null);
+  const home = Array.isArray(details) ? details[0] : details;
   // A dealer's car listed at several bases: search near the first.
   const base = row.base ?? row.bases?.[0] ?? null;
-  const point = await locateAddress(address, row.city, base);
+  const point = await locateAddress(home?.address ?? null, row.city, base, home?.postal_code ?? null);
 
   await admin
     .from(table)

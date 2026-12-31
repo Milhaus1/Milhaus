@@ -207,7 +207,10 @@
     "description": "Description",
     "descriptionPlaceholder": "What should someone know about this place?",
     "carDescriptionPlaceholder": "Condition, service history, why you're selling — what should a buyer know?",
-    "address": "Address",
+    "postalCode": "Postal code",
+    "postalCodeHint": "Five digits, like 70565.",
+    "street": "Street and number (optional)",
+    "streetHint": "Leave it empty to show only the area on the map.",
     "city": "City",
     "nearestBase": "Nearest base",
     "carBasesLabel": "Where is this advertised?",
@@ -414,7 +417,8 @@
     "forRent": "For rent",
     "shortStay": "Short stay",
     "similarHomes": "Similar homes nearby",
-    "allHomes": "All homes"
+    "allHomes": "All homes",
+    "onlyArea": "The lister shares only the area here. Ask them for the exact address."
   },
   "PostPage": {
     "heading": "List your home",

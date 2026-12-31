@@ -4,7 +4,7 @@
 // most events have only a title, date, place and link, and the two-column
 // layout of the other detail pages left those half empty. So: a navy
 // header with the date as a calendar sheet, the facts in one card, clear
-// buttons, a map when the place is known (event-map.tsx), then text and
+// buttons, a map when the place is known (place-map.tsx), then text and
 // photos if there are any, and more events.
 
 import type { Metadata } from "next";
@@ -12,7 +12,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { DetailIconSvg, type DetailIcon } from "@/components/detail-layout";
-import { EventMap } from "@/components/event-map";
+import { PlaceMap } from "@/components/place-map";
 import { LightboxTrigger } from "@/components/photo-lightbox";
 import { TrafficTracker } from "@/components/traffic-tracker";
 import { EventIcon } from "@/components/event-icon";
@@ -260,8 +260,9 @@ export default async function EventDetailPage({ params }: { params: Params }) {
             {/* Only a town would put the pin somewhere random in it. */}
             {event.venue && (
               <div className="mt-8">
-                <EventMap
+                <PlaceMap
                   place={place}
+                  zoom={15}
                   language={language.slice(0, 2)}
                   labels={{ title: t("mapTitle", { place: where }), show: t("showMap"), note: t("mapNote") }}
                 />

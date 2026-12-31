@@ -190,6 +190,7 @@ export function matchesListing(listing: Listing, q: string): boolean {
     listing.description,
     listing.city,
     listing.address,
+    listing.postalCode,
     listing.make,
     listing.model,
     listing.year != null ? String(listing.year) : null,
