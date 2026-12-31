@@ -21,6 +21,20 @@ import { useMemo, useState } from "react";
 import { CAR_TYPE_COLORS, CarTypeIcon } from "@/components/car-type-icon";
 import { CarListingCard } from "@/components/car-listing-card";
 import { FilterCluster } from "@/components/filter-cluster";
+import {
+  CheckRow,
+  DraftInput,
+  type FilterChip,
+  FilterChips,
+  filterField,
+  FilterSelect,
+  MoreFiltersButton,
+  PriceChoice,
+  type PriceStep,
+  SortSelect,
+  toggle,
+  writeParams,
+} from "@/components/filter-parts";
 import { RadiusChoice } from "@/components/radius-choice";
 import { SaveAlertButton } from "@/components/save-alert-button";
 import { BASE_NAMES, DEFAULT_RADIUS_KM, nearestKm } from "@/lib/bases";
@@ -39,7 +53,7 @@ const PHOTO_GRADIENTS = [
 
 // Quick choices; any other price can be typed. Up to $100,000 and over
 // (the owner's side, 2026-12-30): ending at $40,000 looked like a limit.
-const PRICE_STEPS: { priceMin?: number; priceMax?: number }[] = [
+const PRICE_STEPS: PriceStep[] = [
   ...[10_000, 20_000, 30_000, 40_000, 60_000, 80_000, 100_000].map((priceMax) => ({ priceMax })),
   { priceMin: 100_000 },
 ];
@@ -48,20 +62,12 @@ const MILEAGE_STEPS = [15_000, 30_000, 50_000, 75_000, 100_000];
 const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const number = new Intl.NumberFormat("en-US");
 
-const fieldClass = "h-12 w-full min-w-0 rounded-xl border bg-white px-3.5 text-base text-ink hover:border-ink/50 focus:border-ink focus:outline-2 focus:outline-ink";
-
 /** What the address asks for. ?q= and ?base= come from the homepage's
  * search bar. */
 function readFilters(params: { get(name: string): string | null }): SearchFilters {
   const search = params.get("search");
   if (search) return parseSearchParam("car", search) ?? {};
   return cleanFilters("car", { q: params.get("q") ?? undefined, bases: [params.get("base")] });
-}
-
-function writeParams(change: (params: URLSearchParams) => void) {
-  const params = new URLSearchParams(window.location.search);
-  change(params);
-  window.history.replaceState(null, "", `${window.location.pathname}${params.size > 0 ? `?${params}` : ""}`);
 }
 
 /** Changes some filters; undefined or an empty list takes one off. */
@@ -75,38 +81,6 @@ function setFilters(change: SearchFilters | null) {
     if (Object.keys(next).length > 0) params.set("search", JSON.stringify(next));
     else params.delete("search");
   });
-}
-
-function toggle(list: string[] | undefined, value: string): string[] {
-  return list?.includes(value) ? list.filter((other) => other !== value) : [...(list ?? []), value];
-}
-
-/** A text field that keeps what's being typed to itself while it has the
- * focus: the address only holds the tidied value ("bmw", not "bmw "). */
-function DraftInput({ value, onValue, ...props }: { value: string; onValue: (value: string) => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange">) {
-  const [draft, setDraft] = useState<string | null>(null);
-  return (
-    <input
-      {...props}
-      value={draft ?? value}
-      onFocus={() => setDraft(value)}
-      onBlur={() => setDraft(null)}
-      onChange={(event) => {
-        setDraft(event.target.value);
-        onValue(event.target.value);
-      }}
-    />
-  );
-}
-
-function CheckRow({ label, count, checked, onChange }: { label: string; count?: number; checked: boolean; onChange: () => void }) {
-  return (
-    <label className="flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-2 text-base text-ink hover:bg-canvas">
-      <input type="checkbox" checked={checked} onChange={onChange} className="h-5 w-5 flex-none accent-ink" />
-      <span className="min-w-0 flex-1 truncate">{label}</span>
-      {count !== undefined && <span className="text-ink-soft">{count}</span>}
-    </label>
-  );
 }
 
 export function CarsGrid({
@@ -194,7 +168,7 @@ export function CarsGrid({
   const transmissionLabel = (value: string) => t(value === "automatic" ? "transOptAutomatic" : "transOptManual");
 
   // Everything that's set in the bar, each one with a way to take it off.
-  const chips: { label: string; off: SearchFilters }[] = [
+  const chips: FilterChip[] = [
     ...(filters.bodyTypes ?? []).map((type) => ({ label: CAR_BODY_TYPE_LABELS[type as CarBodyTypeKey], off: { bodyTypes: toggle(filters.bodyTypes, type) } })),
     ...(filters.bases ?? []).map((base) => ({
       label: t("chipBase", { base, km: filters.km ?? DEFAULT_RADIUS_KM }),
@@ -223,19 +197,7 @@ export function CarsGrid({
   if (listings.length === 0) return besideSidebar(<p className="text-ink-soft">{t("emptyNone")}</p>);
 
   const select = (label: string, value: string, set: (value: string) => void, choices: [string, string][]) => (
-    <select
-      aria-label={label}
-      value={value}
-      onChange={(event) => set(event.target.value)}
-      className={`${fieldClass} pl-2.5 pr-2 last:col-span-2 2xl:last:col-span-1 ${value ? "border-ink font-semibold" : "border-canvas-deep"}`}
-    >
-      <option value="">{label}</option>
-      {choices.map(([key, text]) => (
-        <option key={key} value={key}>
-          {text}
-        </option>
-      ))}
-    </select>
+    <FilterSelect label={label} value={value} onValue={set} choices={choices} className="last:col-span-2 2xl:last:col-span-1" />
   );
 
   return (
@@ -296,19 +258,11 @@ export function CarsGrid({
                 onValue={(q) => setFilters({ q })}
                 placeholder={t("searchPlaceholder")}
                 aria-label={t("searchPlaceholder")}
-                className={`${fieldClass} border-canvas-deep md:h-[3.25rem] md:flex-1`}
+                className={`${filterField} border-canvas-deep md:h-[3.25rem] md:flex-1`}
               />
             </div>
 
-            <button
-              type="button"
-              aria-expanded={showAll}
-              onClick={() => setShowAll(!showAll)}
-              className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-ink/40 font-semibold text-ink md:hidden"
-            >
-              {t(showAll ? "hideFilters" : "showFilters")}
-              {chips.length > 0 && <span className="rounded-full bg-ink px-2 text-sm leading-6 text-white">{chips.length}</span>}
-            </button>
+            <MoreFiltersButton open={showAll} count={chips.length} label={t(showAll ? "hideFilters" : "showFilters")} onClick={() => setShowAll(!showAll)} />
 
             <div className={`mt-3 grid-cols-2 gap-2.5 md:grid md:grid-cols-4 2xl:grid-cols-7 ${showAll ? "grid" : "hidden"}`}>
               <FilterCluster field label={filters.bases?.join(", ") ?? t("filterBase")} badge={filters.bases?.length}>
@@ -336,38 +290,17 @@ export function CarsGrid({
               </FilterCluster>
 
               <FilterCluster field label={priceText ?? t("filterPrice")} badge={priceText ? 1 : undefined}>
-                <div className="grid grid-cols-2 gap-2">
-                  {PRICE_STEPS.map(({ priceMin, priceMax }) => {
-                    const on = filters.priceMin === priceMin && filters.priceMax === priceMax;
-                    return (
-                      <button
-                        key={`${priceMin}-${priceMax}`}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => setFilters(on ? { priceMin: undefined, priceMax: undefined } : { priceMin, priceMax })}
-                        className={`min-h-11 rounded-lg border px-1.5 text-[0.95rem] font-semibold ${on ? "border-ink bg-ink text-white" : "border-canvas-deep bg-white text-ink hover:border-ink"}`}
-                      >
-                        {priceMin ? t("priceFrom", { price: dollars.format(priceMin) }) : t("priceUpTo", { price: dollars.format(priceMax!) })}
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="mt-4 flex gap-2.5">
-                  {(["priceMin", "priceMax"] as const).map((key) => (
-                    <label key={key} className="min-w-0 flex-1 font-medium text-ink">
-                      {t(key)}
-                      <DraftInput
-                        type="number"
-                        inputMode="numeric"
-                        min={0}
-                        step={500}
-                        value={filters[key]?.toString() ?? ""}
-                        onValue={(value) => setFilters({ [key]: value === "" ? undefined : Number(value) })}
-                        className={`${fieldClass} mt-1 border-canvas-deep`}
-                      />
-                    </label>
-                  ))}
-                </div>
+                <PriceChoice
+                  filters={filters}
+                  steps={PRICE_STEPS}
+                  step={500}
+                  words={{
+                    of: ({ priceMin, priceMax }) => (priceMin ? t("priceFrom", { price: dollars.format(priceMin) }) : t("priceUpTo", { price: dollars.format(priceMax!) })),
+                    priceMin: t("priceMin"),
+                    priceMax: t("priceMax"),
+                  }}
+                  onChange={setFilters}
+                />
               </FilterCluster>
 
               {select(t("filterYear"), filters.yearMin?.toString() ?? "", (value) => setFilters({ yearMin: value ? Number(value) : undefined }), options.years.map((year) => [String(year), t("yearFrom", { year: String(year) })]))}
@@ -376,28 +309,7 @@ export function CarsGrid({
               {select(t("filterUsSpec"), filters.specs?.length === 1 ? filters.specs[0] : "", (value) => setFilters({ specs: value ? [value] : undefined }), ["us", "eu"].map((value) => [value, specLabel(value)]))}
             </div>
 
-            {chips.length > 0 && (
-              <ul aria-label={t("chosenFilters")} className="mt-3.5 flex flex-wrap items-center gap-2">
-                {chips.map(({ label, off }) => (
-                  <li key={label}>
-                    <button
-                      type="button"
-                      onClick={() => setFilters(off)}
-                      aria-label={t("removeFilter", { filter: label })}
-                      className="flex min-h-10 items-center gap-2 rounded-full bg-canvas-deep/60 px-4 text-[0.95rem] font-medium text-ink hover:bg-canvas-deep"
-                    >
-                      {label}
-                      <span aria-hidden="true" className="text-lg leading-none">×</span>
-                    </button>
-                  </li>
-                ))}
-                <li>
-                  <button type="button" onClick={() => setFilters(null)} className="min-h-10 px-2 font-semibold text-brass underline underline-offset-4">
-                    {t("clearAll")}
-                  </button>
-                </li>
-              </ul>
-            )}
+            <FilterChips chips={chips} words={{ chosen: t("chosenFilters"), remove: (filter) => t("removeFilter", { filter }), clearAll: t("clearAll") }} onChange={setFilters} />
           </div>
 
           {/* key: another search is another alert. */}
@@ -409,26 +321,17 @@ export function CarsGrid({
             </p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               {basePicker}
-              <label className="flex items-center gap-3 text-[0.95rem] font-medium text-ink">
-                {t("sort")}
-                <select
-                  value={sort ?? ""}
-                  onChange={(event) =>
-                    writeParams((params) => {
-                      if (event.target.value) params.set("sort", event.target.value);
-                      else params.delete("sort");
-                    })
-                  }
-                  className="h-11 min-w-0 rounded-full border border-canvas-deep bg-white px-4 pr-2 text-base font-semibold text-ink focus:border-ink focus:outline-2 focus:outline-ink"
-                >
-                  <option value="">{t("sort_none")}</option>
-                  {CAR_SORTS.map((option) => (
-                    <option key={option} value={option}>
-                      {t(`sort_${option}`)}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <SortSelect
+                label={t("sort")}
+                value={sort ?? ""}
+                choices={[["", t("sort_none")], ...CAR_SORTS.map((option): [string, string] => [option, t(`sort_${option}`)])]}
+                onValue={(value) =>
+                  writeParams((params) => {
+                    if (value) params.set("sort", value);
+                    else params.delete("sort");
+                  })
+                }
+              />
             </div>
           </div>
 

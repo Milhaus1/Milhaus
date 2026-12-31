@@ -98,7 +98,7 @@ Proposed: a single `/browse` (or keep per-category pages, TBD with
 Charlie) with:
 - A category selector (Rentals / Cars / Services / Products) up top.
 - Facets that swap based on the selected category — reuse the existing
-  `use-listing-filters.ts` URL-state pattern, extended to be
+  `homeFiltersFrom` (saved-search.ts) URL-state pattern, extended to be
   category-aware instead of rental-only.
 - A cross-category free-text search (title/description/make/model/
   service_category/product_category) for the "I don't know which category

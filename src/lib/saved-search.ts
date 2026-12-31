@@ -9,6 +9,7 @@
 import { AMENITY_KEYS } from "@/lib/amenities";
 import { BASE_NAMES, DEFAULT_RADIUS_KM, isNearBase, RADIUS_OPTIONS_KM } from "@/lib/bases";
 import { bodyTypeOf, CAR_BODY_TYPE_KEYS, CAR_BODY_TYPE_LABELS, type CarBodyTypeKey } from "@/lib/car-body-types";
+import { isPriceOnRequest } from "@/lib/home-price";
 import { inUnit } from "@/lib/mileage";
 import {
   CONDITION_KEYS,
@@ -131,6 +132,24 @@ export function parseSearchParam(kind: SearchKind, value: string | undefined): S
   }
 }
 
+/** Homes keeps its filters in the address one by one (?base=…&bedrooms=…),
+ * as the homepage's search and old links do; searchPath writes them. */
+export function homeFiltersFrom(kind: SearchKind, params: { get(name: string): string | null }): SearchFilters {
+  const list = (name: string) => (params.get(name) ?? "").split(",").filter(Boolean);
+  return cleanFilters(kind, {
+    q: params.get("q") ?? undefined,
+    bases: list("base"),
+    km: params.get("radius") ?? undefined,
+    bedrooms: params.get("bedrooms"),
+    guests: params.get("guests"),
+    moveIn: params.get("movein"),
+    amenities: list("amenities"),
+    availableTo: list("availableTo"),
+    priceMin: params.get("priceMin"),
+    priceMax: params.get("priceMax"),
+  });
+}
+
 /** The filters on Homes, Cars and Buy & Sell, all of them. */
 export function matchesFilters(listing: Listing, filters: SearchFilters): boolean {
   const { bases, amenities, availableTo, makes, years, bodyTypes, transmissions, specs, categories, conditions } = filters;
@@ -139,7 +158,10 @@ export function matchesFilters(listing: Listing, filters: SearchFilters): boolea
 
   // Within 30 / 50 km of a picked base, or listed under it (2026-11-25).
   if (picked(bases) && !bases.some((base) => isNearBase(listing, base, filters.km ?? DEFAULT_RADIUS_KM))) return false;
-  if (filters.priceMin != null && listing.priceEurMonth < filters.priceMin) return false;
+  // A home at €1 is "price on request" and stays in, like one that doesn't
+  // say its bedrooms: "from €1,000" used to hide most of them (2026-12-31).
+  const priceUnknown = listing.type === "rental" && isPriceOnRequest(listing.priceEurMonth);
+  if (filters.priceMin != null && !priceUnknown && listing.priceEurMonth < filters.priceMin) return false;
   if (filters.priceMax != null && listing.priceEurMonth > filters.priceMax) return false;
   // A home that doesn't say how many bedrooms or when it's free stays in
   // rather than being hidden by missing data.
@@ -179,7 +201,7 @@ export function searchPath(kind: SearchKind, filters: SearchFilters): string {
   if (kind === "car" || kind === "product") {
     if (Object.keys(filters).length > 0) params.set("search", JSON.stringify(filters));
   } else {
-    // Homes keeps its filters in the address one by one (use-listing-filters.ts).
+    // Read back by homeFiltersFrom.
     const values: Record<string, string | undefined> = {
       for: kind === "rent" ? undefined : kind,
       q: filters.q,

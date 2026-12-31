@@ -113,18 +113,36 @@ for (const group of SYNONYM_GROUPS) {
 // "items" or "stuff" alone.
 const FILLER_WORDS = new Set(["item", "items", "stuff", "thing", "things"]);
 
+// American keyboards have no ö: "Boblingen" and "Boeblingen" both have to
+// find Böblingen (2026-12-31). Everything is compared without the dots, and
+// a text that has any is there a second time spelled with "oe".
+const plain = (text: string) => text.toLowerCase().replace(/ß/g, "ss").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const spelledOut = (text: string) => text.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
+
+function searchable(fields: (string | null | undefined)[]): string {
+  const text = fields.filter(Boolean).join(" \u0000 ");
+  return /[äöüß]/i.test(text) ? `${plain(text)} \u0000 ${spelledOut(text)}` : plain(text);
+}
+
 /** True if every meaningful word of the search appears (as a whole word)
- * somewhere in the given fields. Filler words ("the", "near"…) are ignored. */
-export function matchesAllWords(fields: (string | null | undefined)[], q: string): boolean {
-  const words = q
+ * somewhere in the given fields. Filler words ("the", "near"…) are ignored.
+ * `names` (a town, a make) are already found by how they begin, from three
+ * letters on: the list changes while someone types, and "Leonb" shouldn't
+ * empty it (2026-12-31). Only for names, or "car" would find "cards" again. */
+export function matchesAllWords(fields: (string | null | undefined)[], q: string, names: (string | null | undefined)[] = []): boolean {
+  const words = plain(q)
     .split(/\s+/)
     .filter((word) => (word.length >= 2 || /^\d+$/.test(word)) && !FILLER_WORDS.has(word));
   if (words.length === 0) return true;
-  const haystack = fields.filter(Boolean).join(" \u0000 ").toLowerCase();
+  const haystack = searchable([...fields, ...names]);
+  const beginnings = searchable(names);
   return words.every((word) => {
     const group = SYNONYM_LOOKUP.get(word) ?? [word];
     const alternation = group.map(escapeForRegExp).join("|");
-    return new RegExp(`\\b(?:${alternation})\\b`).test(haystack);
+    return (
+      new RegExp(`\\b(?:${alternation})\\b`).test(haystack) ||
+      (word.length >= 3 && new RegExp(`\\b${escapeForRegExp(word)}`).test(beginnings))
+    );
   });
 }
 
@@ -224,17 +242,17 @@ export function matchesListing(listing: Listing, q: string): boolean {
     if (bodyType === "sports_car") fields.push("sportscar");
   }
   fields.push(...makeAliasFields(listing.make));
-  return matchesAllWords(fields, freeTextQuery);
+  return matchesAllWords(fields, freeTextQuery, [listing.city, listing.address, listing.make, listing.model]);
 }
 
 /** Search match for a directory business (name, city, base, category, description). */
 export function matchesBusiness(business: Business, q: string): boolean {
   const fields: (string | null | undefined)[] = [business.name, business.city, business.base, business.description];
   fields.push(BUSINESS_CATEGORY_LABELS[business.category]);
-  return matchesAllWords(fields, q);
+  return matchesAllWords(fields, q, [business.name, business.city]);
 }
 
 /** Search match for an event (both titles, organizer, city, base, description). */
 export function matchesEvent(event: Event, q: string): boolean {
-  return matchesAllWords([event.title, event.titleGerman, event.organizerName, event.venue, event.city, event.base, event.description], q);
+  return matchesAllWords([event.title, event.titleGerman, event.organizerName, event.venue, event.city, event.base, event.description], q, [event.title, event.titleGerman, event.venue, event.city]);
 }
