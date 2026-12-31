@@ -14,9 +14,10 @@ import type { Listing, ListingType, OfferType } from "@/lib/types";
 // that table's PK/FK).
 export const LISTING_SELECT = "*, rental_details(*), car_details(*), product_details(*), service_details(*)";
 
-/** How long a home may say "New" after it was first posted. The lister
- * ticks it and it used to stay for good, so homes were "New" for weeks (the
- * owner's side, 2026-12-30). Renewing or editing doesn't start it again. */
+/** How long every home says "New" after it was first posted, by itself (the
+ * owner's side, 2026-12-31). Before, the lister had to tick it, and until
+ * 2026-12-30 it then stayed for good. Renewing or editing doesn't start it
+ * again. The old tick (rental_details.is_new) isn't used any more. */
 const NEW_BADGE_DAYS = 7;
 
 // Supabase returns snake_case columns; the app's Listing type is camelCase.
@@ -72,7 +73,7 @@ export function mapRow(row: Record<string, unknown>): Listing {
         : Number(details.internet_speed_mbps),
     heatType: (details.heat_type as Listing["heatType"]) ?? null,
     stoveType: (details.stove_type as Listing["stoveType"]) ?? null,
-    isNew: Boolean(details.is_new) && Date.now() - Date.parse(row.created_at as string) < NEW_BADGE_DAYS * 86_400_000,
+    isNew: row.type === "rental" && Date.now() - Date.parse(row.created_at as string) < NEW_BADGE_DAYS * 86_400_000,
     availableTo: (details.available_to as Listing["availableTo"]) ?? null,
     energyCertificateType: (details.energy_certificate_type as Listing["energyCertificateType"]) ?? null,
     energyValueKwh:

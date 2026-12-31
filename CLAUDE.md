@@ -274,9 +274,9 @@ may hire someone else to change it.
 - **Ads:** businesses buy spots on `/advertise` (cart + Stripe Checkout), or
   Charlie emails an itemized Stripe invoice from Admin → Ad orders. A bought
   spot's time starts when it first goes live with artwork.
-- **"New" on a home** (the owner's side, 2026-12-30): the lister ticks it,
-  and it goes by itself 7 days after the first posting (`NEW_BADGE_DAYS` in
-  `src/lib/listings.ts`). Admin's lists show when everything was posted
+- **"New" on a home** (the owner's side, 2026-12-31): every home has it by itself
+  for 7 days after the first posting (`NEW_BADGE_DAYS` in
+  `src/lib/listings.ts`); before, the lister had to tick it. Admin's lists show when everything was posted
   (`src/components/posted-date.tsx`).
 - **Main picture** (the owner's side, 2026-12-30): in every post and edit form
   the lister taps the photo that should be the main picture
