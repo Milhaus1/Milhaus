@@ -77,7 +77,7 @@
     "withdraw": "Withdraw from contract"
   },
   "CookieConsent": {
-    "message": "We'd like to use privacy-friendly analytics to see how Milhaus is used. We won't turn this on until you say it's okay — the site keeps working the same either way. Unless you decline, we also count how often each ad is opened, without cookies and without storing anything about you.",
+    "message": "We'd like to use privacy-friendly analytics to see how Milhaus is used. We won't turn this on until you say it's okay — the site keeps working the same either way. Unless you decline, we also count how often each ad and event is opened, without cookies and without storing anything about you.",
     "accept": "Accept",
     "decline": "Decline",
     "learnMore": "Learn more"

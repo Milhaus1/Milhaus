@@ -14,6 +14,7 @@ import { notFound } from "next/navigation";
 import { DetailIconSvg, type DetailIcon } from "@/components/detail-layout";
 import { EventMap } from "@/components/event-map";
 import { LightboxTrigger } from "@/components/photo-lightbox";
+import { TrafficTracker } from "@/components/traffic-tracker";
 import { EventIcon } from "@/components/event-icon";
 import { PostSections } from "@/components/post-sections";
 import { ShareButton } from "@/components/share-button";
@@ -147,6 +148,7 @@ export default async function EventDetailPage({ params }: { params: Params }) {
       {/* Static JSON we built above; jsonLdHtml makes typed text safe. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(jsonLd)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(breadcrumbJsonLd)} />
+      <TrafficTracker kind="event" id={event.id} />
 
       <div className="mx-auto max-w-[960px] px-5 sm:px-8">
         <Link href="/events" className="my-4 inline-flex min-h-11 items-center text-ink-soft hover:text-ink">
@@ -209,6 +211,7 @@ export default async function EventDetailPage({ params }: { params: Params }) {
                   href={event.organizerUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  data-contact="website"
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brass px-7 font-semibold text-white hover:bg-brass-deep"
                 >
                   <DetailIconSvg icon="globe" className="h-5 w-5" />
@@ -216,12 +219,12 @@ export default async function EventDetailPage({ params }: { params: Params }) {
                 </a>
               )}
               {!over && (
-                <a href={`/api/events/${event.id}/calendar`} className={secondary}>
+                <a href={`/api/events/${event.id}/calendar`} data-contact="calendar" className={secondary}>
                   <DetailIconSvg icon="calendar" className="h-5 w-5" />
                   {t("addToCalendar")}
                 </a>
               )}
-              <a href={directions} target="_blank" rel="noopener noreferrer" className={secondary}>
+              <a href={directions} target="_blank" rel="noopener noreferrer" data-contact="directions" className={secondary}>
                 <DetailIconSvg icon="pin" className="h-5 w-5" />
                 {t("directions")}
               </a>

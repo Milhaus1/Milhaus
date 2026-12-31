@@ -148,6 +148,9 @@ may hire someone else to change it.
   and the banner say. A dealer can get their numbers by a private link from
   Admin → Dealers (`/traffic-report/[token]`), no sign-in. Mark a new contact link with `data-contact`
   (`src/components/traffic-tracker.tsx`).
+- **Events are counted too** (2026-12-31): the Events page, each event and
+  its links, in `event_traffic`, shown in Admin → Events
+  (`src/lib/event-traffic.ts`). Deleting an event keeps its counts in the total.
 - **Post sections** (Charlie's layout email, 2026-12-14): pages show
   titled sections instead of one block of text. Homes: About the home |
   Location | Good to know. Cars: About this car | Features & equipment

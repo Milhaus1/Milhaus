@@ -77,7 +77,7 @@
     "withdraw": "Vertrag widerrufen"
   },
   "CookieConsent": {
-    "message": "Wir möchten datenschutzfreundliche Analysen nutzen, um zu sehen, wie Milhaus verwendet wird. Wir aktivieren dies erst, wenn Sie zustimmen — die Seite funktioniert in jedem Fall gleich. Sofern Sie nicht ablehnen, zählen wir außerdem, wie oft jede Anzeige geöffnet wird, ohne Cookies und ohne etwas über Sie zu speichern.",
+    "message": "Wir möchten datenschutzfreundliche Analysen nutzen, um zu sehen, wie Milhaus verwendet wird. Wir aktivieren dies erst, wenn Sie zustimmen — die Seite funktioniert in jedem Fall gleich. Sofern Sie nicht ablehnen, zählen wir außerdem, wie oft jede Anzeige und jedes Event geöffnet wird, ohne Cookies und ohne etwas über Sie zu speichern.",
     "accept": "Akzeptieren",
     "decline": "Ablehnen",
     "learnMore": "Mehr erfahren"

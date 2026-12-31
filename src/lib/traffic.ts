@@ -11,6 +11,12 @@ export const TRAFFIC_EVENTS = ["view", "whatsapp", "email", "phone", "website"] 
 export type TrafficEvent = (typeof TRAFFIC_EVENTS)[number];
 export type TrafficKind = "listing" | "business";
 
+/** Events are counted in a table of their own (src/lib/event-traffic.ts):
+ * "event" is one event's page, "events" the page that lists them. */
+export type CountedKind = TrafficKind | "event" | "events";
+export const EVENT_TRAFFIC_EVENTS = ["view", "website", "calendar", "directions"] as const;
+export type CountedEvent = TrafficEvent | (typeof EVENT_TRAFFIC_EVENTS)[number];
+
 export const TRAFFIC_PERIODS = [7, 30] as const;
 export type TrafficPeriod = (typeof TRAFFIC_PERIODS)[number];
 
