@@ -89,7 +89,7 @@ export function PlaceholderCard({
     <Link
       href={href}
       className={`${className} group h-full flex-col justify-center rounded-2xl bg-canvas-deep/50 transition-colors hover:bg-canvas-deep ${
-        wide ? "aspect-[3/2] w-full self-start p-6 md:aspect-[2/1]" : small ? "p-4" : `p-7 ${aspectClassName ?? "aspect-[3/2]"} sm:aspect-auto`
+        wide ? "aspect-[16/9] w-full self-start p-6 md:aspect-[2/1]" : small ? "p-4" : `p-7 ${aspectClassName ?? "aspect-[3/2]"} sm:aspect-auto`
       }`}
     >
       {!small && icon}

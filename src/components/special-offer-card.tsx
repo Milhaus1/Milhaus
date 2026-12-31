@@ -7,7 +7,7 @@ import { AdBanner } from "@/components/ad-banner";
 import { DEFAULT_ACCENT, DEFAULT_BACKGROUND, toBanner } from "@/lib/ad-banner";
 import type { AdSlot } from "@/lib/ad-slots";
 
-export function SpecialOfferCard({ offer, priority, className = "" }: { offer: AdSlot; priority?: boolean; className?: string }) {
+export function SpecialOfferCard({ offer, priority, compact, className = "" }: { offer: AdSlot; priority?: boolean; compact?: boolean; className?: string }) {
   const external = offer.linkUrl.startsWith("http");
   // An older text ad has only a heading and a line under it.
   const banner =
@@ -21,7 +21,7 @@ export function SpecialOfferCard({ offer, priority, className = "" }: { offer: A
       rel={external ? "sponsored noopener noreferrer" : undefined}
       className={`block self-start rounded-[20px] shadow-[0_4px_18px_rgba(16,24,66,0.12)] transition-[box-shadow,transform] hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(16,24,66,0.2)] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-ink ${className}`}
     >
-      <AdBanner banner={banner} imageUrl={offer.imageUrl} alt={offer.advertiserName} priority={priority} />
+      <AdBanner banner={banner} imageUrl={offer.imageUrl} alt={offer.advertiserName} priority={priority} compact={compact} />
     </a>
   );
 }
