@@ -38,12 +38,13 @@ export default async function OffersPage() {
 
         {/* A light, quiet strip, where the other sections have their filters:
             the ads straight under the header were picture on picture (the
-            owner's side, 2026-12-31). */}
+            owner's side, 2026-12-31). It said "5 offers right now" at first,
+            which sounded silly, and most of the ads aren't discounts. This
+            way the advertisers hear where their customers come from. */}
         {offers.length > 0 && (
-          <div className="mb-6 flex flex-wrap items-baseline gap-x-6 gap-y-1 rounded-2xl bg-white px-5 py-4 shadow-[0_2px_12px_rgba(16,24,66,0.07)] sm:px-7 sm:py-5">
-            <h2 className="font-display text-xl font-bold text-ink">{t("count", { count: offers.length })}</h2>
-            <p className="text-ink-soft">{t("hint")}</p>
-          </div>
+          <p className="mb-6 rounded-2xl bg-white px-5 py-4 font-display text-lg font-bold leading-snug text-ink shadow-[0_2px_12px_rgba(16,24,66,0.07)] sm:px-7 sm:py-5 sm:text-xl">
+            {t("hint")}
+          </p>
         )}
 
         {/* Suspense because the grid reads the filter from the address. */}

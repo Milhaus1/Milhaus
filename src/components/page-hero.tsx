@@ -21,7 +21,7 @@ export function PageHero({ image, heading, subhead, href, button }: { image: str
       <div className="absolute inset-x-0 bottom-0 h-[170px] [mask-image:linear-gradient(to_bottom,transparent,black_45%)] lg:left-auto lg:h-full lg:w-[min(66%,1000px)] lg:[mask-image:linear-gradient(to_right,transparent,black_38%)]">
         <Image src={image} alt="" fill priority className="object-cover object-[74%_100%]" />
       </div>
-      <div className="relative flex min-h-[300px] flex-col items-start px-5 pb-14 pt-5 sm:px-8 sm:pt-7 lg:min-h-[240px] lg:max-w-[50%] lg:justify-center lg:px-9 lg:py-5 xl:max-w-[44%]">
+      <div className="relative flex min-h-[300px] flex-col items-start px-5 pb-14 pt-5 sm:px-8 sm:pt-7 lg:min-h-[248px] lg:max-w-[50%] lg:justify-center lg:px-9 lg:py-5 xl:max-w-[44%]">
         <h1 className="font-display text-[clamp(1.75rem,7.5vw,2.6rem)] font-bold lg:max-xl:text-[2.2rem] leading-tight tracking-tight">{heading}</h1>
         <p className="mt-1.5 leading-snug text-white/90 2xl:text-lg 2xl:leading-snug">{subhead}</p>
         <Link
