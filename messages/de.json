@@ -780,6 +780,7 @@
     "dates": "Datum wählen",
     "from": "Von",
     "to": "Bis",
+    "everyWeek": "jede Woche",
     "seasonHeading": "Die ganze Saison",
     "seasonSub": "Gehen Sie hin, wann Sie möchten",
     "untilDate": "bis {date}",
@@ -795,6 +796,7 @@
     "nextMonth": "Nächster Monat"
   },
   "EventDetailPage": {
+    "everyWeekday": "Jeden {weekday}",
     "mapTitle": "Karte: {place}",
     "showMap": "Karte anzeigen",
     "mapNote": "Lädt Google Maps",
@@ -1395,6 +1397,9 @@
     "deletedAll": "Alle gemerkten Anzeigen und Suchaufträge sind gelöscht."
   },
   "PostEventPage": {
+    "weekly": "Findet jede Woche statt",
+    "weeklyHint": "Am gleichen Wochentag bis zum letzten Tag. Bitte geben Sie den letzten Tag oben an.",
+    "problem_weeklyUntil": "Die Veranstaltung findet jede Woche statt. Bitte geben Sie auch den letzten Tag an.",
     "heading": "Veranstaltung eintragen",
     "intro": "Ganz ohne Konto. Wir schauen kurz darüber, bevor sie online geht.",
     "back": "Zurück zu Veranstaltungen",

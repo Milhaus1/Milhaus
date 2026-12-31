@@ -218,6 +218,11 @@ may hire someone else to change it.
   An event's page must look right with only title, date, place and link. "Add your event"
   (`/post-event`) is free, needs no account, and waits in Admin → Events
   (`pending`) until approved.
+- **Weekly events and calendar dots** (the owner's side, 2026-12-31):
+  "Repeats every week" (`events.repeats_weekly`, `"repeats": "weekly"` in the
+  file) puts a pub quiz on its weekday only, until its last day. In the
+  calendar every event has a dot on each day it's on, long ones too, and a
+  picked day lists everything on it.
 - **Event files** (the owner's side, 2026-12-29): Admin → Events → Upload a
   file takes JSON with many events, written by any Claude account from the
   text on that page. Events already there are skipped, likely repeats are

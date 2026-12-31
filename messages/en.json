@@ -780,6 +780,7 @@
     "dates": "Pick dates",
     "from": "From",
     "to": "To",
+    "everyWeek": "every week",
     "seasonHeading": "Running all season",
     "seasonSub": "Go any day you like",
     "untilDate": "until {date}",
@@ -795,6 +796,7 @@
     "nextMonth": "Next month"
   },
   "EventDetailPage": {
+    "everyWeekday": "Every {weekday}",
     "mapTitle": "Map: {place}",
     "showMap": "Show map",
     "mapNote": "Opens Google Maps here",
@@ -1395,6 +1397,9 @@
     "deletedAll": "All your saved ads and alerts are deleted."
   },
   "PostEventPage": {
+    "weekly": "It repeats every week",
+    "weeklyHint": "On the same weekday until the last day. Please enter the last day above.",
+    "problem_weeklyUntil": "It repeats every week, so please enter the last day too.",
     "heading": "Add your event",
     "intro": "No account needed. We take a quick look before it goes online.",
     "back": "Back to events",

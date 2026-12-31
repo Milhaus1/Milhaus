@@ -215,7 +215,7 @@ export default async function AdminEditEventPage({
             </div>
           </div>
 
-          <EventTimeFields startsAt={event.startsAt} endsAt={event.endsAt} timeKnown={event.timeKnown} />
+          <EventTimeFields startsAt={event.startsAt} endsAt={event.endsAt} timeKnown={event.timeKnown} weekly={event.weekly} />
 
           <div>
             <label htmlFor="coverImage" className={labelClass}>

@@ -96,6 +96,13 @@ export default async function PostEventPage() {
               <label htmlFor="endTime" className={label}>{t("until")}{optional}</label>
               <input id="endTime" name="endTime" type="time" className={input} />
             </div>
+            <label className="flex min-h-11 items-start gap-3 text-ink sm:col-span-2">
+              <input type="checkbox" name="weekly" className="mt-0.5 h-5 w-5 flex-none accent-ink" />
+              <span>
+                {t("weekly")}
+                <span className="block text-ink-soft">{t("weeklyHint")}</span>
+              </span>
+            </label>
             <div>
               <label htmlFor="venue" className={label}>{t("venue")}{optional}</label>
               <input id="venue" name="venue" maxLength={200} placeholder={t("venuePlaceholder")} className={input} />

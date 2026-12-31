@@ -13,7 +13,17 @@ const labelClass = "mb-1 block font-mono text-[0.68rem] uppercase tracking-wider
 const inputClass =
   "w-full rounded-md border border-canvas-deep bg-paper px-3 py-2 text-[0.95rem] text-charcoal placeholder:text-charcoal/40 focus:border-olive focus:outline-none";
 
-export function EventTimeFields({ startsAt, endsAt, timeKnown = true }: { startsAt?: string | null; endsAt?: string | null; timeKnown?: boolean }) {
+export function EventTimeFields({
+  startsAt,
+  endsAt,
+  timeKnown = true,
+  weekly = false,
+}: {
+  startsAt?: string | null;
+  endsAt?: string | null;
+  timeKnown?: boolean;
+  weekly?: boolean;
+}) {
   // Only fill in the end date when it's a different day from the start —
   // a one-day event's end shows as just its time.
   const endDate = endsAt && startsAt && eventDay(endsAt) !== eventDay(startsAt) ? eventDay(endsAt) : "";
@@ -69,10 +79,20 @@ export function EventTimeFields({ startsAt, endsAt, timeKnown = true }: { starts
           />
         </div>
       </div>
+      {/* For a pub quiz and the like (the owner's side, 2026-12-31). */}
+      <label className="flex min-h-11 items-start gap-3 text-ink">
+        <input type="checkbox" name="weekly" defaultChecked={weekly} className="mt-0.5 h-5 w-5 flex-none accent-ink" />
+        <span>
+          Repeats every week
+          <span className="block text-sm text-ink-soft">
+            Shows only on the weekday of the start date, every week until the last day. The times are those of one evening.
+          </span>
+        </span>
+      </label>
       <p className="-mt-2 text-xs text-ink-soft/75">
         German time. Leave the times empty if you don&apos;t know them. For an event over several days, enter its
         last day too. Anything longer than 7 days shows under &ldquo;Running all season&rdquo; instead of in the
-        daily list.
+        daily list, with a dot on each of its days in the calendar.
       </p>
     </fieldset>
   );
