@@ -10,6 +10,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { OffersGrid } from "@/components/offers-grid";
+import { PageHero } from "@/components/page-hero";
 import { SponsorBannerCarousel } from "@/components/sponsor-banner-carousel";
 import { getActiveAdSlots } from "@/lib/ad-slots-queries";
 import { shuffled } from "@/lib/mix-sellers";
@@ -31,11 +32,9 @@ export default async function OffersPage() {
   return (
     <main className="flex-1">
       <SponsorBannerCarousel />
-      <div className="mx-auto max-w-[1500px] px-5 py-8 sm:px-8 sm:py-11 lg:py-14">
-        <div className="mb-8">
-          <h1 className="font-display text-[clamp(1.5rem,7.5vw,2rem)] font-semibold text-ink">{t("heading")}</h1>
-          <p className="mt-1 max-w-[52ch] text-ink-soft">{t("subhead")}</p>
-        </div>
+      <div className="mx-auto max-w-[1600px] px-5 py-8 sm:px-8 sm:py-11 lg:py-14">
+        {/* A shopping street in the evening. The button leads to the ad spots. */}
+        <PageHero image="/offers/header-evening.svg" heading={t("heading")} subhead={t("subhead")} href="/advertise" button={t("advertise")} />
 
         {/* Suspense because the grid reads the filter from the address. */}
         <Suspense fallback={null}>

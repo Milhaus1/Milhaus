@@ -23,12 +23,11 @@
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import Image from "next/image";
 import { Suspense } from "react";
 import { MyBasePicker } from "@/components/my-base-picker";
 import { ListingsGrid } from "@/components/listings-grid";
+import { PageHero } from "@/components/page-hero";
 import { SponsorBannerCarousel } from "@/components/sponsor-banner-carousel";
-import { Link } from "@/i18n/navigation";
 import { getFavoriteListingIds } from "@/lib/favorites-queries";
 import { offerFromParam } from "@/lib/listing-prices";
 import { getActiveListings } from "@/lib/listings";
@@ -81,33 +80,14 @@ export default async function ListingsPage({ searchParams }: { searchParams: Sea
     <main className="flex-1">
       <SponsorBannerCarousel />
       <div className="mx-auto max-w-[1600px] px-5 sm:px-8 py-8 sm:py-11 lg:py-14">
-        {/* Our own drawing, like those on Cars and Events (the owner's side,
-            2026-12-31): a quiet street in the evening, somebody just moved
-            in. A changed drawing needs a new file name, or browsers keep
-            showing the old one.
-            Up to a tablet's width the text stands above the houses, and the
-            picture keeps its height under it: Temporary has a long text. The
-            background is the sky's top color, so no edge shows. */}
-        <div className="relative mb-6 overflow-hidden rounded-3xl bg-[#0A0E2B] text-white">
-          <div className="absolute inset-x-0 bottom-0 h-[330px] lg:h-[356px] xl:h-full">
-            <Image src="/homes/header-evening.svg" alt="" fill priority className="object-cover object-[74%_100%] sm:object-right-bottom" />
-          </div>
-          <div className="absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/20 to-transparent lg:bg-gradient-to-r lg:from-ink/70 lg:via-ink/20" />
-          <div className="relative px-6 pb-52 pt-7 sm:px-10 sm:pb-56 sm:pt-10 lg:max-w-[45%] lg:pb-28 lg:pt-12">
-            <h1 className="font-display text-[clamp(2.1rem,9vw,3.25rem)] font-bold leading-tight tracking-tight">
-              {offer === "sale" ? t("saleHeading") : offer === "temporary" ? t("temporaryHeading") : t("heading")}
-            </h1>
-            <p className="mt-2 max-w-[38ch] text-lg sm:max-w-[52ch] lg:max-w-[38ch] leading-snug text-white/90 sm:text-xl">
-              {offer === "sale" ? t("saleSubhead") : offer === "temporary" ? t("temporarySubhead") : t("subhead")}
-            </p>
-            <Link
-              href={POST_PATHS[offer]}
-              className="mt-5 inline-flex min-h-12 items-center rounded-full bg-white px-6 py-2 font-semibold text-ink transition-colors hover:bg-canvas-deep"
-            >
-              {offer === "sale" ? t("postAHomeForSale") : offer === "temporary" ? t("postTemporary") : t("postAHome")}
-            </Link>
-          </div>
-        </div>
+        {/* A quiet street in the evening, somebody just moved in. */}
+        <PageHero
+          image="/homes/header-evening.svg"
+          heading={offer === "sale" ? t("saleHeading") : offer === "temporary" ? t("temporaryHeading") : t("heading")}
+          subhead={offer === "sale" ? t("saleSubhead") : offer === "temporary" ? t("temporarySubhead") : t("subhead")}
+          href={POST_PATHS[offer]}
+          button={offer === "sale" ? t("postAHomeForSale") : offer === "temporary" ? t("postTemporary") : t("postAHome")}
+        />
 
         <Suspense fallback={null}>
           <ListingsGrid

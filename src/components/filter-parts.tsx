@@ -1,7 +1,7 @@
 // src/components/filter-parts.tsx
-// The pieces of the filter bar on the Cars page (2026-12-30) and Homes
-// (2026-12-31, "like Cars"), in one place so the two always look and work
-// the same.
+// The pieces of the filter bar on Cars (2026-12-30), Homes, Buy & Sell and
+// Services (2026-12-31, "like Cars"), in one place so they always look and
+// work the same.
 
 "use client";
 
@@ -125,18 +125,18 @@ export function PriceChoice({
   );
 }
 
-export type FilterChip = { label: string; off: SearchFilters };
+export type FilterChip<Change = SearchFilters> = { label: string; off: Change };
 
 /** Everything that's set, each with a way to take it off again. */
-export function FilterChips({
+export function FilterChips<Change = SearchFilters>({
   chips,
   words,
   onChange,
 }: {
-  chips: FilterChip[];
+  chips: FilterChip<Change>[];
   words: { chosen: string; remove: (filter: string) => string; clearAll: string };
   /** null: all of them off. */
-  onChange: (change: SearchFilters | null) => void;
+  onChange: (change: Change | null) => void;
 }) {
   if (chips.length === 0) return null;
   return (

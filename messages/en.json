@@ -707,7 +707,8 @@
     "all": "All",
     "yourAd": "Your business here",
     "yourAdBody": "Reach Americans living in Germany",
-    "yourAdCta": "Book this spot"
+    "yourAdCta": "Book this spot",
+    "advertise": "Advertise here"
   },
   "ProductsPage": {
     "metaTitle": "Buy & Sell",
@@ -718,7 +719,14 @@
     "searchPlaceholder": "Search by title, city, or category…",
     "filterBase": "Base",
     "emptyNone": "Nothing listed right now. Check back soon, or be the first.",
-    "emptyNoMatch": "Nothing matches that search."
+    "emptyNoMatch": "Nothing here yet.",
+    "filterCategory": "Category",
+    "filterCondition": "Condition",
+    "priceMin": "From $",
+    "priceMax": "To $",
+    "count": "{count, plural, one {# item} other {# items}}",
+    "emptyHint": "Have something to sell? Be the first.",
+    "showAll": "Show everything"
   },
   "ProductCard": {
     "available": "Available",
@@ -751,20 +759,17 @@
   "ServicesPage": {
     "metaTitle": "Services",
     "metaDescription": "Trusted, military-friendly businesses in Germany — car dealers, movers, repair shops, and more, hand-picked by Milhaus.",
-    "eyebrow": "Services",
     "heading": "Services",
     "subhead": "Local businesses that work well with Americans — car sales, movers, repair shops, and more. Hand-picked by Milhaus, not self-listed.",
     "offerSomething": "List your business",
     "searchPlaceholder": "Search by name, city, or category…",
-    "allBases": "All bases",
-    "allCategories": "All categories",
     "filterBase": "Base",
-    "filterCategory": "Category",
-    "filtersLabel": "Filters",
+    "filterCategory": "Type of business",
     "emptyNone": "Nothing listed right now — check back soon, or be the first.",
     "emptyNoMatch": "Nothing matches that search.",
-    "filterMinRating": "Minimum rating",
-    "filterAnyRating": "Any rating"
+    "filterAnyRating": "Any rating",
+    "count": "{count, plural, one {# business} other {# businesses}}",
+    "showAll": "Show all businesses"
   },
   "BusinessCard": {
     "noPhotoYet": "No photo yet",

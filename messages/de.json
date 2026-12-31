@@ -707,7 +707,8 @@
     "all": "Alle",
     "yourAd": "Ihr Unternehmen hier",
     "yourAdBody": "Erreichen Sie Amerikaner in Deutschland",
-    "yourAdCta": "Platz buchen"
+    "yourAdCta": "Platz buchen",
+    "advertise": "Hier werben"
   },
   "ProductsPage": {
     "metaTitle": "Kaufen & Verkaufen",
@@ -718,7 +719,14 @@
     "searchPlaceholder": "Suche nach Titel, Stadt oder Kategorie…",
     "filterBase": "Garnison",
     "emptyNone": "Gerade nichts inseriert. Schauen Sie bald wieder vorbei, oder seien Sie die/der Erste.",
-    "emptyNoMatch": "Nichts passt zu dieser Suche."
+    "emptyNoMatch": "Hier gibt es noch nichts.",
+    "filterCategory": "Kategorie",
+    "filterCondition": "Zustand",
+    "priceMin": "Von $",
+    "priceMax": "Bis $",
+    "count": "{count, plural, one {# Artikel} other {# Artikel}}",
+    "emptyHint": "Sie haben etwas zu verkaufen? Seien Sie die/der Erste.",
+    "showAll": "Alles zeigen"
   },
   "ProductCard": {
     "available": "Verfügbar",
@@ -751,20 +759,17 @@
   "ServicesPage": {
     "metaTitle": "Dienstleistungen",
     "metaDescription": "Vertrauenswürdige, militärfreundliche Unternehmen in Deutschland — Autohändler, Umzugsunternehmen, Werkstätten und mehr, ausgewählt von Milhaus.",
-    "eyebrow": "Dienstleistungen",
     "heading": "Dienstleistungen",
     "subhead": "Örtliche Unternehmen, die gut mit Amerikanern zusammenarbeiten — Autoverkauf, Umzüge, Werkstätten und mehr. Von Milhaus ausgewählt, nicht selbst eingestellt.",
     "offerSomething": "Ihr Unternehmen eintragen",
     "searchPlaceholder": "Suche nach Name, Stadt oder Kategorie…",
-    "allBases": "Alle Standorte",
-    "allCategories": "Alle Kategorien",
     "filterBase": "Garnison",
-    "filterCategory": "Kategorie",
-    "filtersLabel": "Filter",
+    "filterCategory": "Branche",
     "emptyNone": "Gerade nichts gelistet — schauen Sie bald wieder vorbei, oder seien Sie die/der Erste.",
     "emptyNoMatch": "Nichts passt zu dieser Suche.",
-    "filterMinRating": "Mindestbewertung",
-    "filterAnyRating": "Beliebige Bewertung"
+    "filterAnyRating": "Beliebige Bewertung",
+    "count": "{count, plural, one {# Unternehmen} other {# Unternehmen}}",
+    "showAll": "Alle Unternehmen zeigen"
   },
   "BusinessCard": {
     "noPhotoYet": "Noch kein Foto",
