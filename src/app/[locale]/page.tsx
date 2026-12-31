@@ -309,7 +309,7 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           every visit so all advertisers take turns. */}
       <HomeRow heading={t("specialOffersHeading")} href="/offers" note={t("adsNote")} wide>
         {shuffled(specialOffers).slice(0, BANNERS_IN_ROW).map((offer, index) => (
-          <SpecialOfferCard key={offer.id} offer={offer} className={index === 2 ? "md:max-xl:hidden" : ""} />
+          <SpecialOfferCard key={offer.id} offer={offer} compact className={index === 2 ? "md:max-xl:hidden" : ""} />
         ))}
         {placeholderSpots(Math.min(specialOffers.length, BANNERS_IN_ROW), BANNERS_IN_ROW).map((spot, index) => (
           <PlaceholderCard key={`empty-${index}`} kind="offer" href="/advertise" heading={t("placeholderOfferHeading")} body={t("placeholderOfferBody")} cta={t("placeholderOfferCta")} wide className={spot} />
