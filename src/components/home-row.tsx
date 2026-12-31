@@ -17,6 +17,7 @@ export function HomeRow({
   viewAll,
   note,
   stacked = false,
+  wide = false,
   children,
 }: {
   heading: string;
@@ -27,6 +28,8 @@ export function HomeRow({
   note?: string;
   /** Under each other on a phone instead of swiping (small business cards). */
   stacked?: boolean;
+  /** Three wide banners instead of four cards (Special Offers). */
+  wide?: boolean;
   children: ReactNode;
 }) {
   const t = useTranslations("HomePage");
@@ -53,7 +56,9 @@ export function HomeRow({
         className={
           stacked
             ? "grid grid-cols-1 gap-3 px-5 sm:grid-cols-2 sm:gap-6 sm:px-8 xl:grid-cols-4"
-            : "flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-1 [scrollbar-width:none] *:w-[74vw] *:max-w-[300px] *:flex-none *:snap-start sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-8 sm:*:w-auto sm:*:max-w-none xl:grid-cols-4 [&::-webkit-scrollbar]:hidden"
+            : wide
+              ? "flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-5 [scrollbar-width:none] *:w-[86vw] *:max-w-[440px] *:flex-none *:snap-start md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:px-8 md:*:w-auto md:*:max-w-none xl:grid-cols-3 [&::-webkit-scrollbar]:hidden"
+              : "flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-1 [scrollbar-width:none] *:w-[74vw] *:max-w-[300px] *:flex-none *:snap-start sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-8 sm:*:w-auto sm:*:max-w-none xl:grid-cols-4 [&::-webkit-scrollbar]:hidden"
         }
       >
         {children}

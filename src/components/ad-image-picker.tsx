@@ -12,7 +12,8 @@
 //     that's one flat colour (Milinsure's pink, white, black) is trimmed
 //     automatically ("Trim blank edges" redoes it, "Whole image" undoes it).
 //   - The frame keeps the shape of the spot where it has a fixed shape:
-//     Cars sidebar 1:2 (300×600), Special Offers 5:6 (about 500×600). The
+//     Cars sidebar 1:2 (300×600), Special Offers 2:1 (which have their own
+//     form since 2026-12-31, banner-form.tsx). The
 //     site banner has no fixed shape (fluid width, fixed height), so its
 //     frame is free.
 //   - Every change re-crops the image in the browser and puts the cropped
@@ -33,7 +34,7 @@ import type { AdPlacement } from "@/lib/ad-slots";
 const ASPECTS: Record<AdPlacement, number | null> = {
   site_banner: null,
   cars_sidebar: 300 / 600,
-  special_offers: 500 / 600,
+  special_offers: 2 / 1,
 };
 
 /** Wide enough for sharp retina screens, small enough to upload quickly. */
@@ -327,10 +328,6 @@ export function AdImagePicker({
                 // Half size of the real 300×600 spot.
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={preview} alt="" className="h-[300px] w-[150px] rounded object-contain" />
-              ) : chosenPlacement === "special_offers" ? (
-                // Half size of the real card (about 500×600, object-cover).
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={preview} alt="" className="h-[300px] w-[250px] rounded object-cover" />
               ) : (
                 // The banner: full width, 96px tall, image fitted inside.
                 <div className="flex h-24 w-full items-center justify-center bg-canvas">

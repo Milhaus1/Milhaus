@@ -23,6 +23,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+// Special Offers have a form of their own (/admin/ads/banner).
+const PLACEMENTS = AD_PLACEMENTS.filter((key) => key !== "special_offers");
+
 const labelClass = "mb-1 block font-mono text-[0.68rem] uppercase tracking-wider text-ink-soft/75";
 const inputClass =
   "w-full rounded-md border border-canvas-deep bg-paper px-3 py-2 text-[0.95rem] text-charcoal placeholder:text-charcoal/40 focus:border-olive focus:outline-none";
@@ -73,14 +76,14 @@ export default async function AdminNewAdPage({ searchParams }: { searchParams: P
               <option value="" disabled>
                 Choose one
               </option>
-              {AD_PLACEMENTS.map((key) => (
+              {PLACEMENTS.map((key) => (
                 <option key={key} value={key}>
                   {AD_PLACEMENT_LABELS[key]}
                 </option>
               ))}
             </select>
             <div className="mt-2 rounded-md bg-canvas/50 p-3 text-xs text-ink-soft">
-              {AD_PLACEMENTS.map((key) => (
+              {PLACEMENTS.map((key) => (
                 <p key={key} className="mb-1 last:mb-0">
                   <span className="font-semibold text-charcoal">{AD_PLACEMENT_LABELS[key]}:</span>{" "}
                   {AD_PLACEMENT_SIZES[key]}

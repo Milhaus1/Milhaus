@@ -50,7 +50,7 @@ export function PlaceholderCard({
   body,
   cta,
   aspectClassName,
-  tall = false,
+  wide = false,
   small = false,
   className = "flex",
 }: {
@@ -61,8 +61,8 @@ export function PlaceholderCard({
   cta: string;
   /** The real cards' photo shape, e.g. "aspect-[16/9]". */
   aspectClassName?: string;
-  /** Special Offers cards are one tall image (5:6) rather than photo + text. */
-  tall?: boolean;
+  /** Beside the wide Special Offers banners. */
+  wide?: boolean;
   /** Next to the homepage's small business cards (business-tile.tsx). */
   small?: boolean;
   /** Visibility per screen width, from placeholderSpots(). */
@@ -89,7 +89,7 @@ export function PlaceholderCard({
     <Link
       href={href}
       className={`${className} group h-full flex-col justify-center rounded-2xl bg-canvas-deep/50 transition-colors hover:bg-canvas-deep ${
-        tall ? "aspect-[5/6] w-full p-7" : small ? "p-4" : `p-7 ${aspectClassName ?? "aspect-[3/2]"} sm:aspect-auto`
+        wide ? "aspect-[3/2] w-full self-start p-6 md:aspect-[2/1]" : small ? "p-4" : `p-7 ${aspectClassName ?? "aspect-[3/2]"} sm:aspect-auto`
       }`}
     >
       {!small && icon}

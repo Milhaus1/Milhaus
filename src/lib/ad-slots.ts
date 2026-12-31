@@ -3,10 +3,12 @@
 // same way src/lib/businesses.ts is, in case a client component ever
 // needs these without pulling in @/lib/supabase/server.
 
+import type { AdBanner, AdIndustry } from "@/lib/ad-banner";
+
 export const AD_PLACEMENT_LABELS = {
   site_banner: "Site banner (homepage + every category page)",
   cars_sidebar: "Cars sidebar (/cars only)",
-  special_offers: "Special Offers (homepage, up to 3 shown at once)",
+  special_offers: "Special Offers (own page, in turns on the homepage)",
 } as const;
 
 export type AdPlacement = keyof typeof AD_PLACEMENT_LABELS;
@@ -20,7 +22,7 @@ export const ADVERTISING_CONTACT_EMAIL = "info@milhaus.de";
 export const AD_PLACEMENT_SHORT_LABELS: Record<AdPlacement, string> = {
   site_banner: "Site banner",
   cars_sidebar: "Cars sidebar",
-  special_offers: "Special Offers card",
+  special_offers: "Special Offers banner",
 };
 export const AD_PLACEMENTS = Object.keys(AD_PLACEMENT_LABELS) as AdPlacement[];
 
@@ -30,12 +32,8 @@ export const AD_PLACEMENT_SIZES: Record<AdPlacement, string> = {
   site_banner:
     "Fluid width × fixed height — up to 1536px wide on desktop (96px tall; 80px tall on phones, narrower). Design at roughly 1536×96px, 3072×192px for retina. A smaller/differently-shaped image still works — it just won't fill the full width.",
   cars_sidebar: '300×600px (IAB "Half Page Ad"). Design at 2x for retina: 600×1200px.',
-  // Fixed 600px height (matches cars_sidebar's own height), but fluid
-  // width now — these stretch to fill a grid column like every other
-  // card on the site (Homes/Cars/Services), not a fixed 300px box, so a
-  // wider image reads better here than a true 300x600 "Half Page Ad"
-  // crop would.
-  special_offers: "Fluid width (roughly 500px on desktop, narrower on phones) × fixed 600px height. Design at roughly 500×600px, 1000×1200px for retina — a differently-shaped image still works, just cropped to fill (object-cover).",
+  // Wide 2:1 banners since 2026-12-31; before, 500×600 posters.
+  special_offers: "No design needed: put it together from a logo, a photo and one sentence. A finished banner should be 1200×600px (twice as wide as it's tall).",
 };
 
 export interface AdSlot {
@@ -45,6 +43,10 @@ export interface AdSlot {
   imageUrl: string | null;
   heading: string | null;
   bodyText: string | null;
+  /** Special Offers only (2026-12-31): the parts of a banner made with the
+   * form, null for a finished picture. */
+  banner: AdBanner | null;
+  industry: AdIndustry | null;
   linkUrl: string;
   isActive: boolean;
   sortOrder: number;
