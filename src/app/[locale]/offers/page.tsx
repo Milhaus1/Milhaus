@@ -32,7 +32,7 @@ export default async function OffersPage() {
   return (
     <main className="flex-1">
       <SponsorBannerCarousel />
-      <div className="mx-auto max-w-[1600px] px-5 py-8 sm:px-8 sm:py-11 lg:py-14">
+      <div className="mx-auto max-w-[1600px] px-5 pb-10 pt-3 sm:px-8 sm:pb-14 sm:pt-4">
         {/* A shopping street in the evening. The button leads to the ad spots. */}
         <PageHero image="/offers/header-evening.svg" heading={t("heading")} subhead={t("subhead")} href="/advertise" button={t("advertise")} />
 

@@ -31,7 +31,7 @@ export default async function ServicesPage() {
   return (
     <main className="flex-1">
       <SponsorBannerCarousel />
-      <div className="mx-auto max-w-[1600px] px-5 sm:px-8 py-8 sm:py-11 lg:py-14">
+      <div className="mx-auto max-w-[1600px] px-5 pb-10 pt-3 sm:px-8 sm:pb-14 sm:pt-4">
         {/* A workshop, a moving truck and a cafe in the evening. */}
         <PageHero image="/services/header-evening.svg" heading={t("heading")} subhead={t("subhead")} href="/post-business" button={t("offerSomething")} />
 

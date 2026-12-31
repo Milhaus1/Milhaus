@@ -104,7 +104,7 @@ may hire someone else to change it.
   hides "price on request"; those come after the ones with a price.
 - **All sections look alike** (the owner's side, 2026-12-31): Buy & Sell,
   Special Offers and Services got the look of Cars, Homes and Events: a
-  drawn evening scene as header (`src/components/page-hero.tsx`,
+  drawn evening scene as header, low on purpose (`src/components/page-hero.tsx`,
   `public/<section>/header-evening.svg`), categories as navy tiles
   (`src/components/type-tiles.tsx`, `category-icons.tsx`; no 0 on a tile)
   and the same instant filter bar. Special Offers has no tiles or bar while

@@ -43,7 +43,7 @@ export default async function ProductsPage() {
   return (
     <main className="flex-1">
       <SponsorBannerCarousel />
-      <div className="mx-auto max-w-[1600px] px-5 sm:px-8 py-8 sm:py-11 lg:py-14">
+      <div className="mx-auto max-w-[1600px] px-5 pb-10 pt-3 sm:px-8 sm:pb-14 sm:pt-4">
         {/* A moving sale in front of an open garage, in the evening. */}
         <PageHero image="/products/header-evening.svg" heading={t("heading")} subhead={t("subhead")} href="/post-product" button={t("sellSomething")} />
 

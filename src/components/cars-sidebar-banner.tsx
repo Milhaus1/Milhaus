@@ -61,7 +61,9 @@ export async function CarsSidebarBanner() {
 
   return (
     <aside className="hidden w-full justify-center md:flex lg:block lg:w-[300px] lg:flex-shrink-0">
-      <div className="group h-[600px] w-[300px] overflow-hidden rounded-md border border-canvas-deep bg-paper lg:sticky lg:top-[100px]">
+      {/* relative: the ads fill this box. Without it they lay across the
+          whole page on tablets, where it isn't sticky (found 2026-12-31). */}
+      <div className="group relative h-[600px] w-[300px] overflow-hidden rounded-md border border-canvas-deep bg-paper lg:sticky lg:top-[100px]">
         {animated && (
           <style>{`
             @keyframes cars-sidebar-fade {

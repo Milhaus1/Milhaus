@@ -233,8 +233,11 @@ export function CarsGrid({
                       condition === option ? "bg-ink text-white" : "text-ink hover:bg-white"
                     }`}
                   >
-                    {t(`condition_${option}`)}{" "}
-                    <span className={`font-normal ${condition === option ? "text-white/80" : "text-ink-soft"}`}>{options.conditions[option]}</span>
+                    {t(`condition_${option}`)}
+                    {/* Never a 0 (the owner's side, 2026-12-31). */}
+                    {options.conditions[option] > 0 && (
+                      <span className={`font-normal ${condition === option ? "text-white/80" : "text-ink-soft"}`}> {options.conditions[option]}</span>
+                    )}
                   </button>
                 ))}
               </div>
