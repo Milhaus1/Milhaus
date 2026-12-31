@@ -7,20 +7,25 @@
 // Page widened to 1200px (from 1000px) at the same time — the extra
 // column pushed Delete off the edge behind a side-scroll (Terry,
 // 2026-11-09). The table only scrolls sideways on screens too narrow
-// for it (phones), never on a laptop or desktop.
+// for it (phones), never on a laptop or desktop. When Views and Clicks came
+// (2026-12-31), organizer moved under the title and place under the date
+// to keep it that way.
 
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { approveAllEvents, approveEvent, deleteEvent, setEventCategory, toggleEventActive } from "@/app/admin/events/actions";
+import { EventTrafficBox } from "@/components/event-traffic-box";
 import { PostedDate } from "@/components/posted-date";
 import { EventCategoryForm } from "@/components/event-category-form";
 import { firstDay, lastDay } from "@/lib/event-list";
 import { EVENT_CATEGORY_ADMIN_LABELS } from "@/lib/events";
 import { getAllEvents } from "@/lib/events-queries";
 import { EVENT_TIME_ZONE } from "@/lib/event-times";
+import { allClicks, getEventTraffic } from "@/lib/event-traffic";
 import { isAdminRole } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
+import { trafficPeriod } from "@/lib/traffic";
 
 const dayFormatter = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: EVENT_TIME_ZONE });
 
@@ -39,8 +44,8 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 
 const DONE = { added: "Event saved. It's on the Events page now.", approved: "Approved. It's on the Events page now." };
 
-export default async function AdminEventsPage({ searchParams }: { searchParams: Promise<{ done?: string }> }) {
-  const { done } = await searchParams;
+export default async function AdminEventsPage({ searchParams }: { searchParams: Promise<{ done?: string; traffic?: string; sort?: string }> }) {
+  const { done, traffic: period, sort } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -50,9 +55,13 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   if (!isAdminRole(profile?.role)) redirect("/");
 
-  const all = await getAllEvents();
+  const days = trafficPeriod(period);
+  const [all, traffic] = await Promise.all([getAllEvents(), getEventTraffic(days)]);
   const waiting = all.filter((event) => event.pending);
+  const views = (event: (typeof all)[number]) => traffic?.byEvent.get(event.id)?.views ?? 0;
+  const byViews = sort === "views";
   const events = all.filter((event) => !event.pending);
+  if (byViews) events.sort((a, b) => views(b) - views(a));
   const when = (event: (typeof all)[number]) =>
     (event.timeKnown ? dateFormatter : dayFormatter).format(new Date(event.startsAt));
 
@@ -87,10 +96,12 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
         </div>
 
         {done && done in DONE && (
-          <p role="status" className="mb-6 rounded-md bg-olive/10 px-4 py-3 text-olive-deep">
+          <p role="status" className="mb-6 rounded-md bg-olive/10 px-3 py-3 text-olive-deep">
             {DONE[done as keyof typeof DONE]}
           </p>
         )}
+
+        {traffic && <EventTrafficBox traffic={traffic} days={days} />}
 
         {/* Sent in with "Add your event", or uploaded as a file and saved
             for an OK (2026-12-29). Nothing here is online yet. */}
@@ -115,6 +126,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                 <li key={event.id} className="flex flex-wrap items-center justify-between gap-4 rounded-md border border-brass/40 bg-paper p-5">
                   <div className="min-w-0 max-w-[60ch]">
                     <p className="text-lg font-semibold text-ink">{event.title}</p>
+                    {event.titleGerman && <p lang="de" className="text-sm text-ink-soft">{event.titleGerman}</p>}
                     <p className="text-ink-soft">
                       {[
                         event.category ? EVENT_CATEGORY_ADMIN_LABELS[event.category] : null,
@@ -162,29 +174,45 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
         {events.length === 0 ? (
           <p className="text-ink-soft">None added yet.</p>
         ) : (
+          <>
+          {traffic && (
+            <p className="mb-3 text-ink-soft">
+              Order:{" "}
+              {([[false, "By date", "/admin/events"], [true, "Most viewed first", "/admin/events?sort=views"]] as const).map(([on, label, href]) => (
+                <Link key={label} href={href} scroll={false} aria-current={on === byViews ? "true" : undefined} className={`mr-4 inline-flex min-h-11 items-center ${on === byViews ? "font-semibold text-ink" : "text-brass underline"}`}>
+                  {label}
+                </Link>
+              ))}
+            </p>
+          )}
           <div className="overflow-x-auto rounded-md border border-canvas-deep bg-paper">
             <table className="w-full min-w-[1000px] border-collapse text-sm">
               <thead>
                 <tr className="border-b border-canvas-deep text-left font-mono text-xs uppercase tracking-wider text-ink-soft/75">
-                  <th className="px-4 py-3 font-medium">Title</th>
-                  <th className="px-4 py-3 font-medium">Added</th>
-                  <th className="px-4 py-3 font-medium">Organizer</th>
-                  <th className="px-4 py-3 font-medium">Category</th>
-                  <th className="px-4 py-3 font-medium">City / base</th>
-                  <th className="px-4 py-3 font-medium">Starts</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 font-medium"><span className="sr-only">Actions</span></th>
+                  <th className="px-3 py-3 font-medium">Title</th>
+                  {traffic && <th className="px-3 py-3 font-medium">Views</th>}
+                  {traffic && <th className="px-3 py-3 font-medium">Clicks</th>}
+                  <th className="px-3 py-3 font-medium">Added</th>
+                  <th className="px-3 py-3 font-medium">Category</th>
+                  <th className="px-3 py-3 font-medium">When and where</th>
+                  <th className="px-3 py-3 font-medium">Status</th>
+                  <th className="px-3 py-3 font-medium"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
               <tbody>
                 {events.map((event) => (
                   <tr key={event.id} className="border-b border-canvas-deep last:border-0">
-                    <td className="px-4 py-3 font-medium text-ink">{event.title}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3 font-medium text-ink">
+                      {event.title}
+                      {event.titleGerman && <span lang="de" className="block text-sm font-normal text-ink-soft">{event.titleGerman}</span>}
+                      {event.organizerName && <span className="block text-sm font-normal text-ink-soft">by {event.organizerName}</span>}
+                    </td>
+                    {traffic && <td className="px-3 py-3 text-base font-semibold tabular-nums text-ink">{views(event).toLocaleString("en-US")}</td>}
+                    {traffic && <td className="px-3 py-3 text-base font-semibold tabular-nums text-ink">{allClicks(traffic.byEvent.get(event.id) ?? { website: 0, calendar: 0, directions: 0 })}</td>}
+                    <td className="px-3 py-3">
                       <PostedDate at={event.createdAt} />
                     </td>
-                    <td className="px-4 py-3 text-ink-soft">{event.organizerName}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <EventCategoryForm
                         action={setEventCategory}
                         eventId={event.id}
@@ -192,12 +220,14 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                         current={event.category}
                       />
                     </td>
-                    <td className="px-4 py-3 text-ink-soft">
-                      {event.city}
-                      {event.base ? ` · ${event.base}` : ""}
+                    <td className="px-3 py-3 text-ink-soft">
+                      {when(event)}
+                      <span className="block">
+                        {event.city}
+                        {event.base ? ` · ${event.base}` : ""}
+                      </span>
                     </td>
-                    <td className="px-4 py-3 text-ink-soft">{when(event)}</td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <span
                         className={`rounded-[3px] px-2 py-0.5 font-mono text-[0.66rem] font-semibold uppercase tracking-wider ${
                           event.isActive ? "bg-olive/15 text-olive-deep" : "bg-rust/15 text-rust"
@@ -206,7 +236,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
                         {event.isActive ? "Active" : "Hidden"}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-3 py-3">
                       <div className="flex justify-end gap-2">
                         {/* Edit page added 2026-11-21 — events couldn't be changed before. */}
                         <Link
@@ -241,6 +271,7 @@ export default async function AdminEventsPage({ searchParams }: { searchParams: 
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
     </main>

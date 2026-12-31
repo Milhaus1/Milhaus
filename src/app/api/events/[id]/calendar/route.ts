@@ -38,7 +38,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     `UID:${event.id}@milhaus.de`,
     `DTSTAMP:${stamp(new Date())}`,
     ...when,
-    `SUMMARY:${text(event.title)}`,
+    `SUMMARY:${text(event.titleGerman ? `${event.title} (${event.titleGerman})` : event.title)}`,
     `LOCATION:${text([event.venue, event.city].filter(Boolean).join(", "))}`,
     `DESCRIPTION:${text(page)}`,
     `URL:${page}`,

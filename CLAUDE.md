@@ -148,6 +148,9 @@ may hire someone else to change it.
   and the banner say. A dealer can get their numbers by a private link from
   Admin → Dealers (`/traffic-report/[token]`), no sign-in. Mark a new contact link with `data-contact`
   (`src/components/traffic-tracker.tsx`).
+- **Events are counted too** (2026-12-31): the Events page, each event and
+  its links, in `event_traffic`, shown in Admin → Events
+  (`src/lib/event-traffic.ts`). Deleting an event keeps its counts in the total.
 - **Post sections** (Charlie's layout email, 2026-12-14): pages show
   titled sections instead of one block of text. Homes: About the home |
   Location | Good to know. Cars: About this car | Features & equipment
@@ -220,6 +223,10 @@ may hire someone else to change it.
   text on that page. Events already there are skipped, likely repeats are
   left unticked, and they wait for an OK unless he picks "online now".
   Pictures are never in the file (`src/lib/event-upload.ts`).
+- **An event's German name** (the owner's side, 2026-12-31): optional
+  (`events.title_german`, `titleGerman` in the file), small and gray under the
+  English title everywhere, because translations like "Spring Festival" hide
+  the name people know. Search finds both.
 - **Card highlights:** a lister stars up to **3** features / what's-nearby
   items, and only as many as fit one line on the narrowest card. The form
   enforces it; cards never show half a label.

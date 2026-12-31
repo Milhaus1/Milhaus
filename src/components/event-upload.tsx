@@ -185,6 +185,7 @@ export function EventUpload() {
                     <label htmlFor={`event-${index}`} className="font-semibold text-ink [overflow-wrap:anywhere]">
                       {row.title}
                     </label>
+                    {row.title_german && <p lang="de" className="text-sm text-ink-soft">{row.title_german}</p>}
                     <p className="text-ink-soft">
                       <span className="font-semibold" style={{ color: EVENT_COLORS[row.category] }}>
                         {EVENT_CATEGORY_ADMIN_LABELS[row.category].replace(/ \(.*/, "")}

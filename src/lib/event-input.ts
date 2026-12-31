@@ -50,6 +50,9 @@ export function readEventInput(formData: FormData) {
 
   const title = text("title");
   if (!title) return problem("title");
+  // Optional; the same name twice would only look like a mistake.
+  const german = text("titleGerman");
+  const titleGerman = german && german.toLowerCase() !== title.toLowerCase() ? german : null;
   const category = formData.get("category");
   if (!isEventCategory(category)) return problem("category");
 
@@ -86,6 +89,7 @@ export function readEventInput(formData: FormData) {
     ok: true as const,
     row: {
       title,
+      title_german: titleGerman,
       category,
       venue: text("venue"),
       city,

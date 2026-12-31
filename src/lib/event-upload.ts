@@ -47,6 +47,7 @@ RULES
 - Search the web. Use official pages only: the organizer, the town or the tourist office.
 - Open the page of every event and check that the date is for this year's event. If you can't confirm the date, the town and the link, leave the event out. Never guess.
 - Write everything in English and in your own words: one to three short sentences. Don't copy text from the page.
+- "title" is a short English name that Americans understand. "titleGerman" is the event's real German name, exactly as the organizer writes it, for example "Stuttgarter Frühlingsfest". It appears in small letters under the English title. Give it for every event that has a German name. Never translate or make up a German name; if the event only has an English name, leave the line out.
 - No pictures and no links to pictures. The website adds a fitting picture by itself.
 - No political events, no private parties, nothing sexual. A club night or bar event for 18+ is fine: say the age limit in "goodToKnow".
 - Never say or suggest that an event is approved or recommended by the U.S. military or the Housing Office.
@@ -58,6 +59,7 @@ OUTPUT: one file called milhaus-events.json that contains only this, with no oth
   "events": [
     {
       "title": "Winter Market Vaihingen",
+      "titleGerman": "Vaihinger Wintermarkt",
       "type": "festival",
       "startDate": "2027-01-16",
       "startTime": "11:00",
@@ -117,6 +119,7 @@ export function readUploadedEvent(item: unknown, today: string): { ok: true; row
   const place = text("place");
   const address = text("address");
   form.set("title", text("title"));
+  form.set("titleGerman", text("titleGerman"));
   form.set("category", TYPE_WORDS[text("type").toLowerCase()] ?? "other");
   form.set("startDate", text("startDate"));
   form.set("startTime", time("startTime"));
@@ -136,7 +139,7 @@ export function readUploadedEvent(item: unknown, today: string): { ok: true; row
 }
 
 /** The parts of an event that tell whether two are the same one. */
-export type KnownEvent = Pick<EventRow, "title" | "city" | "starts_at" | "ends_at" | "organizer_url">;
+export type KnownEvent = Pick<EventRow, "title" | "title_german" | "city" | "starts_at" | "ends_at" | "organizer_url">;
 
 const words = (text: string) => new Set(text.toLowerCase().match(/[\p{L}\d]{3,}/gu) ?? []);
 const plain = (text: string) => text.toLowerCase().replace(/[^\p{L}\d]/gu, "");
@@ -153,6 +156,8 @@ export function compareEvents(a: KnownEvent, b: KnownEvent): "same" | "similar" 
   const sameCity = plain(a.city) === plain(b.city);
   if (sameCity && plain(a.title) === plain(b.title)) return "same";
   if (a.organizer_url && a.organizer_url === b.organizer_url) return "similar";
+  // English titles vary from one account to the next, the German name doesn't.
+  if (sameCity && a.title_german && b.title_german && plain(a.title_german) === plain(b.title_german)) return "similar";
   const [aWords, bWords] = [words(a.title), words(b.title)];
   const shared = [...aWords].filter((word) => bWords.has(word)).length;
   return sameCity && shared > 0 && shared >= Math.min(aWords.size, bWords.size) / 2 ? "similar" : null;

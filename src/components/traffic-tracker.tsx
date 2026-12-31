@@ -3,7 +3,8 @@
 // Put it once on the page; it listens for clicks on any link marked
 // data-contact="whatsapp | email | phone | website" (WhatsAppButton,
 // ContactLink and SellerCard set it), so the buttons themselves stay
-// server components.
+// server components. Events have calendar and directions instead of phone
+// and so on (2026-12-31); the Events page itself is kind="events".
 //
 // Each thing counts once per ad until the page is reloaded, so tapping
 // twice isn't two enquiries. That is remembered in this module only:
@@ -21,11 +22,11 @@
 
 import { useEffect } from "react";
 import { getStoredConsent } from "@/lib/cookie-consent";
-import type { TrafficEvent, TrafficKind } from "@/lib/traffic";
+import type { CountedEvent, CountedKind } from "@/lib/traffic";
 
 const counted = new Set<string>();
 
-function count(kind: TrafficKind, id: string, event: TrafficEvent) {
+function count(kind: CountedKind, id: string, event: CountedEvent) {
   if (getStoredConsent() === "declined") return;
   const key = `${id}:${event}`;
   if (counted.has(key)) return;
@@ -39,14 +40,14 @@ function count(kind: TrafficKind, id: string, event: TrafficEvent) {
   }).catch(() => {});
 }
 
-export function TrafficTracker({ kind, id }: { kind: TrafficKind; id: string }) {
+export function TrafficTracker({ kind, id }: { kind: CountedKind; id: string }) {
   useEffect(() => {
     count(kind, id, "view");
     function onClick(event: MouseEvent) {
       // auxclick also fires for the right button; only a middle click opens the link.
       if (event.type === "auxclick" && event.button !== 1) return;
       const link = event.target instanceof Element ? event.target.closest<HTMLElement>("[data-contact]") : null;
-      if (link) count(kind, id, link.dataset.contact as TrafficEvent);
+      if (link) count(kind, id, link.dataset.contact as CountedEvent);
     }
     document.addEventListener("click", onClick);
     document.addEventListener("auxclick", onClick);

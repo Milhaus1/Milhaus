@@ -5,6 +5,7 @@
 // Admin → Events, and since 2026-12-29 anyone can send one in
 // (/post-event), which appears once an admin has approved it.
 
+import { TrafficTracker } from "@/components/traffic-tracker";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import Image from "next/image";
@@ -33,6 +34,7 @@ export default async function EventsPage() {
 
   return (
     <main className="flex-1">
+      <TrafficTracker kind="events" id="events" />
       <SponsorBannerCarousel />
       <div className="mx-auto max-w-[1200px] px-5 py-7 sm:px-8 lg:py-10">
         {/* Our own drawing, no photo rights involved (an evening scene since

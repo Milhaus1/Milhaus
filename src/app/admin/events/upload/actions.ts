@@ -32,7 +32,7 @@ async function check(supabase: NonNullable<Awaited<ReturnType<typeof adminClient
   // enough for events that started long ago and still run.
   const { data, error } = await supabase
     .from("events")
-    .select("title, city, starts_at, ends_at, organizer_url")
+    .select("title, title_german, city, starts_at, ends_at, organizer_url")
     .or(`starts_at.gte.${today},ends_at.gte.${today}`)
     .limit(5000);
   if (error) throw new Error(error.message);
