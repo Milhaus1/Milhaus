@@ -10,6 +10,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { OffersGrid } from "@/components/offers-grid";
+import { PageHero } from "@/components/page-hero";
 import { SponsorBannerCarousel } from "@/components/sponsor-banner-carousel";
 import { getActiveAdSlots } from "@/lib/ad-slots-queries";
 import { shuffled } from "@/lib/mix-sellers";
@@ -31,11 +32,20 @@ export default async function OffersPage() {
   return (
     <main className="flex-1">
       <SponsorBannerCarousel />
-      <div className="mx-auto max-w-[1500px] px-5 py-8 sm:px-8 sm:py-11 lg:py-14">
-        <div className="mb-8">
-          <h1 className="font-display text-[clamp(1.5rem,7.5vw,2rem)] font-semibold text-ink">{t("heading")}</h1>
-          <p className="mt-1 max-w-[52ch] text-ink-soft">{t("subhead")}</p>
-        </div>
+      <div className="mx-auto max-w-[1600px] px-5 pb-10 pt-3 sm:px-8 sm:pb-14 sm:pt-4">
+        {/* A shopping street in the evening. The button leads to the ad spots. */}
+        <PageHero image="/offers/header-evening.svg" heading={t("heading")} subhead={t("subhead")} href="/advertise" button={t("advertise")} />
+
+        {/* A light, quiet strip, where the other sections have their filters:
+            the ads straight under the header were picture on picture (the
+            owner's side, 2026-12-31). It said "5 offers right now" at first,
+            which sounded silly, and most of the ads aren't discounts. This
+            way the advertisers hear where their customers come from. */}
+        {offers.length > 0 && (
+          <p className="mb-6 rounded-2xl bg-white px-5 py-4 font-display text-lg font-bold leading-snug text-ink shadow-[0_2px_12px_rgba(16,24,66,0.07)] sm:px-7 sm:py-5 sm:text-xl">
+            {t("hint")}
+          </p>
+        )}
 
         {/* Suspense because the grid reads the filter from the address. */}
         <Suspense fallback={null}>
