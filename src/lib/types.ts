@@ -119,8 +119,8 @@ export interface Listing {
   heatType: "gas" | "oil" | "electric" | null;
   /** Rental only — null on a car listing. */
   stoveType: "induction" | "standard" | null;
-  /** Rental only — a "New" badge: ticked by the lister, and at most 7 days
-   * old (NEW_BADGE_DAYS in listings.ts). */
+  /** Rental only — a "New" badge, by itself for the first 7 days
+   * (NEW_BADGE_DAYS in listings.ts). */
   isNew: boolean;
   /** Rental only — who the home is open to, Charlie's "available to"
    * badge. "everyone" shows no badge; null on listings posted before

@@ -160,7 +160,6 @@ function detailsPayload(kind: Kind, formData: FormData) {
       internet_speed_mbps: formData.get("internetSpeedMbps") ? Number(formData.get("internetSpeedMbps")) : null,
       heat_type: formData.get("heatType") || null,
       stove_type: formData.get("stoveType") || null,
-      is_new: formData.get("isNew") === "on",
       available_to: formData.get("availableTo") || null,
       // Contact extras (Charlie's email, 2026-12-14). The database only
       // accepts an https link, so a typed "www.…" gets https:// added.
@@ -1384,13 +1383,6 @@ export function ListingForm({
             </select>
           </div>
         </div>
-      )}
-
-      {isRental && (
-        <label className="flex items-center gap-2 text-sm text-charcoal">
-          <input type="checkbox" name="isNew" defaultChecked={prefill?.isNew} className="h-4 w-4 rounded border-canvas-deep text-olive focus:ring-olive" />
-          <span>{t("isNewLabel")}</span>
-        </label>
       )}
 
       {/* Charlie's "available to" ask — a three-way toggle rather than
