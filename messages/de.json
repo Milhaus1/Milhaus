@@ -207,7 +207,10 @@
     "description": "Beschreibung",
     "descriptionPlaceholder": "Was sollte man über diese Wohnung wissen?",
     "carDescriptionPlaceholder": "Zustand, Servicehistorie, Verkaufsgrund — was sollte ein Käufer wissen?",
-    "address": "Adresse",
+    "postalCode": "Postleitzahl",
+    "postalCodeHint": "Fünf Ziffern, z. B. 70565.",
+    "street": "Straße und Hausnummer (optional)",
+    "streetHint": "Lassen Sie das Feld leer, wenn auf der Karte nur die Gegend zu sehen sein soll.",
     "city": "Stadt",
     "nearestBase": "Nächster Stützpunkt",
     "carBasesLabel": "Wo wird dieses Fahrzeug beworben?",
@@ -414,7 +417,8 @@
     "forRent": "Zur Miete",
     "shortStay": "Kurzaufenthalt",
     "similarHomes": "Ähnliche Unterkünfte in der Nähe",
-    "allHomes": "Alle Unterkünfte"
+    "allHomes": "Alle Unterkünfte",
+    "onlyArea": "Hier ist nur die Gegend angegeben. Die genaue Adresse erfahren Sie beim Anbieter."
   },
   "PostPage": {
     "heading": "Zuhause inserieren",

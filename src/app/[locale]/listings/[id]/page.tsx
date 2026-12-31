@@ -10,9 +10,11 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Chips, DetailPage, DetailSection, type IconFact } from "@/components/detail-page";
 import { LongCheckList, RichText } from "@/components/rich-text";
+import { PlaceMap } from "@/components/place-map";
 import { TrafficTracker } from "@/components/traffic-tracker";
 import { AMENITY_LABELS, type AmenityKey } from "@/lib/amenities";
 import { getFavoriteListingIds } from "@/lib/favorites-queries";
+import { addressLine, addressPrecision } from "@/lib/home-address";
 import { isPriceOnRequest } from "@/lib/home-price";
 import { recordListingView } from "@/lib/listing-views";
 import { getActiveListings, getListingById, getSellerListings, getSellerProfile } from "@/lib/listings";
@@ -62,6 +64,7 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
   const t = await getTranslations("ListingDetail");
   const tEnergy = await getTranslations("EnergyCertificate");
   const tPage = await getTranslations("DetailPage");
+  const tMap = await getTranslations("EventDetailPage");
   const tSeller = await getTranslations("SellerCard");
   const locale = await getLocale();
   const shortDateFormatter = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric" });
@@ -127,7 +130,8 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
       : undefined,
     address: {
       "@type": "PostalAddress",
-      streetAddress: listing.address,
+      streetAddress: listing.address ?? undefined,
+      postalCode: listing.postalCode ?? undefined,
       addressLocality: listing.city,
       addressCountry: "DE",
     },
@@ -208,6 +212,9 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
     .filter((key) => !(isForSale && key === "pet_friendly"))
     .map((key) => AMENITY_LABELS[key as AmenityKey] ?? key);
   const nearby = listing.nearbyAmenities.map((key) => NEARBY_AMENITY_LABELS[key as NearbyAmenityKey] ?? key);
+  const home = { street: listing.address, postalCode: listing.postalCode, city: listing.city };
+  const precision = addressPrecision(home);
+  const locationText = Boolean(listing.locationDetails?.trim() || nearby.length > 0);
   const similar = similarHomes(listing, allHomes.filter((home) => !otherListings.some((other) => other.id === home.id)));
 
   return (
@@ -225,7 +232,7 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
         path={`/listings/${listing.id}`}
         back={{ href: homesPath, label: t("backToListings") }}
         labels={labels}
-        place={listing.address ?? ""}
+        place={addressLine(home)}
         price={
           onRequest ? (
             <span className="text-[1.75rem]">{t("priceOnRequest")}</span>
@@ -268,17 +275,34 @@ export default async function ListingDetailPage({ params }: { params: Params }) 
                 <LongCheckList items={features} label={tPage("showAllCount", { count: features.length })} />
               </DetailSection>
             )}
-            {(listing.locationDetails?.trim() || nearby.length > 0) && (
-              <DetailSection heading={t("sectionLocation")}>
-                {listing.locationDetails?.trim() && <RichText text={listing.locationDetails} moreLabel={tPage("readMore")} />}
-                {nearby.length > 0 && (
-                  <div className={listing.locationDetails?.trim() ? "mt-5" : ""}>
-                    <h3 className="mb-3 font-display text-[1.05rem] font-bold text-ink">{t("nearbyHeading")}</h3>
-                    <Chips items={nearby} />
+            {/* The map fills the space on the right (the owner's side,
+                2026-12-31). As exact as what the lister gave: the house,
+                the street, or the whole area. */}
+            <DetailSection heading={t("sectionLocation")}>
+              <div className={locationText ? "grid gap-6 md:grid-cols-2" : ""}>
+                {locationText && (
+                  <div className="min-w-0">
+                    {listing.locationDetails?.trim() && <RichText text={listing.locationDetails} moreLabel={tPage("readMore")} />}
+                    {nearby.length > 0 && (
+                      <div className={listing.locationDetails?.trim() ? "mt-5" : ""}>
+                        <h3 className="mb-3 font-display text-[1.05rem] font-bold text-ink">{t("nearbyHeading")}</h3>
+                        <Chips items={nearby} />
+                      </div>
+                    )}
                   </div>
                 )}
-              </DetailSection>
-            )}
+                <div className="min-w-0">
+                  <PlaceMap
+                    place={`${addressLine(home)}, Germany`}
+                    zoom={precision === "house" ? 16 : precision === "street" ? 15 : undefined}
+                    language={locale}
+                    labels={{ title: tMap("mapTitle", { place: addressLine(home) }), show: tMap("showMap"), note: tMap("mapNote") }}
+                    className="h-64 md:h-72"
+                  />
+                  {precision === "area" && <p className="mt-2 text-sm text-ink-soft">{t("onlyArea")}</p>}
+                </div>
+              </div>
+            </DetailSection>
             {listing.goodToKnow?.trim() && (
               <DetailSection heading={t("sectionGoodToKnow")}>
                 <RichText text={listing.goodToKnow} moreLabel={tPage("readMore")} />

@@ -32,6 +32,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { tidyHomeAddress } from "@/lib/home-address";
 import { AMENITY_KEYS } from "@/lib/amenities";
 import { BASE_NAMES } from "@/lib/bases";
 import { CAR_BODY_TYPE_KEYS, CAR_BODY_TYPE_LABELS } from "@/lib/car-body-types";
@@ -142,7 +143,8 @@ function detailsPayload(kind: Kind, formData: FormData) {
   return {
     table: "rental_details",
     values: {
-      address: formData.get("address"),
+      address: formData.get("address") || null,
+      postal_code: formData.get("postalCode") || null,
       bedrooms: Number(formData.get("bedrooms")),
       bathrooms: Number(formData.get("bathrooms")),
       size_sqm: formData.get("sizeSqm") ? Number(formData.get("sizeSqm")) : null,
@@ -284,6 +286,14 @@ export function ListingForm({
     // this event finishes — capture it now, before the first `await`, or
     // `new FormData(event.currentTarget)` below throws after resuming.
     const formData = new FormData(event.currentTarget);
+    if (isRental) {
+      // "71229 Leonberg" as the city and the like.
+      const given = (name: string) => String(formData.get(name) ?? "");
+      const home = tidyHomeAddress({ street: given("address"), postalCode: given("postalCode"), city: given("city") });
+      formData.set("address", home.street ?? "");
+      formData.set("postalCode", home.postalCode ?? "");
+      formData.set("city", home.city);
+    }
     setStatus("submitting");
     setErrorMessage("");
 
@@ -944,20 +954,45 @@ export function ListingForm({
       <p className={sectionHeadingClass}>{t("sectionLocation")}</p>
 
       {isRental && (
-        <div className="grid grid-cols-2 gap-4">
+        <>
+          {/* Street last and optional (the owner's side, 2026-12-31): who
+              doesn't want to show the exact house leaves it out. */}
+          <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4">
+            <div>
+              <label htmlFor="postalCode" className={labelClass}>
+                {t("postalCode")}
+              </label>
+              <input
+                id="postalCode"
+                name="postalCode"
+                inputMode="numeric"
+                autoComplete="postal-code"
+                pattern="[0-9]{5}"
+                title={t("postalCodeHint")}
+                maxLength={5}
+                // Homes from before there was a field can be saved without.
+                required={!existing || Boolean(existing.postalCode)}
+                defaultValue={prefill?.postalCode ?? undefined}
+                className={inputClass}
+              />
+            </div>
+            <div>
+              <label htmlFor="city" className={labelClass}>
+                {t("city")}
+              </label>
+              <input id="city" name="city" required defaultValue={prefill?.city} className={inputClass} />
+            </div>
+          </div>
           <div>
             <label htmlFor="address" className={labelClass}>
-              {t("address")}
+              {t("street")}
             </label>
-            <input id="address" name="address" required defaultValue={prefill?.address ?? undefined} className={inputClass} />
+            <input id="address" name="address" autoComplete="street-address" aria-describedby="address-hint" defaultValue={prefill?.address ?? undefined} className={inputClass} />
+            <p id="address-hint" className="mt-1 text-sm text-ink-soft">
+              {t("streetHint")}
+            </p>
           </div>
-          <div>
-            <label htmlFor="city" className={labelClass}>
-              {t("city")}
-            </label>
-            <input id="city" name="city" required defaultValue={prefill?.city} className={inputClass} />
-          </div>
-        </div>
+        </>
       )}
 
       {!isRental && (

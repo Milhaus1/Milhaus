@@ -24,6 +24,7 @@ import { TakedownForm } from "@/components/takedown-form";
 import { getOpenReports } from "@/lib/listing-reports";
 import { getArchivedListings, getLiveListings, getPendingListings } from "@/lib/listings";
 import { getAllProfiles } from "@/lib/profiles";
+import { addressLine } from "@/lib/home-address";
 import { isAdminRole } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import type { Listing } from "@/lib/types";
@@ -270,7 +271,7 @@ export default async function AdminPage() {
                         {isCar ? `${listing.year} ${listing.make} ${listing.model}` : listing.title}
                       </p>
                       <p className="text-sm text-ink-soft">
-                        {isRental ? `${listing.address}, ${listing.city}` : listing.city}
+                        {isRental ? addressLine({ street: listing.address, postalCode: listing.postalCode, city: listing.city }) : listing.city}
                         {listing.base ? ` · ${listing.base}` : ""}
                       </p>
                       <div className="mt-1 flex flex-wrap gap-3 font-mono text-xs text-charcoal/80">
